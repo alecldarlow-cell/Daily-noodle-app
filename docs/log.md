@@ -1482,6 +1482,15 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Changed:** nothing in Play Console (no draft, nothing sent for review; Publishing overview has no pending changes). `docs/play-listing.md` now says so and points to privacy.html as the place the in-app route and the anonymised league results are disclosed.
 - **Native:** none. Docs only.
 
+## 28 Nov 2026 (late) — Account deletion live; sign-in code on (#188, #215)
+
+- **Alec's calls (28 Nov):** apply `account_delete` to live, merge, and push the app update; FEATURES-01 may list the new `signInCode` key.
+- **Live database:** migration `account_delete` applied 20:4x UTC (additive: one function). Checked after: the live source matches the tested file (md5), no arguments, definer, empty search_path; `authenticated` may run it, `anon` and public may not. No data changed by applying it.
+- **Merged:** site #173 (function file, privacy page), #210 (SITE.md records it applied), #208 (`signInCode: true`, FEATURES-01 lists it); app #211 (Delete my account; main merged in, `useAccount` import conflict resolved keeping both sides; `npm run check` 2022/2022). Site published; live `features.json` and privacy page checked.
+- **Update production:** run 46188226414 at 7fa12e7, published (Android update 01a223ec-399d-7cc3…, iOS 01a223ec-399d-7a34…). 0.5.0 phones get Delete my account and the sign-in code box on their next return to the app.
+- **Needs Alec:** Play Console › Data safety: the data-deletion answers in `docs/play-listing.md` (now true). A real deletion end to end hasn't been run; the first player to use it is the first live run, so check `log_app_error` for `account_delete` failures in the next days.
+- **Native:** none.
+
 ## 28 Nov 2026 — Every past Cryptic in the Archive's All (built 26 Nov; merged 28 Nov, outside WP order)
 
 - **Alec, 26 Nov:** asked for Cryptic Lab puzzles to show in the Archive on the app and the website. Played ones already showed (All, with the Lab label) and every past one showed under Lab; asked what he expected, he chose **unplayed Cryptics in All**.
