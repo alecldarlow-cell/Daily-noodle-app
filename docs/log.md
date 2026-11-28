@@ -1482,7 +1482,6 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Changed:** nothing in Play Console (no draft, nothing sent for review; Publishing overview has no pending changes). `docs/play-listing.md` now says so and points to privacy.html as the place the in-app route and the anonymised league results are disclosed.
 - **Native:** none. Docs only.
 
-
 ## 28 Nov 2026 — Every past Cryptic in the Archive's All (built 26 Nov; merged 28 Nov, outside WP order)
 
 - **Alec, 26 Nov:** asked for Cryptic Lab puzzles to show in the Archive on the app and the website. Played ones already showed (All, with the Lab label) and every past one showed under Lab; asked what he expected, he chose **unplayed Cryptics in All**.
