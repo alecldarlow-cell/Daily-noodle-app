@@ -47,8 +47,10 @@ appId: ${APP_ID}
     visible:
       id: archive-screen
     timeout: 20000
-- tapOn: Mini
-- tapOn: Mini 100
+# The newest past Mini: the Archive's All view lists every type, newest first.
+- tapOn:
+    text: 'Mini [0-9]+.*'
+    index: 0
 - extendedWaitUntil:
     visible:
       id: 'start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home'

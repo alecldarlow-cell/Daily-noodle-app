@@ -7,6 +7,11 @@ name: Emulator checks
 # this public repo. Nothing is published or signed for the store.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Run only these checks (comma-separated names, e.g. back,screens-normal). Blank runs all.
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -21,10 +26,8 @@ jobs:
     timeout-minutes: 90
     env:
       APP_ID: uk.co.dailynoodle.app
-      # The public values every build carries (eas.json › base.env).
-      EXPO_PUBLIC_SUPABASE_URL: https://gnehttjheoyutrfsvslq.supabase.co
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_dEMntRNiElpGHn3Hd5Ef1Q_HvLa2wTB
-      EXPO_PUBLIC_SYNC: '1'
+      # No Supabase settings: test runs must never write to the live database (#225). Without
+      # them sign-in and leagues are off, which the flows expect.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +43,8 @@ jobs:
         run: |
           npx expo prebuild --platform android --no-install --clean
           # Run this commit's bundle, never an over-the-air update from a channel.
-          sed -i 's#</application>#<meta-data android:name="expo.modules.updates.ENABLED" android:value="false"/></application>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#\(android:name="expo.modules.updates.ENABLED" android:value="\)true#\1false#' android/app/src/main/AndroidManifest.xml
+          grep -q 'expo.modules.updates.ENABLED" android:value="false"' android/app/src/main/AndroidManifest.xml
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
       - name: Enable KVM
         run: |
@@ -50,14 +54,26 @@ jobs:
         run: |
           SDK=$ANDROID_HOME
           yes | $SDK/cmdline-tools/latest/bin/sdkmanager "system-images;android-34;google_apis;x86_64" "emulator" "platform-tools" > /dev/null
-          echo no | $SDK/cmdline-tools/latest/bin/avdmanager create avd -n review -k "system-images;android-34;google_apis;x86_64" -d pixel_6
-          nohup $SDK/emulator/emulator -avd review -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          $SDK/platform-tools/adb wait-for-device
+          # One AVD folder for both tools (the runner's avdmanager and emulator look in different places).
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo no | $SDK/cmdline-tools/latest/bin/avdmanager create avd -n review -k "system-images;android-34;google_apis;x86_64" -d pixel_6 -p "$ANDROID_AVD_HOME/review.avd"
+          $SDK/emulator/emulator -list-avds
+          ls -l /dev/kvm; $SDK/emulator/emulator -accel-check || true
+          nohup $SDK/emulator/emulator -avd review -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          if ! timeout 300 $SDK/platform-tools/adb wait-for-device; then
+            echo "The emulator never came up:"; tail -80 emulator.log; exit 1
+          fi
+          booted=0
           for i in $(seq 1 120); do
-            [ "$($SDK/platform-tools/adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+            if [ "$($SDK/platform-tools/adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then booted=1; break; fi
             sleep 5
           done
+          if [ $booted = 0 ]; then echo "The emulator didn't finish booting:"; tail -80 emulator.log; exit 1; fi
           $SDK/platform-tools/adb shell input keyevent 82
+          # A fresh emulator's launcher can throw "isn't responding" over everything; don't show those.
+          $SDK/platform-tools/adb shell settings put global hide_error_dialogs 1
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -65,6 +81,8 @@ jobs:
       - name: Install the app
         run: adb install -r android/app/build/outputs/apk/release/app-release.apk
       - name: Run the checks
+        env:
+          ONLY: ${{ inputs.only }}
         run: OUT=emulator-results scripts/emulator-checks.sh
       - name: Summary
         if: always()
