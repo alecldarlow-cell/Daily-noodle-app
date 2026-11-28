@@ -7,6 +7,11 @@ name: Emulator checks
 # this public repo. Nothing is published or signed for the store.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Run only these checks (comma-separated names, e.g. back,screens-normal). Blank runs all.
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -76,6 +81,8 @@ jobs:
       - name: Install the app
         run: adb install -r android/app/build/outputs/apk/release/app-release.apk
       - name: Run the checks
+        env:
+          ONLY: ${{ inputs.only }}
         run: OUT=emulator-results scripts/emulator-checks.sh
       - name: Summary
         if: always()

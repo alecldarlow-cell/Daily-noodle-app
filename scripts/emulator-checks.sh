@@ -9,8 +9,12 @@ export APP_ID=${APP_ID:-uk.co.dailynoodle.app}
 FAILED=0
 : > "$OUT/summary.md"
 
+# ONLY (comma-separated check names) picks some checks; empty runs them all.
+wanted() { [ -z "${ONLY:-}" ] || [[ ",$ONLY," == *",$1,"* ]]; }
+
 flow() { # name file [env...]
   local name=$1 file=$2; shift 2
+  wanted "$name" || return 0
   local args=(-e "APP_ID=$APP_ID")
   for e in "$@"; do args+=(-e "$e"); done
   if maestro test "${args[@]}" --test-output-dir "$OUT/$name" "$file" > "$OUT/$name.log" 2>&1; then
