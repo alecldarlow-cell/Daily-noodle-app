@@ -92,12 +92,14 @@ anything else (or without the app) the privacy page's contact address takes requ
 "Delete account URL" and "Delete data URL" stay https://dailynoodle.co.uk/privacy.html#delete
 (set 8 Nov 2026), the page's "Delete your data" section.
 
-**Data deletion answers to change in Play Console** once the `account_delete` migration is
-live and the build with the row is out (not before): "Do you provide a way for users to request
-that their data is deleted?" Yes, in the app and at the URL above. Under data types: Email
-address, Device or other IDs (league code) and Other user-generated content are deleted on
-request, except league nicknames and results, which are kept anonymised for the league tables
-(say so in the retention note). Not yet changed in Play Console.
+**Data deletion answers in Play Console:** checked in Play Console on 28 Nov 2026, after
+Delete my account went live, and nothing needed changing. The form already has the Delete
+account URL and the Delete data URL above, and "delete some or all data without deleting the
+account" is Yes. Play's per-data-type questions are only collected/shared, ephemeral,
+required/optional and purposes: there is no per-type deletion answer and no retention note.
+So the in-app route and the anonymised league results are disclosed on privacy.html (`#delete`,
+`#league-results`), which both links open. Keep that page current rather than looking for a
+Play field.
 
 **Updated in Play Console on 8 Nov 2026:** App info and performance (crash logs, diagnostics) and
 the two deletion links, after the legal check (project doc `claude/legal-compliance-2026-11-08.md`).
