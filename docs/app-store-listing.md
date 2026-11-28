@@ -134,7 +134,7 @@ and explain in the notes.
 > and is needed only for Leagues.
 >
 > To sign in: open Account, enter any email address you can read and tap "Email me a sign-in
-> link", then type the 6-digit code from the email into the app (or tap the link in the email on
+> link", then type the 8-digit code from the email into the app (or tap the link in the email on
 > this iPhone). There is no password.
 >
 > To try Leagues after signing in: Leagues › Start a league, then play any puzzle on Today; the

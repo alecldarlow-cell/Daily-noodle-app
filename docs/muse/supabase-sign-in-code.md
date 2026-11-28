@@ -24,10 +24,10 @@ the email template asks for it. This is a dashboard change, so it needs Alec's S
 3. Save.
 
 Then, under **Authentication › Sign In / Providers › Email**, read the **Email OTP Length**
-setting and write down the number (6 is expected). Change nothing there.
+setting and write down the number (8 on 28 Nov 2026; the app takes 6 to 10). Change nothing there.
 
 **Check:** from the website's sign-in at https://dailynoodle.co.uk (or the app's Account tab), send
-a sign-in email to Alec's own address. The email should still have its link, plus a line with a 6-digit code. Don't
+a sign-in email to Alec's own address. The email should still have its link, plus a line with the code (8 digits: the project's OTP length). Don't
 use the code or the link; it expires by itself.
 
 **Report back to Alec:** that both templates were changed, the OTP length you read, and a
@@ -38,3 +38,5 @@ other setting.
 
 After Alec confirms, Claude turns the app's code box on by setting `"signInCode": true` in the
 site's `features.json` (no app update needed).
+
+**Done 28 Nov 2026:** both templates already carried `{{ .Token }}` when Claude checked them in the dashboard; Email OTP length is 8. The switch is dailynoodle PR #208 (waiting: a site test pins `features.json` to its two old keys; Alec to say whether it may list the new one).
