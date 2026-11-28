@@ -1456,3 +1456,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Found:** `emulator.yml` and `ios-simulator.yml` build with the live Supabase settings, so their runs send test plays and events to the live database: #225. Not fixed here: the change needs a full rebuild of both, and the App Store screenshots are already taken.
 - **Needs Alec:** #211's live steps (run the migration on a copy, back up, apply, merge #173 then #211); the sign-in-code template step for Muse; then the Apple Developer Program and the account steps in #218.
 - **Native:** none. Docs only.
+
+## 28 Nov 2026 (evening) — Sign-in code checked; account deletion held at the live step (#215, #188)
+
+- **Sign-in code (#215):** Claude checked the Supabase dashboard (built-in browser) instead of Muse. Both the "Magic link or OTP" and "Confirm sign up" templates already carry `{{ .Token }}`. Email OTP length is **8**, which the app accepts (6 to 10), and nothing was changed there. The App Store review notes said "6-digit" and now say 8. Switch: dailynoodle PR #208 (`"signInCode": true`). It is red on FEATURES-01, which pins `features.json` to exactly `archive` and `stats`. Held for Alec: adding the new key to that list is a test edit.
+- **Account deletion (#188, PRs dailynoodle#173 and #211):** Alec, 28 Nov: "if confident then you can merge; make sure it's adequately tested". Done so far:
+  - Re-ran #173's PGlite suite: 6/6. Broke the function four ways (results deleted, other sign-ins deleted, others' saves wiped, owner not passed on); each turned the suite red.
+  - Read-only checks on live, all fine: only Supabase's own auth tables reference `auth.users`, and all cascade (scim_users sets null). No triggers on `auth.users` or on the eight tables involved. The only cascading foreign key outside auth is members → leagues. `postgres` may delete from `auth.users`. All eight tables are owned by `postgres` with row security not forced. Existing postgres-owned definer functions (`board.settle_owner`, `board.park`) already write these tables.
+  - **Not done:** a rolled-back live trial (fake players in a fake league) and applying the `account_delete` migration. Both were refused by the session's safety check, and not retried another way. Nothing has been written to the live database. #173 and #211 stay unmerged until the function is live.
+- **Native:** none. Docs only.
