@@ -74,6 +74,8 @@ jobs:
           done
           if [ $booted = 0 ]; then echo "The emulator didn't finish booting:"; tail -80 emulator.log; exit 1; fi
           $SDK/platform-tools/adb shell input keyevent 82
+          # A fresh emulator's launcher can throw "isn't responding" over everything; don't show those.
+          $SDK/platform-tools/adb shell settings put global hide_error_dialogs 1
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash

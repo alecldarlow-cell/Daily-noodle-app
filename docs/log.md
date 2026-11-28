@@ -1498,3 +1498,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **What:** `ArchiveScreen` `LAB_IN_ALL = ['cryptic']`: All lists every Cryptic before today, played or not, with its Lab label; other trials still join All only once played; Hide done hides finished ones; today's stays on Today.
 - **Tests proved:** new ArchiveLab case (fails on the old screen). `npm run check` green (1,950 tests).
 - **Native:** none. JS only, ships by Update production.
+
+## 28 Nov 2026 — Emulator checks build again, and pass (#202)
+
+- **Why:** a tidy-up after the iOS work. Main's `emulator.yml` (#210) had never built: it appended a second `expo.modules.updates.ENABLED` to a manifest that prebuild already gives one, and Gradle's manifest merger refuses duplicates. The queue fixed that, plus the emulator's start-up and failure logging, on `queue/202-emulator-fix` on 27 Nov, but never opened a PR; its runs still failed because of the flow bugs #227 fixed.
+- **What:** those five commits replayed onto main (switch the manifest's own entry to false and check it; one AVD folder; time out and print the emulator log; adb on the PATH; failing flows print their log; a smoke step prints the screen and app log first). `back.yaml` opens the newest past Mini from the Archive's All view: the filter pills it tapped were replaced by the type picker. New `only` input, as on the iOS workflow.
+- **Results:** run 46183860869 was the first Android pass: borders-round, resume, every puzzle in normal, dark, text ×2, small and reduced motion all ✅; back ❌ only at the gone Mini pill, after every Back step had passed. Back re-run: see the PR.
+- **Native:** none. CI tooling and flows only.

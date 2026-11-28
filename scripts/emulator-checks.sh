@@ -29,6 +29,8 @@ flow() { # name file [env...]
 }
 
 reset() {
+  # Close any system dialog left on screen (e.g. a launcher "isn't responding").
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
   adb shell settings put system font_scale 1.0
   adb shell wm size reset; adb shell wm density reset
   adb shell cmd uimode night no
