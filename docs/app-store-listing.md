@@ -16,6 +16,9 @@ does. Tracker: #218.
   `docs/muse/supabase-sign-in-code.md`, then `"signInCode": true` in the site's `features.json`.
 - **Sign in with Apple** is not needed: Apple asks for it only when an app offers a third-party
   or social login. Daily Noodle's sign-in is email only.
+- **Macs and Apple Vision Pro:** App Store Connect also offers iPhone apps on Apple silicon Macs
+  and Vision Pro ("Designed for iPhone") unless you untick them under Pricing and Availability.
+  The app has only been checked on iPhone, so untick both for the first release.
 - **Export compliance** is already answered by the build (`ios.config.usesNonExemptEncryption:
 false` in `app.json`), so App Store Connect won't ask.
 
@@ -137,7 +140,7 @@ and explain in the notes.
 > To try Leagues after signing in: Leagues › Start a league, then play any puzzle on Today; the
 > result appears on the league's board.
 >
-> To delete an account: Account › Your account › Delete your account.
+> To delete an account: sign in, then Account › Help & privacy › Delete my account, and confirm.
 
 **Contact:** your name, contact@dailynoodle.co.uk and a phone number Apple can reach.
 
