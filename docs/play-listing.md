@@ -83,10 +83,23 @@ because Supabase acts as our processor and Play doesn't count processors as shar
 | App info and performance › Crash logs, Diagnostics             | Yes: the app's crash and save notes (`insights.app_errors`, since 5 Nov 2026), kept 90 days  | Analytics                              | Yes: the same "Don't record my visits" switch                                 |
 | Location, contacts, photos, files, messages, financial, health | No                                                                                           |                                        |                                                                               |
 
-**Deletion:** a signed-in player can delete their synced results in Account. For league records,
-the email address or anything else, the privacy page's contact address takes requests. Play's
-"Delete account URL" and "Delete data URL" are both https://dailynoodle.co.uk/privacy.html#delete
+**Deletion:** a signed-in player can delete their synced results in Account, or their whole
+account (Account › Delete my account, #188): email address, sign-in, synced copy, Lab votes,
+league PIN and push subscriptions are deleted. League nicknames and results are **retained,
+anonymised** (shown as "Former player", unlinked from the account, email, nickname and phone),
+because league points count players beaten; privacy.html `#league-results` discloses it. For
+anything else (or without the app) the privacy page's contact address takes requests. Play's
+"Delete account URL" and "Delete data URL" stay https://dailynoodle.co.uk/privacy.html#delete
 (set 8 Nov 2026), the page's "Delete your data" section.
+
+**Data deletion answers in Play Console:** checked in Play Console on 28 Nov 2026, after
+Delete my account went live, and nothing needed changing. The form already has the Delete
+account URL and the Delete data URL above, and "delete some or all data without deleting the
+account" is Yes. Play's per-data-type questions are only collected/shared, ephemeral,
+required/optional and purposes: there is no per-type deletion answer and no retention note.
+So the in-app route and the anonymised league results are disclosed on privacy.html (`#delete`,
+`#league-results`), which both links open. Keep that page current rather than looking for a
+Play field.
 
 **Updated in Play Console on 8 Nov 2026:** App info and performance (crash logs, diagnostics) and
 the two deletion links, after the legal check (project doc `claude/legal-compliance-2026-11-08.md`).

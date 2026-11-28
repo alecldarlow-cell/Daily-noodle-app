@@ -12,11 +12,11 @@ import { SWITCH_THUMB } from '../SettingsCard/SettingsCard';
 import {
   AccountScreen,
   CONTACT_EMAIL,
-  NOTICES_URL,
   PLAY_APP_URL,
   PLAY_WEB_URL,
   deletionRequestUrl,
   openRating,
+  ratingUrls,
 } from './AccountScreen';
 
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
@@ -78,13 +78,24 @@ describe('GIVEN the Account tab in a build without sign-in', () => {
     });
   });
 
-  describe('WHEN the player taps Open-source licences (copyright audit, 8 Nov 2026)', () => {
-    it('THEN the app’s third-party notices open in the browser', async () => {
+  describe('WHEN the player taps Open-source licences (copyright audit, 8 Nov 2026; #192)', () => {
+    it('THEN the licences open inside the app, not in the browser', async () => {
       const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
       await render(<AccountScreen client={null} />);
       await fireEvent.press(screen.getByRole('link', { name: 'Open-source licences' }));
-      expect(open).toHaveBeenCalledWith(NOTICES_URL);
+      expect(router.navigate).toHaveBeenCalledWith('/licences');
+      expect(open).not.toHaveBeenCalled();
       open.mockRestore();
+    });
+  });
+
+  describe('WHEN the version line shows at the foot (#192)', () => {
+    it('THEN it is a quiet footer: small, faint and centred', async () => {
+      await render(<AccountScreen client={null} />);
+      const style = flat(screen.getByTestId('account-build'));
+      expect(style.fontSize).toBe(12);
+      expect(style.textAlign).toBe('center');
+      expect(style.color).toBe(light.faint);
     });
   });
 
@@ -217,6 +228,49 @@ describe('GIVEN a signed-out player in a build with sign-in', () => {
   });
 });
 
+describe('GIVEN a signed-out player asking for their account to be deleted (G2)', () => {
+  const open = async () => {
+    const { client } = fakeClient();
+    await render(<AccountScreen client={client} store={memoryStorage()} />);
+    await flush();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Delete my data' })));
+  };
+  describe('WHEN they tap “Request account deletion”', () => {
+    it('THEN an email to the privacy page’s contact opens, asking for the account to go', async () => {
+      const spy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      await open();
+      await act(async () =>
+        fireEvent.press(screen.getByRole('button', { name: 'Request account deletion' })),
+      );
+      const url = spy.mock.calls[0]![0];
+      expect(url).toBe(deletionRequestUrl(null));
+      expect(url.startsWith(`mailto:${CONTACT_EMAIL}?subject=`)).toBe(true);
+      expect(CONTACT_EMAIL).toBe('contact@dailynoodle.co.uk');
+      expect(decodeURIComponent(url)).toMatch(/Delete my Daily Noodle account/);
+      expect(screen.queryByTestId('account-mail-failed')).toBeNull();
+    });
+
+    it('THEN with no email app, it says where to write instead', async () => {
+      jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no handler'));
+      await open();
+      await act(async () =>
+        fireEvent.press(screen.getByRole('button', { name: 'Request account deletion' })),
+      );
+      await flush();
+      expect(screen.getByTestId('account-mail-failed')).toHaveTextContent(CONTACT_EMAIL, {
+        exact: false,
+      });
+    });
+  });
+
+  it('THEN there is no Delete my account row: it needs a sign-in', async () => {
+    const { client } = fakeClient();
+    await render(<AccountScreen client={client} store={memoryStorage()} />);
+    await flush();
+    expect(screen.queryByTestId('account-delete-account')).toBeNull();
+  });
+});
+
 describe('GIVEN a signed-in player', () => {
   const signedIn = async (opts: { fail?: string } = {}) => {
     const r = fakeClient({ email: 'alec@example.com', remote: { 'digi-mini-v1': { v: 1 } } });
@@ -291,38 +345,16 @@ describe('GIVEN a signed-in player', () => {
     });
   });
 
-  describe('WHEN they tap “Request account deletion” (G2)', () => {
-    it('THEN an email to the privacy page’s contact opens, asking for the account to go, with their email', async () => {
-      const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  describe('WHEN they open “Delete my data” (#188)', () => {
+    it('THEN the account card deletes the account here, from its own confirm screen, not by email', async () => {
       await signedIn();
       await act(async () =>
         fireEvent.press(screen.getByRole('button', { name: 'Delete my data' })),
       );
-      await act(async () =>
-        fireEvent.press(screen.getByRole('button', { name: 'Request account deletion' })),
-      );
-      const url = open.mock.calls[0]![0];
-      expect(url).toBe(deletionRequestUrl('alec@example.com'));
-      expect(url.startsWith(`mailto:${CONTACT_EMAIL}?subject=`)).toBe(true);
-      expect(CONTACT_EMAIL).toBe('contact@dailynoodle.co.uk');
-      expect(decodeURIComponent(url)).toMatch(/Delete my Daily Noodle account/);
-      expect(decodeURIComponent(url)).toMatch(/Sign-in email: alec@example\.com/);
-      expect(screen.queryByTestId('account-mail-failed')).toBeNull();
-    });
-
-    it('THEN with no email app, it says where to write instead', async () => {
-      jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no handler'));
-      await signedIn();
-      await act(async () =>
-        fireEvent.press(screen.getByRole('button', { name: 'Delete my data' })),
-      );
-      await act(async () =>
-        fireEvent.press(screen.getByRole('button', { name: 'Request account deletion' })),
-      );
-      await flush();
-      expect(screen.getByTestId('account-mail-failed')).toHaveTextContent(CONTACT_EMAIL, {
-        exact: false,
-      });
+      expect(screen.getByTestId('delete-account-says')).toHaveTextContent(/Former player/);
+      expect(screen.queryByTestId('account-request-deletion')).toBeNull();
+      await act(async () => fireEvent.press(screen.getByTestId('account-open-delete-account')));
+      expect(screen.getByRole('header', { name: 'Delete your account?' })).toBeOnTheScreen();
     });
   });
 
@@ -380,6 +412,60 @@ describe('GIVEN the Rate Daily Noodle row (Alec, 20 Nov 2026: no ratings yet)', 
       Platform.OS = 'ios';
       await render(<AccountScreen client={null} />);
       expect(screen.queryByTestId('account-rate')).toBeNull();
+    });
+  });
+
+  describe('WHEN the app has an App Store id and the player is on an iPhone (#214)', () => {
+    it('THEN the row names the App Store and opens the review page there', async () => {
+      Platform.OS = 'ios';
+      const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      await render(<AccountScreen client={null} appStoreId="6740001234" />);
+      const row = screen.getByRole('link', { name: 'Rate Daily Noodle' });
+      expect(within(row).getByText(/on the App Store$/)).toBeTruthy();
+      await act(async () => fireEvent.press(row));
+      expect(open).toHaveBeenCalledWith(
+        'itms-apps://apps.apple.com/app/id6740001234?action=write-review',
+      );
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('WHEN the App Store app won’t open the link', () => {
+    it('THEN the review page opens on the web instead, and the tap is recorded', async () => {
+      const open = jest
+        .spyOn(Linking, 'openURL')
+        .mockRejectedValueOnce(new Error('no store'))
+        .mockResolvedValue(undefined);
+      const record = jest.fn();
+      openRating(record, ratingUrls('ios', '6740001234'));
+      await flush();
+      expect(open).toHaveBeenNthCalledWith(
+        2,
+        'https://apps.apple.com/app/id6740001234?action=write-review',
+      );
+      expect(record).toHaveBeenCalledWith('review_link', { from: 'account' }, 'review');
+    });
+  });
+
+  describe('WHEN there is nowhere to rate (an iPhone without an App Store id)', () => {
+    it('THEN nothing opens and nothing is recorded', () => {
+      const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      const record = jest.fn();
+      openRating(record, ratingUrls('ios', ''));
+      expect(open).not.toHaveBeenCalled();
+      expect(record).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('WHEN ratingUrls reads the platform and id', () => {
+    it('THEN Android always gets Play, and an iPhone needs an all-digit id', () => {
+      expect(ratingUrls('android', '')).toEqual([PLAY_APP_URL, PLAY_WEB_URL]);
+      expect(ratingUrls('ios', '')).toBeNull();
+      expect(ratingUrls('ios', 'id674')).toBeNull();
+      expect(ratingUrls('ios', '674')).toEqual([
+        'itms-apps://apps.apple.com/app/id674?action=write-review',
+        'https://apps.apple.com/app/id674?action=write-review',
+      ]);
     });
   });
 });

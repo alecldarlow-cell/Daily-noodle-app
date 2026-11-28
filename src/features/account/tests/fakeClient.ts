@@ -10,6 +10,8 @@ export function fakeClient(
     fail?: string;
     /** A database without the revision functions (before 29 Oct 2026). */
     legacy?: boolean;
+    /** A database without account_delete (before 2026-11-28-account-delete.sql is applied). */
+    noAccountDelete?: boolean;
     /** Run before each sync_push_rev is decided (another device writing in between). */
     beforePushRev?: (remote: Record<string, unknown>, bump: (k: string) => void) => void;
   } = {},
@@ -35,6 +37,15 @@ export function fakeClient(
         return { data: { subscription: { unsubscribe: () => listeners.delete(fn) } } };
       }),
       signInWithOtp: jest.fn(async () => ({ error: opts.fail ? { message: opts.fail } : null })),
+      // The code from the sign-in email (#215): 123456 is right, anything else is refused.
+      verifyOtp: jest.fn(async ({ email, token }: { email: string; token: string }) => {
+        if (opts.fail) return { data: {}, error: { message: opts.fail } };
+        if (token !== '123456')
+          return { data: {}, error: { message: 'Token has expired or is invalid' } };
+        session = { user: { email }, access_token: 'code' };
+        emit('SIGNED_IN');
+        return { data: { session }, error: null };
+      }),
       setSession: jest.fn(async ({ access_token }: { access_token: string }) => {
         if (access_token === 'bad') return { error: { message: 'Invalid token' } };
         session = { user: { email: 'alec@example.com' }, access_token };
@@ -64,6 +75,21 @@ export function fakeClient(
           delete revs[k];
         }
         return { data: true, error: null };
+      }
+      if (fn === 'account_delete') {
+        if (opts.noAccountDelete)
+          return {
+            data: null,
+            error: {
+              code: 'PGRST202',
+              message: 'Could not find the function public.account_delete',
+            },
+          };
+        for (const k of Object.keys(remote)) {
+          delete remote[k];
+          delete revs[k];
+        }
+        return { data: { ok: true, board: 'anonymised', deleted: 4 }, error: null };
       }
       if ((fn === 'sync_pull_rev' || fn === 'sync_push_rev') && opts.legacy)
         return {

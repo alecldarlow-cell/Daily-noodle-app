@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { appStorage, type CachedStorage } from '@/shared/storage';
 
 import { authClient } from '../api/authClient';
-import { syncApi } from '../api/syncApi';
-import { AccountError, authMessage } from './authErrors';
+import { missingFunction, syncApi } from '../api/syncApi';
+import { AccountError, AUTH_WORDS, authMessage, codeMessage } from './authErrors';
 import { readAuthLink } from './authLink';
 import { LAST_SYNC_KEY, runSync } from './syncEngine';
 
@@ -52,6 +52,23 @@ export async function sendLink(
 }
 
 /**
+ * Finish signing in with the code from the same email (#215): for when the link opens on another
+ * device or in a browser, and for App Review. Spaces are ignored; Supabase's codes are 6 to 10
+ * digits. Throws the house's words for why when the code is refused.
+ */
+export async function verifyCode(
+  email: string,
+  code: string,
+  client: SupabaseClient | null = authClient(),
+): Promise<void> {
+  if (!client) throw new AccountError('Sign-in isn’t available in this build.');
+  const token = code.replace(/\s+/g, '');
+  if (!/^\d{6,10}$/.test(token)) throw new AccountError(AUTH_WORDS.codeShape);
+  const { error } = await client.auth.verifyOtp({ email, token, type: 'email' });
+  if (error) throw new AccountError(codeMessage(error.message));
+}
+
+/**
  * Finish signing in from the link the email opened. Returns the house's words for what
  * went wrong (never Supabase's own text), or null.
  */
@@ -92,6 +109,38 @@ export async function deleteSynced(client: SupabaseClient | null = authClient())
   if (!client) return;
   await syncApi(client).forget();
   await client.auth.signOut();
+}
+
+/** Shown when the database hasn't got account_delete yet: the email request still works. */
+export const DELETE_NOT_YET =
+  'Deleting your account from the app isn’t switched on yet. Ask us by email instead.';
+
+/**
+ * Delete my account (#188): sync first, so the account holds this phone's league id, then
+ * account_delete (the caller's own account only; league results stay as "Former player"),
+ * then sign out on this phone. The phone keeps its own results. Throws the house's words.
+ */
+export async function deleteAccount(
+  store: CachedStorage = appStorage,
+  client: SupabaseClient | null = authClient(),
+): Promise<void> {
+  if (!client) throw new AccountError('Sign-in isn’t available in this build.');
+  const { data } = await client.auth.getSession();
+  if (!data.session) throw new AccountError('Sign in again to delete your account.');
+  const api = syncApi(client);
+  try {
+    await runSync(store, api);
+  } catch {
+    // A failed sync doesn't stop the delete: the account's last copy is used.
+  }
+  try {
+    await api.deleteAccount();
+  } catch (e) {
+    if (missingFunction(e)) throw new AccountError(DELETE_NOT_YET);
+    throw e;
+  }
+  // The account is gone, so only this phone's session is cleared (no server call).
+  await client.auth.signOut({ scope: 'local' });
 }
 
 /** When this phone last synced, as epoch milliseconds, or null. */

@@ -1,0 +1,37 @@
+# Borders (#190): three questions in a row, a screenshot of each map, to check the outline
+# redraws in place (no blank page between questions).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: today-borders
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: today-borders
+- tapOn:
+    id: borders-play-button
+- assertVisible:
+    id: borders-map
+- takeScreenshot: borders-q1
+- tapOn:
+    id: borders-opt-0
+- runFlow: borders-next.yaml
+- takeScreenshot: borders-q2-instant
+- waitForAnimationToEnd
+- takeScreenshot: borders-q2
+- tapOn:
+    id: borders-hint
+- waitForAnimationToEnd
+- takeScreenshot: borders-q2-inset
+- tapOn:
+    id: borders-opt-1
+- runFlow: borders-next.yaml
+- takeScreenshot: borders-q3-instant
