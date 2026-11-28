@@ -1446,3 +1446,13 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Screenshots:** `store/screenshots/appstore-{1-today,2-mini,3-leagues,4-archive}-{dark,light}.png`, 1320 × 2868, framed like the Play set with its captions (PIL, Archivo ExtraBold, #0e7a4b). They show a fresh install; see `docs/app-store-listing.md`.
 - **Watch on a real iPhone (TestFlight):** the Borders map on the SE came out blank in one capture (it drew on the 6.1-inch phone, so likely load timing). Haptics, the ring/silent switch and VoiceOver listening can't be checked on a simulator.
 - **Native:** none. CI tooling, flows, docs and images only.
+
+## 28 Nov 2026 — App Store review notes fix; iPhone build facts (no WP; tracker #218)
+
+- **Why:** Alec asked for whatever iPhone prep was still missing; he has an Apple account but hasn't joined the Developer Program yet. #217 shipped in a parallel lane (#227) while this session's own version (PR #224) was running, so #224 is closed as superseded.
+- **Release build facts (from #224's runs on Xcode 26.6, iOS 26.5):** the app privacy manifest is aggregated correctly (UserDefaults CA92.1, file timestamp C617.1, boot time 35F9.1, `NSPrivacyTracking` false, no collected types). `UIDeviceFamily` is iPhone only, the minimum iOS is 16.4 and encryption is declared. Release has no local-network or Bonjour keys. Nothing here blocks an upload.
+- **Docs (`docs/app-store-listing.md`):** the review notes now give #211's real deletion path (Account › Help & privacy › Delete my account). New step: untick Macs and Vision Pro ("Designed for iPhone") for the first release, since the app has only been checked on iPhone.
+- **Decision (Alec):** a deleted owner's league passes to its longest-standing member (#211 comment); no code change needed.
+- **Found:** `emulator.yml` and `ios-simulator.yml` build with the live Supabase settings, so their runs send test plays and events to the live database: #225. Not fixed here: the change needs a full rebuild of both, and the App Store screenshots are already taken.
+- **Needs Alec:** #211's live steps (run the migration on a copy, back up, apply, merge #173 then #211); the sign-in-code template step for Muse; then the Apple Developer Program and the account steps in #218.
+- **Native:** none. Docs only.
