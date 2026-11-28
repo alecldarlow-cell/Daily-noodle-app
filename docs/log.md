@@ -1490,3 +1490,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Update production:** run 46188226414 at 7fa12e7, published (Android update 01a223ec-399d-7cc3…, iOS 01a223ec-399d-7a34…). 0.5.0 phones get Delete my account and the sign-in code box on their next return to the app.
 - **Needs Alec:** Play Console › Data safety: the data-deletion answers in `docs/play-listing.md` (now true). A real deletion end to end hasn't been run; the first player to use it is the first live run, so check `log_app_error` for `account_delete` failures in the next days.
 - **Native:** none.
+
+## 28 Nov 2026 — Every past Cryptic in the Archive's All (built 26 Nov; merged 28 Nov, outside WP order)
+
+- **Alec, 26 Nov:** asked for Cryptic Lab puzzles to show in the Archive on the app and the website. Played ones already showed (All, with the Lab label) and every past one showed under Lab; asked what he expected, he chose **unplayed Cryptics in All**.
+- **Site first:** dailynoodle#167 (`LAB_IN_ALL = ['cryptic']` in archive.js, SITE.md, new ARCHIVE-LAB-03 which fails on main).
+- **What:** `ArchiveScreen` `LAB_IN_ALL = ['cryptic']`: All lists every Cryptic before today, played or not, with its Lab label; other trials still join All only once played; Hide done hides finished ones; today's stays on Today.
+- **Tests proved:** new ArchiveLab case (fails on the old screen). `npm run check` green (1,950 tests).
+- **Native:** none. JS only, ships by Update production.
