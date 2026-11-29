@@ -152,6 +152,27 @@ describe('GIVEN a Tangle not yet played', () => {
   });
 });
 
+describe('GIVEN a Tangle round in play on iOS (#251)', () => {
+  it('WHEN the app goes inactive (a call, the app switcher) THEN the clock stops and the round waits behind Resume', async () => {
+    await renderWithProviders(<TangleScreen file={file19} />);
+    await fireEvent.press(screen.getByTestId('play-card'));
+    await layOut();
+    await run(3100);
+    await trace('air');
+    await act(async () => setAppState('inactive'));
+    const kept = JSON.parse(appStorage.getItem(KEY)!).days['DP·TANG·0019'];
+    expect(kept).toMatchObject({ state: 'playing', found: ['air'] });
+    await run(120_000); // two minutes in the app switcher: more than the whole round
+    await act(async () => setAppState('active'));
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
+    expect(JSON.parse(appStorage.getItem(KEY)!).days['DP·TANG·0019']).toMatchObject({
+      state: 'playing',
+      left: kept.left,
+    });
+    expect(finishes).toEqual([]);
+  });
+});
+
 describe('GIVEN a Tangle already played today', () => {
   it('THEN it opens on its result, says Your score, and never announces again', async () => {
     appStorage.setItem(
