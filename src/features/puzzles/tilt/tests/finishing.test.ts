@@ -118,3 +118,18 @@ describe('GIVEN the ball goes out', () => {
     expect(reopenInfo(tilt5, { t: '0:30' }, kv, AT)).toMatchObject({ turns: 0, best: 0 });
   });
 });
+
+describe('GIVEN a first finish (#249)', () => {
+  it('WHEN it is committed THEN the result is saved before the streak, as the dailies do', () => {
+    const kv = memoryKV();
+    const saves = createSaveStore(kv, { now: () => AT });
+    let s = init(tilt5);
+    for (const dir of route(s)) s = apply(s, { t: 'turn', dir });
+    const put = jest.spyOn(saves, 'putDone');
+    const streak = jest.spyOn(saves, 'saveStreak');
+    commitFinish(s, 64.6, false, saves, kv, AT);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(streak).toHaveBeenCalledTimes(1);
+    expect(put.mock.invocationCallOrder[0]!).toBeLessThan(streak.mock.invocationCallOrder[0]!);
+  });
+});
