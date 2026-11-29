@@ -375,6 +375,21 @@ describe('GIVEN a signed-in player', () => {
       expect(screen.getByTestId('sync-email')).toBeOnTheScreen();
     });
 
+    it('THEN a double tap on Delete sends one request (#252)', async () => {
+      const { raw } = await signedIn();
+      await act(async () =>
+        fireEvent.press(screen.getByRole('button', { name: 'Delete my data' })),
+      );
+      const del = screen.getByRole('button', { name: 'Delete' });
+      await act(async () => {
+        fireEvent.press(del);
+        fireEvent.press(del);
+      });
+      await flush();
+      const forgets = raw.rpc.mock.calls.filter((c: unknown[]) => c[0] === 'sync_forget');
+      expect(forgets).toHaveLength(1);
+    });
+
     it('THEN a failure stays on the confirm screen and says why in the house’s words', async () => {
       const { raw } = await signedIn({ fail: 'TypeError: Network request failed' });
       await act(async () =>

@@ -8,6 +8,7 @@ import { FONT, useTokens } from '@/shared/theme';
 import { Button, Note, Screen } from '@/shared/ui';
 
 import { authClient } from '../../api/authClient';
+import { sayAccountError } from '../../hooks/authErrors';
 import { completeLink } from '../../hooks/useAccount';
 
 /** How long to wait for the link (and Supabase) before saying it didn't work. */
@@ -34,11 +35,13 @@ export function AuthLinkScreen({
   useEffect(() => {
     if (!url) return;
     let live = true;
-    void completeLink(url, client).then((e) => {
-      if (!live) return;
-      if (e) setError(e);
-      else router.replace('/account');
-    });
+    completeLink(url, client)
+      .catch((e: unknown) => sayAccountError(e)) // a throw gets the house's words too (#252)
+      .then((e) => {
+        if (!live) return;
+        if (e) setError(e);
+        else router.replace('/account');
+      });
     return () => {
       live = false;
     };

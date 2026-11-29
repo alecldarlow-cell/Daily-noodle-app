@@ -331,12 +331,15 @@ function savedResults(kv: KV, feed: readonly FeedPath[] | null | undefined): Bac
 /** This install's tracker ids (current first, then older ones a handoff brought), none if opted out. */
 export function trackerIds(kv: KV): string[] {
   const out: string[] = [];
+  const add = (a: unknown) => {
+    if (typeof a === 'string' && /^[0-9a-f-]{36}$/i.test(a) && out.indexOf(a) < 0) out.push(a);
+  };
   try {
     if (kv.getItem('digi.optout') === '1') return out;
+    add(kv.getItem('digi.aid'));
+    // A corrupt history list loses only the older ids, never the current one (#252).
     const prev: unknown = JSON.parse(kv.getItem('digi.aid.prev') || '[]');
-    for (const a of [kv.getItem('digi.aid')].concat(Array.isArray(prev) ? prev : [])) {
-      if (a && /^[0-9a-f-]{36}$/i.test(a) && out.indexOf(a) < 0) out.push(a);
-    }
+    if (Array.isArray(prev)) prev.forEach(add);
   } catch {
     /* as the site */
   }

@@ -31,7 +31,10 @@ export function useAccount(client: SupabaseClient | null = authClient()): Accoun
       setState(
         s ? { kind: 'signed-in', email: s.user.email ?? '', session: s } : { kind: 'signed-out' },
       );
-    void client.auth.getSession().then(({ data }) => set(data.session));
+    client.auth
+      .getSession()
+      .then(({ data }) => set(data.session))
+      .catch(() => set(null)); // unreadable: signed out, as with no session (#252)
     const { data } = client.auth.onAuthStateChange((_e, s) => set(s));
     return () => data.subscription.unsubscribe();
   }, [client]);
