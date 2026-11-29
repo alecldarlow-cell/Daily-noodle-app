@@ -1527,3 +1527,15 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Mocks for Alec's pick:** first-run welcome (#198), light-mode depth (#194), buttons and press feel (#195), one control strip (#196), on one canvas, https://claude.ai/artifact/5DCJ9cePTWBfBXebQUYRNq, linked on each issue. Nothing built.
 - **#176:** Alec had no preference, so it's the recommended fix: page the backfill (cap kept as a guard), tested on a branch database first. Moved to `ready`.
 - **Native:** none. Docs only.
+
+## 29 Nov 2026 — Bug check fixes (#248–#252)
+
+- **Why:** Muse's bug check on 8cb8d0b. Each finding was checked against the code before logging. Not logged: "no validate gate" (wrong: `NativePlay.tsx` validates every type), the settings-only save retry (by design: the `report` flag), Reckon `#NaN` (validate rejects such ids), and the cosmetic edge cases (no files given).
+- **#249, merged ([#255](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/255)):** the five Lab finishes save the result before the streak, as the dailies do.
+- **#251, merged ([#258](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/258)):** Tangle pauses and saves on `inactive` as well as `background` (iOS calls, app switcher). Android never reports `inactive`.
+- **#252 ([#259](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/259), safe):** four small fixes: `trackerIds` keeps the current id, Delete my data has a double-tap guard, an ok-but-empty claim is a failure, and the sign-in throws are caught.
+- **#248 ([#256](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/256), careful, open for review):** Borders keeps a stored result (no overwrite, no second streak bump), Reckon's best comes from the kept result, and Tangle `endRound` keeps a stored result. The website's engines have the same latent pattern; a site PR to match is Alec's call.
+- **#250 ([#257](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/257), careful, open for review):** `importMove` skips streak days that aren't dates, and a key that won't merge no longer stops the rest. This differs from `dn-track.js` for malformed data only.
+- **Tests proved:** every new test fails on the old code and passes now; `npm run check` green on each branch (2,030–2,034 tests); CI's check and replays green on every PR.
+- **Needs Alec:** review and merge #256 and #257; whether to match #248 on the website; an iPhone check of #258 before the iOS launch (#218).
+- **Native:** none. JS only; ships over the air.
