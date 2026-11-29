@@ -522,3 +522,15 @@ describe('GIVEN an install’s saves and board', () => {
     });
   });
 });
+
+describe('GIVEN a corrupt tracker history (#252)', () => {
+  it('WHEN the tracker ids are read THEN the current one is still there', () => {
+    const kv = new WebStorage();
+    const aid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    kv.setItem('digi.aid', aid);
+    kv.setItem('digi.aid.prev', '[not json');
+    expect(trackerIds(kv)).toEqual([aid]);
+    kv.setItem('digi.aid.prev', JSON.stringify(['7c9e6679-7425-40de-944b-e07fc1f90ae7', 3, aid]));
+    expect(trackerIds(kv)).toEqual([aid, '7c9e6679-7425-40de-944b-e07fc1f90ae7']);
+  });
+});

@@ -287,6 +287,9 @@ export function useClaim() {
     mutationFn: async (v: { code: string; nick: string; pin: string }): Promise<ClaimOutcome> => {
       const r: ClaimResult = await boardClaim(v.code, v.nick, v.pin);
       if (!r || !r.ok) throw new BoardError((r && r.error) || 'error');
+      // An ok answer without the league or the player in it is no answer (#252).
+      if (typeof r.code !== 'string' || !r.code || typeof r.player !== 'string' || !r.player)
+        throw new BoardError('error');
       const { state, pending } = adoptClaim(loadBoard(), r);
       saveBoard(state);
       if (!pending) {
