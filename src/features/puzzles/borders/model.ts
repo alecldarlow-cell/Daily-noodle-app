@@ -258,6 +258,8 @@ export interface Host {
   wall?(): number;
   /** atlasAdd on Borderline's save. */
   atlasAdd(name: string): boolean;
+  /** The result already stored for a puzzle, if any (the first one stands, #248). */
+  storedDone?(id: string): BordersRecord | null;
 }
 
 export const liveStreakOf = (save: BordersSave, t: string, dayBefore: (d: string) => string) => {
