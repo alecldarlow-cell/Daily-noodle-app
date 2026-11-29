@@ -11,6 +11,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "uk.co.dailynoodle.app",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/ios-dark.png",
+        "tinted": "./assets/images/ios-tinted.png"
+      },
       "config": {
         "usesNonExemptEncryption": false
       }

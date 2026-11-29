@@ -22,6 +22,11 @@
  *   the light and dark splash.
  * - masthead-mark.png    120 (the 30 pt masthead tile at 4x): the same rounded tile, shown at the
  *   top of every screen (Alec, 7 Nov 2026), so the app's pages carry the launcher icon's mark.
+ * - ios-dark.png         1024 opaque: the same mark, no green, on a near-black glow, for iPhones
+ *   set to dark home-screen icons (Alec, 29 Nov 2026; `ios.icon.dark` in app.json).
+ * - ios-tinted.png       1024 opaque: the mark in greys on black, for tinted home screens; iOS
+ *   colours it by brightness, so the noodle is white and the dot a lighter grey than black
+ *   (`ios.icon.tinted`). `ios.icon.light` is icon.png.
  */
 const fs = require('fs');
 const path = require('path');
@@ -39,6 +44,12 @@ const SHADOW = '#0A5C38';
 const SHADOW_ALPHA = 0.45;
 const SHADOW_DROP = 16;
 const WHITE = '#FFFFFF';
+/** The dark iOS icon's glow, top to bottom (near black, as iOS's own dark icons). */
+const DARK_TOP = '#2A2A2D';
+const DARK_BOTTOM = '#121214';
+/** The tinted iOS icon: black ground, the dot a light grey so it still reads apart from the noodle. */
+const TINT_BG = '#000000';
+const TINT_DOT = '#B3B3B3';
 /** The dot: the play marigold (tokens' play), the colour of the puzzles' active cell. */
 const MARIGOLD = '#FFD54A';
 
@@ -342,6 +353,13 @@ function render() {
   );
   // The masthead: the same rounded tile, small (30 pt at 4x).
   const mast = paint(120, layers(120, MARK_SCALE), tile(120), roundRect(0, 0, 120, 120, 16));
+  // iOS dark and tinted home screens (iOS 18+): the same mark and size, no green.
+  const dark = paint(
+    1024,
+    layers(1024, MARK_SCALE, { shadow: false }),
+    glow(DARK_TOP, DARK_BOTTOM, 0, 1024),
+  );
+  const tinted = paint(1024, layers(1024, MARK_SCALE, { shadow: false, dot: TINT_DOT }), TINT_BG);
   return [
     { file: 'icon.png', size: 1024, alpha: false, px: square(1024) },
     { file: 'play-store-icon.png', size: 512, alpha: false, px: square(512) },
@@ -351,6 +369,8 @@ function render() {
     { file: 'splash-icon.png', size: 512, alpha: true, px: splash },
     { file: 'splash-icon-dark.png', size: 512, alpha: true, px: splash },
     { file: 'masthead-mark.png', size: 120, alpha: true, px: mast },
+    { file: 'ios-dark.png', size: 1024, alpha: false, px: dark },
+    { file: 'ios-tinted.png', size: 1024, alpha: false, px: tinted },
   ];
 }
 
@@ -367,6 +387,10 @@ module.exports = {
   TILE_TOP,
   TILE_BOTTOM,
   MARIGOLD,
+  DARK_TOP,
+  DARK_BOTTOM,
+  TINT_BG,
+  TINT_DOT,
   MARK_SCALE,
   ADAPTIVE,
 };
