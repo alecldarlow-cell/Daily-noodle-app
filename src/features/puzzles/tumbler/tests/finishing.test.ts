@@ -101,3 +101,17 @@ describe('GIVEN a Tumbler solved', () => {
     expect(liveStreak(memoryKV({ [STREAK_KEY]: 'x' }), AT)).toBe(0);
   });
 });
+
+describe('GIVEN a first finish (#249)', () => {
+  it('WHEN it is committed THEN the result is saved before the streak, as the dailies do', () => {
+    const kv = memoryKV();
+    const saves = createSaveStore(kv, { now: () => AT });
+    const s = { ...init(tumbler25), tries: ['toes', 'lets'], turns: 9, solved: true };
+    const put = jest.spyOn(saves, 'putDone');
+    const streak = jest.spyOn(saves, 'saveStreak');
+    commitFinish(s, 61.6, false, saves, kv, AT);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(streak).toHaveBeenCalledTimes(1);
+    expect(put.mock.invocationCallOrder[0]!).toBeLessThan(streak.mock.invocationCallOrder[0]!);
+  });
+});

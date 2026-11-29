@@ -97,3 +97,15 @@ describe('GIVEN a solved board', () => {
     expect(liveStreak(kv, NOW)).toBe(0);
   });
 });
+
+describe('GIVEN a first finish (#249)', () => {
+  it('WHEN it is committed THEN the result is saved before the streak, as the dailies do', () => {
+    const { kv, saves } = setup();
+    const put = jest.spyOn(saves, 'putDone');
+    const streak = jest.spyOn(saves, 'saveStreak');
+    commitFinish(restoreDone(tally1), 60, false, saves, kv, NOW);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(streak).toHaveBeenCalledTimes(1);
+    expect(put.mock.invocationCallOrder[0]!).toBeLessThan(streak.mock.invocationCallOrder[0]!);
+  });
+});
