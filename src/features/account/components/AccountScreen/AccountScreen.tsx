@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { buildLine } from '@/shared/build';
 import { appStorage, type CachedStorage } from '@/shared/storage';
@@ -85,11 +85,14 @@ export function AccountScreen({
   client = authClient(),
   store = appStorage,
   appStoreId = APP_STORE_ID,
+  focused = true,
 }: {
   client?: SupabaseClient | null;
   store?: CachedStorage;
   /** Tests only: stands in for APP_STORE_ID. */
   appStoreId?: string;
+  /** Whether the Account tab is in view (the route says so), so Back is only taken here then. */
+  focused?: boolean;
 }) {
   const t = useTokens();
   const account = useAccount(client);
@@ -99,6 +102,19 @@ export function AccountScreen({
   const signedIn = account.kind === 'signed-in';
   const rating = ratingUrls(Platform.OS, appStoreId);
   const syncOn = account.kind !== 'off';
+
+  // Android Back on Delete my data or Delete your account goes back to Account, as Cancel does
+  // (Alec, 29 Nov 2026: it left the tab for Today instead). Taken only while one of those is open
+  // and the tab is in view; on Account itself Back works as before.
+  const open = view !== 'home';
+  useEffect(() => {
+    if (!open || !focused) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setView('home');
+      return true;
+    });
+    return () => sub.remove();
+  }, [open, focused]);
 
   if (view === 'delete-account' && signedIn)
     return (

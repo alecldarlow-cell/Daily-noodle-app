@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Linking, Platform, StyleSheet } from 'react-native';
+import { BackHandler, Linking, Platform, StyleSheet } from 'react-native';
 
 import { buildLine } from '@/shared/build';
 import { APP_SETTINGS_KEY, DEFAULT_SETTINGS, readSettings, saveSettings } from '@/shared/settings';
@@ -225,6 +225,49 @@ describe('GIVEN a signed-out player in a build with sign-in', () => {
     expect(screen.getByTestId('account-request-deletion')).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cancel' })));
     expect(screen.getByRole('header', { name: 'Settings' })).toBeOnTheScreen();
+  });
+});
+
+describe('GIVEN a delete page open on Account (Android Back, Alec 29 Nov 2026)', () => {
+  /** Catches the Back listeners the screen adds, so a test can press Back. */
+  const backs = () => {
+    type Fn = Parameters<typeof BackHandler.addEventListener>[1];
+    const live = new Set<Fn>();
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, fn) => {
+      live.add(fn);
+      return { remove: () => live.delete(fn) };
+    });
+    return {
+      press: () => [...live].map((fn) => (fn as unknown as () => unknown)()),
+      count: () => live.size,
+    };
+  };
+  afterEach(() => jest.restoreAllMocks());
+
+  it('THEN Back returns to Account, as Cancel does, and is taken by the screen', async () => {
+    const back = backs();
+    const { client } = fakeClient();
+    await render(<AccountScreen client={client} store={memoryStorage()} />);
+    await flush();
+    expect(back.count()).toBe(0);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Delete my data' })));
+    expect(screen.getByRole('header', { name: 'Delete your account' })).toBeOnTheScreen();
+    let taken: unknown[] = [];
+    await act(async () => {
+      taken = back.press();
+    });
+    expect(taken).toEqual([true]);
+    expect(screen.getByRole('header', { name: 'Settings' })).toBeOnTheScreen();
+    expect(back.count()).toBe(0);
+  });
+
+  it('THEN nothing is taken while the Account tab is out of view', async () => {
+    const back = backs();
+    const { client } = fakeClient();
+    await render(<AccountScreen client={client} store={memoryStorage()} focused={false} />);
+    await flush();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Delete my data' })));
+    expect(back.count()).toBe(0);
   });
 });
 
