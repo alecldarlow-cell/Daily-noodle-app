@@ -143,6 +143,7 @@ function isStreak(o: unknown): o is Obj {
 
 const UNION: Record<string, 1> = { done: 1, days: 1, found: 1 };
 const DAY_MS = 864e5;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Merge a save from the link (`old`) into the one already here, as dn-track.js
@@ -167,16 +168,21 @@ function mergeMoved(here: Obj, old: Obj): Obj {
       const dates = all.sort();
       out.dates = dates;
       // With the full list of days played, the current run can be recounted across both.
-      if ('streak' in out && dates.length) {
+      // Only real days count: anything else in the list is kept but skipped, as a bad
+      // entry would otherwise throw here and stop the rest of the import (#250).
+      const days = dates.filter(
+        (d) => typeof d === 'string' && DAY_RE.test(d) && !isNaN(Date.parse(`${d}T12:00:00Z`)),
+      ) as string[];
+      if ('streak' in out && days.length) {
         let run = 1;
-        let day = dates[dates.length - 1] as string;
+        let day = days[days.length - 1]!;
         while (true) {
           const prev = new Date(Date.parse(`${day}T12:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
-          if (dates.indexOf(prev) < 0) break;
+          if (days.indexOf(prev) < 0) break;
           run++;
           day = prev;
         }
-        out.last = dates[dates.length - 1];
+        out.last = days[days.length - 1];
         out.streak = run;
         out.best = Math.max((out.best as number) || 0, run);
       }
@@ -315,10 +321,16 @@ export function importMove(kv: KV, p: MovePayload, now: () => number = Date.now)
         /* unreadable: the link's copy goes in */
       }
       let val: unknown = oldV;
-      if (here != null) {
-        const a = parse(here);
-        const b = parse(oldV);
-        val = isObj(a) && isObj(b) ? JSON.stringify(mergeMoved(a, b)) : here;
+      try {
+        if (here != null) {
+          const a = parse(here);
+          const b = parse(oldV);
+          val = isObj(a) && isObj(b) ? JSON.stringify(mergeMoved(a, b)) : here;
+        }
+      } catch {
+        // A value that won't merge leaves this key as it is here; the others still come in
+        // (#250; the site's single try stops at it, which on every sync would stop the rest).
+        continue;
       }
       try {
         kv.setItem(k, String(val));
@@ -328,8 +340,7 @@ export function importMove(kv: KV, p: MovePayload, now: () => number = Date.now)
     }
     if (isObj(p.b)) adoptBoard(kv, p.b, now);
   } catch {
-    // As the site, whose whole import sits in one try: a bad value stops it there.
-    return true;
+    /* as the site: what came in before stays */
   }
   return true;
 }
