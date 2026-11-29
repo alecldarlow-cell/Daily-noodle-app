@@ -1517,3 +1517,13 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** the two emulator runs above; `npm run check` green. Docs only.
 - **Needs Alec:** the issue's phone check on Android 14+ (Back from a player returns to Today with progress saved, no surprise exits); whether the `dismiss()` switch is still wanted given the cost above, or #189 can close.
 - **Native:** none.
+
+## 29 Nov 2026 — Audit follow-ups (#234), #202 status, design mocks
+
+- **Not logged before (#234):** Update production ran at 02:19 UTC on 29 Nov (run 46215265470, commit 68b5619: the emulator checks fix, #231, with the 26 Nov "unplayed Cryptics in All" change already on main). JS only, over the air to 0.5.0 phones.
+- **Approvals (#234):** the `careful` PRs #180 (bridge seeds once), #184 (Board split) and #209 (Borders redraws in place) had no approval on record. Alec accepted all three after the fact on 29 Nov, noted on each PR.
+- **Stale branches (#234, Alec's go-ahead):** `queue/202-emulator-fix`, `trial/189-predictive-back` and `ios-sim-shots` deleted by the Delete branches workflow (dry run first: exactly those three). `queue/217-ios-simulator` deleted too: its App Store flow was a stale draft (it waited for `play-screen`) of what main already runs as `.maestro/review/store-shots.yaml`, and its launch gate was superseded by #227.
+- **#202:** the clocks' accessibility labels pass (every player uses `PuzzleBar`: role timer, whole-minute `clockLabel`, no live region; `a11y.test.tsx`). Not done: the screenshot review (the run artifacts can't be downloaded from the cloud workspace), resume in every player (players resume differently; one flow per type, each try a 40-minute run), predictive back (off, see #189).
+- **Mocks for Alec's pick:** first-run welcome (#198), light-mode depth (#194), buttons and press feel (#195), one control strip (#196), on one canvas, https://claude.ai/artifact/5DCJ9cePTWBfBXebQUYRNq, linked on each issue. Nothing built.
+- **#176:** Alec had no preference, so it's the recommended fix: page the backfill (cap kept as a guard), tested on a branch database first. Moved to `ready`.
+- **Native:** none. Docs only.
