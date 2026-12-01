@@ -1,6 +1,11 @@
 /**
  * House colour tokens, copied from the site's front.css (dailynoodle, 24 Oct 2026)
  * so native screens match the web pages in both light and dark.
+ *
+ * Light depth (Alec's pick, 29 Nov 2026, #194): the canvas is a deeper warm off-white
+ * (#FCFCFB → #F4F3EF) so white cards and sheets stand off it, the hairline is firmer
+ * (#E6E6E2 → #DCDBD5), and `faint` is darker (#6E737B → #63686F) to keep 4.5:1 on the
+ * new canvas. Dark is unchanged. The website follows separately.
  */
 export type Scheme = 'light' | 'dark';
 
@@ -43,12 +48,12 @@ export interface Tokens {
 }
 
 const light: Tokens = {
-  canvas: '#FCFCFB',
+  canvas: '#F4F3EF',
   paper: '#FFFFFF',
   ink: '#15171C',
   muted: '#5F636B',
-  faint: '#6E737B',
-  hair: '#E6E6E2',
+  faint: '#63686F',
+  hair: '#DCDBD5',
   accent: '#0E7A4B',
   accentSoft: '#E4F4EB',
   play: '#FFD54A',
