@@ -49,11 +49,14 @@ export interface PuzzleTokens {
 }
 
 // Light paper is the house canvas (front.css --canvas), not house.css's cool #EDEEF2: Alec's
-// call (26 Oct 2026), so a puzzle sits on the same warm off-white as Today and Archive. White
-// on that is too faint to read as a card, so the start card and share card (`sheet`) take a
-// warm shade a step darker; the boards' white `card` cells keep their ruled edges.
+// call (26 Oct 2026), so a puzzle sits on the same warm off-white as Today and Archive.
+// On the old #FCFCFB, white was too faint to read as a card, so the start card and share
+// card (`sheet`) took a warm #F1F0EC a step darker. Light depth (Alec, 29 Nov 2026, #194):
+// the canvas deepened to #F4F3EF, where #F1F0EC would all but vanish, so the sheet is white
+// like every other card, lifted by the card shadow (theme/shadow.ts). The boards' white
+// `card` cells keep their ruled edges.
 const light: PuzzleTokens = {
-  paper: '#FCFCFB',
+  paper: '#F4F3EF',
   card: '#FFFFFF',
   ink: '#141726',
   inkSoft: '#5A5F73',
@@ -72,7 +75,7 @@ const light: PuzzleTokens = {
   badTint: 'rgba(228,72,59,0.12)',
   brand: '#2E5BFF',
   actInk: '#1B3B9E',
-  sheet: '#F1F0EC',
+  sheet: '#FFFFFF',
   rule: '#C6CAD6',
   hair: '#DCDFE7',
   onBrand: '#FFFFFF',

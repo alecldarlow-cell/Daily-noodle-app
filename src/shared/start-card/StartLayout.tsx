@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
+import { FONT, useCardShadow, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { Chevron, pressable } from '@/shared/ui';
 
 /** The colours a type can bring (Borders and Reckon keep their own pages' palettes). */
@@ -48,6 +48,8 @@ export function StartLayout(props: StartLayoutProps) {
   const { button, stats, how: paras, onBack } = props;
   const pt = usePuzzleTokens();
   const t = useTokens();
+  // light depth (Alec, 29 Nov 2026, #194): the card lifts off the canvas in light mode
+  const shadow = useCardShadow();
   const c: StartColors = props.colors ?? {
     bg: pt.paper,
     card: pt.sheet,
@@ -81,7 +83,7 @@ export function StartLayout(props: StartLayoutProps) {
         </Text>
         {titleAccent}
         <Text style={[styles.date, { color: c.inkSoft }]}>{dateLine}</Text>
-        <View style={[styles.card, { backgroundColor: c.card }]}>
+        <View style={[styles.card, { backgroundColor: c.card }, shadow]} testID={`${testID}-card`}>
           {art ? <View style={styles.art}>{art}</View> : null}
           <View>
             <Text maxFontSizeMultiplier={1.4} style={[styles.h2, { color: c.ink }]}>
