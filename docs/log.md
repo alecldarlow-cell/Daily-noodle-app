@@ -1573,3 +1573,16 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Still for #202:** predictive back stays off (#189). With this, every item on #202's list has a result; the one failure is #265.
 - **Needs Alec:** nothing for this PR. #265 is `ready` (careful: a player change) for a later queue run or for you.
 - **Native:** none. CI flows, script and a test only.
+
+## 2 Dec 2026 — Link's board clock frozen at 0:00 (#265), PR #266
+
+- Alec saw it on his phone (Link 116, clock 0:00 mid-round). Cause as diagnosed on #265: React
+  Compiler memoised `dnTime(game.clock())` on the mutable `LinkGame`. Fix: `'use no memo';` in
+  `useLinkGame.ts` and `LinkScreen.tsx`, guard test `link/tests/noMemo.test.ts`.
+- Proved: compiling both files with babel-plugin-react-compiler shows them memoised before and
+  not after; `npm run check` green; Emulator checks `only: resume-link` (run 46944420722): the
+  board's clock now reaches 0:1x after Play in a release build (the step that failed for #265).
+- Left: that run failed twice at later steps that need the clock below 0:40 after two guesses
+  (first run: Today's row read "Continue · 0:40"). On the CI emulator the round takes longer
+  than the check allows. The check wasn't changed (no editing checks to get green): its window
+  needs a decision.
