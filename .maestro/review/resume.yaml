@@ -1,5 +1,6 @@
 # Leave a puzzle part-played, close the app, come back: it should open where it was (#202).
-# Screenshots before and after, to compare by eye.
+# Screenshots before and after, to compare by eye. The iPhone simulator checks run this one;
+# the Android emulator runs resume/<type>.yaml instead, which checks every player.
 appId: ${APP_ID}
 ---
 - launchApp:

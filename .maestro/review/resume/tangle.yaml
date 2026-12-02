@@ -1,0 +1,63 @@
+# Resume (#202): a part-played Tangle round comes back paused, with its time left, after half
+# a minute away and after Android closes the app while it's away. No word can be found
+# blind, so what is checked is the round itself and its clock (a 90-second countdown).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: tangle }
+- tapOn:
+    id: play-card
+- extendedWaitUntil:
+    notVisible:
+      id: tangle-count
+    timeout: 8000
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '1:1[0-9]'
+    timeout: 25000
+# Back after half a minute: the round waits behind its veil, and after Resume the clock
+# carries on from where it stopped (counting the time away would put it under 0:50).
+- runFlow: away.yaml
+- extendedWaitUntil:
+    visible:
+      id: tangle-resume
+    timeout: 10000
+- takeScreenshot: resume-tangle-veil
+- tapOn:
+    id: tangle-resume
+- extendedWaitUntil:
+    notVisible:
+      id: tangle-count
+    timeout: 8000
+- assertVisible:
+    id: puzzle-clock
+    text: '1:[0-2][0-9]'
+- takeScreenshot: resume-tangle-away
+# Closed while away: Continue with the time left on Today; the home card says the round is
+# paused, with its time left, and Resume carries on from it (never a fresh 1:30).
+- runFlow: killed.yaml
+- runFlow:
+    file: row.yaml
+    env: { TYPE: tangle, SAYS: 'Continue · (1:[0-2][0-9]|0:[4-5][0-9]) left' }
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: tangle }
+- assertVisible:
+    id: tangle-home
+- assertVisible: 'Round paused'
+- assertVisible: '(1:[0-2][0-9]|0:[4-5][0-9]) left, [0-9]+ points? so far\.'
+- takeScreenshot: resume-tangle-card
+- tapOn:
+    id: play-card
+- extendedWaitUntil:
+    notVisible:
+      id: tangle-count
+    timeout: 8000
+- assertVisible:
+    id: puzzle-clock
+    text: '(1:[0-2][0-9]|0:[4-5][0-9])'
+- takeScreenshot: resume-tangle-killed

@@ -1,0 +1,53 @@
+# Resume (#202): a part-played Sweep comes back exactly as it was, with its time, after half a
+# minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: sweep }
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: sweep-board
+    timeout: 10000
+# Dig the safe start (the clock starts); ten seconds later switch to Flag, which keeps the time.
+- tapOn: '.*the safe start: dig here first'
+- assertNotVisible: '.*the safe start: dig here first'
+- assertVisible: 'row [0-9]+, column [0-9]+, ([0-9]+|clear)'
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: sweep-mode-flag
+# Back after half a minute: the dug squares still open, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: sweep-board
+- assertNotVisible: '.*the safe start: dig here first'
+- assertVisible: 'row [0-9]+, column [0-9]+, ([0-9]+|clear)'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-sweep-away
+# Closed while away: Continue with the kept time on Today; straight back to the board.
+- runFlow: killed.yaml
+- runFlow:
+    file: row.yaml
+    env: { TYPE: sweep, SAYS: 'Continue · 0:[1-3][0-9]' }
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: sweep }
+- assertVisible:
+    id: sweep-board
+- assertNotVisible:
+    id: start-card
+- assertNotVisible: '.*the safe start: dig here first'
+- assertVisible: 'row [0-9]+, column [0-9]+, ([0-9]+|clear)'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-sweep-killed

@@ -1,0 +1,16 @@
+# Resume (#202): Link's first guess is still counted: a group found if it was right
+# (output.linkRight, set by link.yaml), else one mistake gone.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${output.linkRight}
+    commands:
+      - assertVisible:
+          id: 'band-.*'
+      - assertVisible: '4 mistakes left'
+- runFlow:
+    when:
+      true: ${!output.linkRight}
+    commands:
+      - assertVisible: '3 mistakes left'
