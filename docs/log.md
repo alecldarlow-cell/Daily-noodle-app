@@ -1586,3 +1586,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   (first run: Today's row read "Continue · 0:40"). On the CI emulator the round takes longer
   than the check allows. The check wasn't changed (no editing checks to get green): its window
   needs a decision.
+
+## 2 Dec 2026 (later) — #266 merged; Link's resume check window (Alec's call)
+
+- #266 merged after `check` was green: the Link clock fix goes out over the air.
+- Alec agreed to widen `resume-link`'s clock checks from 0:10–0:39 to 0:10–0:59 (the CI
+  emulator plays slower than a person). Only Link's flow changed; the other players passed as
+  they were. Proved by Emulator checks `only: resume-link` on this branch (see the PR).
