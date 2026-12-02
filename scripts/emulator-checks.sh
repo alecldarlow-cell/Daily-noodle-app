@@ -21,7 +21,11 @@ flow() { # name file [env...]
     echo "- ✅ $name" >> "$OUT/summary.md"
   else
     echo "- ❌ $name (see $name.log)" >> "$OUT/summary.md"
-    echo "::group::$name failed"; tail -40 "$OUT/$name.log"; echo "::endgroup::"
+    # Maestro's own logger can end the log with a long Java stack trace (it writes after its
+    # file is closed); leave that out, so the failing step shows.
+    echo "::group::$name failed"
+    grep -v -E '^\s+at |^Caused by|^\s*\.\.\. [0-9]+ more|log4j|Thread-[0-9]+ ERROR' "$OUT/$name.log" | tail -40
+    echo "::endgroup::"
     FAILED=1
   fi
   # Maestro writes screenshots to the working directory.
