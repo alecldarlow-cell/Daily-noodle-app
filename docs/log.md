@@ -1564,6 +1564,7 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   - Reckon and Redact first failed on flow faults: Reckon's "2 of 10" is a nested text with no element of its own on Android, and Redact sat past a 30 s scroll of the Lab list. Fixed, then ✅ (46837678406).
   - Link ❌ on its clock, below. With its clock checks set to warn for one probe run (46849023197, reverted), the rest of the flow ✅: the guess kept after both ways of leaving, Today's "Continue · 1:12", the part-played card and Resume.
   - So every player resumes as it was after both ways of leaving. Every clock carries on correctly, except Link's on-screen clock.
+  - One run of all 13 on the final flows (46852433321, e8e7876): 12 ✅; `resume-link` ❌ at its clock check, as #265 predicts.
 - **Found, #265:** Link's clock on the board stays at 0:00 in the release build, though the game's own clock runs: the kept time was 1:12, and time away wasn't counted.
   - Cause: React Compiler (`experiments.reactCompiler`) caches `dnTime(game.clock())` in `useLinkGame`, read from one mutable `LinkGame` object. It's Tangle's #33 fault again, and Tangle opted out with `'use no memo'`. Jest doesn't run the compiler, so `LinkScreen.test.tsx` passes.
   - Phones show a frozen clock; recorded times, shares and the "Paused at" card are right.
