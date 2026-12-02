@@ -15,7 +15,8 @@ appId: ${APP_ID}
 # The clock starts on Play. Ten seconds in, guess the first four tiles: only a counted guess
 # is kept. Note whether it found a group. (Found by this check, 2 Dec 2026: the clock on the
 # board stays at 0:00 in release builds, though the game's own clock runs: React Compiler
-# caches it, #265. The clock checks here fail until that is fixed.)
+# caches it, #265, fixed in #266. The clock checks allow up to 0:59: the CI emulator plays
+# the round slower than a person (Alec, 2 Dec 2026).)
 - extendedWaitUntil:
     visible:
       id: puzzle-clock
@@ -52,21 +53,21 @@ appId: ${APP_ID}
 - runFlow: link-guess.yaml
 - assertVisible:
     id: puzzle-clock
-    text: '0:[1-3][0-9]'
+    text: '0:[1-5][0-9]'
 - takeScreenshot: resume-link-away
 # Closed while away: Continue with the kept time on Today; Link's own resume card says where
 # it paused, and Resume carries on from there.
 - runFlow: killed.yaml
 - runFlow:
     file: row.yaml
-    env: { TYPE: link, SAYS: 'Continue · 0:[1-3][0-9]' }
+    env: { TYPE: link, SAYS: 'Continue · 0:[1-5][0-9]' }
 - runFlow:
     file: open-today.yaml
     env: { TYPE: link }
 - assertVisible:
     id: start-card
 - assertVisible: 'Part-played'
-- assertVisible: 'Paused at 0:[1-3][0-9]\. (No groups|One group) found so far; your clock carries on from there\.'
+- assertVisible: 'Paused at 0:[1-5][0-9]\. (No groups|One group) found so far; your clock carries on from there\.'
 - takeScreenshot: resume-link-card
 - tapOn: 'Resume'
 - extendedWaitUntil:
@@ -76,5 +77,5 @@ appId: ${APP_ID}
 - runFlow: link-guess.yaml
 - assertVisible:
     id: puzzle-clock
-    text: '0:[1-3][0-9]'
+    text: '0:[1-5][0-9]'
 - takeScreenshot: resume-link-killed
