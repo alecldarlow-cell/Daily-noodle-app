@@ -1,13 +1,13 @@
-# Resume (#202): a part-played Redact (a retired Lab trial, so opened from the Archive) comes
-# back exactly as it was, with its time, after half a minute away and after Android closes
-# the app while it's away.
+# Resume (#202): a part-played Redact comes back exactly as it was, with its time, after half
+# a minute away and after Android closes the app while it's away. Redact is a retired Lab
+# trial, so it opens by link: its last puzzle, Redact 34 (20 Nov 2026).
 appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
 - runFlow:
-    file: open-archive-lab.yaml
-    env: { NAME: Redact }
+    file: open-link.yaml
+    env: { TYPE: redact, FILE: 2026-11-20-word-redact-0034 }
 - tapOn: 'Play'
 # The clock starts on Play. Ten seconds in, black out the first square.
 - extendedWaitUntil:
@@ -32,8 +32,8 @@ appId: ${APP_ID}
 # Closed while away: the start card says part-played with the count, and Resume carries on.
 - runFlow: killed.yaml
 - runFlow:
-    file: open-archive-lab.yaml
-    env: { NAME: Redact }
+    file: open-link.yaml
+    env: { TYPE: redact, FILE: 2026-11-20-word-redact-0034 }
 - assertVisible: 'Part-played'
 - assertVisible: '1 of [0-9]+ blacked out\.'
 - takeScreenshot: resume-redact-card

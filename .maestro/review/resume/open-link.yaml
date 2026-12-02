@@ -1,0 +1,15 @@
+# Resume (#202): open one puzzle by the app's own link, dailynoodle://play/<TYPE>/<FILE>.
+# For a retired Lab trial (Redact): it has no row on Today, and its last puzzles sit further
+# down the Archive's Lab list every day. Ends on the trial's start card.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- openLink: dailynoodle://play/${TYPE}/${FILE}
+- extendedWaitUntil:
+    visible:
+      id: lab-start
+    timeout: 15000
+- waitForAnimationToEnd

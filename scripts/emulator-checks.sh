@@ -12,6 +12,12 @@ FAILED=0
 # ONLY (comma-separated check names) picks some checks; empty runs them all.
 wanted() { [ -z "${ONLY:-}" ] || [[ ",$ONLY," == *",$1,"* ]]; }
 
+# What's on screen: every element's id, text and label, top to bottom (the first $1 lines).
+screen() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb shell cat /sdcard/ui.xml \
+    | tr '>' '\n' | grep -o 'text="[^"]*"\|resource-id="[^"]*"\|content-desc="[^"]*"' | grep -v '=""' | head -"$1"
+}
+
 flow() { # name file [env...]
   local name=$1 file=$2; shift 2
   wanted "$name" || return 0
@@ -25,6 +31,9 @@ flow() { # name file [env...]
     # file is closed); leave that out, so the failing step shows.
     echo "::group::$name failed"
     grep -v -E '^\s+at |^Caused by|^\s*\.\.\. [0-9]+ more|log4j|Thread-[0-9]+ ERROR' "$OUT/$name.log" | tail -40
+    # The app is still on the screen where the check failed: say what was there.
+    echo "--- on screen when it failed"
+    screen 80
     echo "::endgroup::"
     FAILED=1
   fi
@@ -50,8 +59,7 @@ echo "::group::Smoke: launch and screen"
 adb logcat -c
 adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 sleep 25
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb shell cat /sdcard/ui.xml \
-  | tr '>' '\n' | grep -o 'text="[^"]*"\|resource-id="[^"]*"\|content-desc="[^"]*"' | grep -v '=""' | head -60
+screen 60
 echo "--- logcat (JS, errors, crashes)"
 adb logcat -d | grep -E "ReactNativeJS|AndroidRuntime|FATAL|expo|E/unknown" | tail -60
 echo "::endgroup::"

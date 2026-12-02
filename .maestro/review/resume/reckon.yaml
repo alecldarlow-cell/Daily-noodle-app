@@ -15,9 +15,10 @@ appId: ${APP_ID}
       id: reckon-play
     timeout: 10000
 - assertVisible:
-    id: reckon-qn
-    text: '1 of 10'
-# Lock in wherever the marker is, then Next: question 2.
+    id: reckon-chip-name
+    text: '.* · 1 of 10'
+# Lock in wherever the marker is, then Next: question 2. (The question count is part of the
+# chip's line, "<topic> · 2 of 10": on Android a nested text has no element of its own.)
 - tapOn: 'Lock in'
 - extendedWaitUntil:
     visible: 'Next'
@@ -26,16 +27,16 @@ appId: ${APP_ID}
 - tapOn: 'Next'
 - extendedWaitUntil:
     visible:
-      id: reckon-qn
-      text: '2 of 10'
+      id: reckon-chip-name
+      text: '.* · 2 of 10'
     timeout: 5000
 # Back after half a minute: still on question 2.
 - runFlow: away.yaml
 - assertVisible:
     id: reckon-play
 - assertVisible:
-    id: reckon-qn
-    text: '2 of 10'
+    id: reckon-chip-name
+    text: '.* · 2 of 10'
 - takeScreenshot: resume-reckon-away
 # Closed while away: Continue on Today; the home card says question 2, and Resume opens it.
 - runFlow: killed.yaml
@@ -55,7 +56,7 @@ appId: ${APP_ID}
     id: reckon-play-button
 - extendedWaitUntil:
     visible:
-      id: reckon-qn
-      text: '2 of 10'
+      id: reckon-chip-name
+      text: '.* · 2 of 10'
     timeout: 10000
 - takeScreenshot: resume-reckon-killed
