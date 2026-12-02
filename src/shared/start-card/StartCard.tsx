@@ -41,7 +41,7 @@ export function StartCard(props: StartCardProps) {
       testID="start-card"
       title={name}
       dateLine={`No. ${n}, ${longDate(date)}`}
-      art={<PuzzleTile type={type} size={132} />}
+      art={(size) => <PuzzleTile type={type} size={size} />}
       head={resume?.head ?? startHead(name, date, today)}
       status={resume?.status ?? line ?? houseLine(type)}
       button={{ label: resume ? 'Resume' : 'Play', onPress: onPlay }}

@@ -31,7 +31,7 @@ export function ReckonHome({ state, today, c, onPlay, onBack }: Props) {
       testID="reckon-home"
       title="Reckon"
       dateLine={`No. ${serial(state.P.id)}, ${longDate(state.P.date)}`}
-      art={<PuzzleTile type="reckon" size={132} />}
+      art={(size) => <PuzzleTile type="reckon" size={size} />}
       head={dayHead('ten', state.P.date, today)}
       status={h.status}
       statusTestID="reckon-status"
