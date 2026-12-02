@@ -18,6 +18,15 @@ appId: ${APP_ID}
 - tapOn:
     id: today-${TYPE}
 - waitForAnimationToEnd
+# The puzzle can take a moment to open after the tap: give it up to 4 s before the check
+# below decides the tap was lost (2 Dec 2026, small screen: the check looked while Sweep's
+# start card was still on its way, and went back to scroll a Today that was gone).
+- extendedWaitUntil:
+    visible:
+      id: 'start-card|(borders|reckon|tangle)-home|(mini|doku|sweep|path|link|tally)-board'
+    timeout: 4000
+    optional: true
+    label: Give the puzzle up to 4 s to open
 - runFlow:
     when:
       notVisible:
