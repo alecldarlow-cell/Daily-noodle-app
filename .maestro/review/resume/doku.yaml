@@ -1,0 +1,71 @@
+# Resume (#202): a part-played Doku comes back exactly as it was, with its time, after half a
+# minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: doku }
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: doku-board
+    timeout: 10000
+# A bank tile into the first open square starts the clock; a second one ten seconds later
+# keeps the time. A placed tile leaves the bank.
+- tapOn:
+    id: tile-t0
+- tapOn:
+    text: '.*, empty'
+    index: 0
+- assertNotVisible:
+    id: tile-t0
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: tile-t1
+- tapOn:
+    text: '.*, empty'
+    index: 0
+- assertNotVisible:
+    id: tile-t1
+# Back after half a minute: both tiles still on the board, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: doku-board
+- assertNotVisible:
+    id: tile-t0
+- assertNotVisible:
+    id: tile-t1
+- assertVisible:
+    id: tile-t2
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-doku-away
+# Closed while away: Continue with the kept time on Today; straight back to the board.
+- runFlow: killed.yaml
+- runFlow:
+    file: row.yaml
+    env: { TYPE: doku, SAYS: 'Continue · 0:[1-3][0-9]' }
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: doku }
+- assertVisible:
+    id: doku-board
+- assertNotVisible:
+    id: start-card
+- assertNotVisible:
+    id: tile-t0
+- assertNotVisible:
+    id: tile-t1
+- assertVisible:
+    id: tile-t2
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-doku-killed

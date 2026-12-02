@@ -1,0 +1,55 @@
+# Resume (#202): a part-played Tilt (Lab) comes back exactly as it was, with its time, after
+# half a minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-lab.yaml
+    env: { TYPE: tilt }
+- tapOn: 'Play'
+# The clock starts on Play. Ten seconds in, one turn of the maze.
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: tilt-right
+- assertVisible:
+    id: tilt-turns
+    text: '1'
+# Back after half a minute: still one turn, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: tilt-turns
+    text: '1'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-tilt-away
+# Closed while away: the Lab row says Continue; after the start card the maze carries on
+# with its turn and its clock.
+- runFlow: killed.yaml
+- scrollUntilVisible:
+    element:
+      id: lab-row-tilt
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertVisible: 'Continue'
+- runFlow:
+    file: open-lab.yaml
+    env: { TYPE: tilt }
+- takeScreenshot: resume-tilt-card
+- tapOn: 'Play|Resume'
+- assertVisible:
+    id: tilt-msg
+    text: 'Carrying on where you left off.'
+- assertVisible:
+    id: tilt-turns
+    text: '1'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-tilt-killed

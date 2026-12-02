@@ -1,0 +1,12 @@
+# Resume (#202): leave the app, then Android closes it while it's away (a system process
+# death, as when the phone needs the memory), and it is opened again from cold.
+appId: ${APP_ID}
+---
+- pressKey: home
+- waitForAnimationToEnd
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000

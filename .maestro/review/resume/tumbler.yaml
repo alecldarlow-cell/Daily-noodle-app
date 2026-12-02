@@ -1,0 +1,56 @@
+# Resume (#202): a part-played Tumbler (Lab) comes back with its time, after half a minute
+# away and after Android closes the app while it's away. The wheel's letters aren't known to
+# the flow, so the kept turn shows as the part-played card and the board's message.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-lab.yaml
+    env: { TYPE: tumbler }
+- tapOn: 'Play'
+- assertVisible:
+    id: tumbler-msg
+    text: 'Make a word on the outlined line and submit it for clues.'
+# The clock starts on Play. Ten seconds in, turn the first wheel (the opening message goes).
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: tumbler-down-0
+- assertNotVisible: 'Make a word on the outlined line and submit it for clues.'
+# Back after half a minute: the same board, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: tumbler-board
+- assertNotVisible: 'Make a word on the outlined line and submit it for clues.'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-tumbler-away
+# Closed while away: the Lab row says Continue; the start card says part-played, and
+# Resume carries on with the clock.
+- runFlow: killed.yaml
+- scrollUntilVisible:
+    element:
+      id: lab-row-tumbler
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertVisible: 'Continue'
+- runFlow:
+    file: open-lab.yaml
+    env: { TYPE: tumbler }
+- assertVisible: 'Part-played'
+- assertVisible: 'Carrying on where you left off.'
+- takeScreenshot: resume-tumbler-card
+- tapOn: 'Resume'
+- assertVisible:
+    id: tumbler-msg
+    text: 'Carrying on where you left off.'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-tumbler-killed

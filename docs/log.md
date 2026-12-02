@@ -1549,3 +1549,27 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Left:** the splash background in `app.json` stays #FCFCFB (native; it changes the fingerprint) until the next store build. The players' red as text (3.6:1) is a separate follow-up. The website follows only after Alec has seen this on his phone.
 - **Tests proved:** `tokens.test.ts` (the new values; every house text token 4.5:1 on canvas and white; the old faint fails on the new canvas; white-on-canvas step ≥ 1.1, was < 1.05; firmer hairline; dark unchanged), `puzzlePaper.test.ts` (paper = canvas, white sheet ≥ 1.1:1 off it, the old sheet would vanish, nine puzzle text tokens 4.5:1), new `shadow.test.tsx` (the two layers; light and unknown get them, dark none; a light start card is white with the shadow on #F4F3EF, a dark one unchanged). Seven of them fail on main. `npm run check` green: 2,064 tests, 98.5% lines.
 - **Native:** none (runtime fingerprint test green). JS only; ships by Update production (Alec's call).
+
+## 2 Dec 2026 — Resume in every player, on the emulator (queue #202)
+
+- **Why:** the last open part of #202's device pass: leave mid-puzzle in every player (to the background, and closed and relaunched) and it resumes exactly, clock correct. `resume.yaml` only took Borders screenshots and asserted nothing.
+- **What ([#264](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/264)):** `.maestro/review/resume/<type>.yaml` for all 13 players (nine dailies, four Lab trials). From a fresh install each makes a move that works whatever the day's puzzle is, then:
+  - goes to the home screen for 30 s and comes back without a restart (`away.yaml`): the move is there, and the clock carried on from where it stopped without counting the time away (0:1x–0:3x; counting it would read 0:4x or more);
+  - leaves and is closed by Android while away (`killed.yaml`: home, `killApp`, cold launch): Today's row says Continue with the kept time, and the puzzle reopens on its board or its part-played card with the move and the kept time.
+  - Borders and Reckon show a score, not a clock, so they check the question they were on. Tangle checks its countdown and "Round paused". Redact is retired, so it opens by the app's link to its last puzzle (`dailynoodle://play/redact/2026-11-20-word-redact-0034`).
+  - `scripts/emulator-checks.sh` runs them as `resume-<type>` (pick with `only`) in place of the Android `resume` screenshots; iOS keeps `resume.yaml`. A failing check now prints its failing step (not Maestro's logger stack trace) and what was on screen. `emulator.yml` says to run after about 5 am UK.
+- **Results:**
+  - Run 46807852936 (04:25 UTC) couldn't test anything. Today's puzzles weren't out yet (dailynoodle#241), so Today said "Nearly ready".
+  - After the 07:03 Build feed, run 46831496131: Mini, Doku, Sweep, Path, Tangle, Borders, Tally, Cryptic, Tilt and Tumbler ✅.
+  - Reckon and Redact first failed on flow faults: Reckon's "2 of 10" is a nested text with no element of its own on Android, and Redact sat past a 30 s scroll of the Lab list. Fixed, then ✅ (46837678406).
+  - Link ❌ on its clock, below. With its clock checks set to warn for one probe run (46849023197, reverted), the rest of the flow ✅: the guess kept after both ways of leaving, Today's "Continue · 1:12", the part-played card and Resume.
+  - So every player resumes as it was after both ways of leaving. Every clock carries on correctly, except Link's on-screen clock.
+  - One run of all 13 on the final flows (46852433321, e8e7876): 12 ✅; `resume-link` ❌ at its clock check, as #265 predicts.
+- **Found, #265:** Link's clock on the board stays at 0:00 in the release build, though the game's own clock runs: the kept time was 1:12, and time away wasn't counted.
+  - Cause: React Compiler (`experiments.reactCompiler`) caches `dnTime(game.clock())` in `useLinkGame`, read from one mutable `LinkGame` object. It's Tangle's #33 fault again, and Tangle opted out with `'use no memo'`. Jest doesn't run the compiler, so `LinkScreen.test.tsx` passes.
+  - Phones show a frozen clock; recorded times, shares and the "Paused at" card are right.
+  - `resume-link` keeps its clock checks required, so it stays ❌ until #265 is fixed (likely one line plus a `noMemo` test like Tangle's).
+- **Tests proved:** the emulator runs above. New `scripts/tests/resume-flows.test.ts` (every type in `PUZZLE_TYPES` and `LAB_TYPES` has a flow and is in the script's list; each flow starts fresh, goes away then is closed, checks after each, checks the clock except Borders and Reckon, and runs only flows that exist); it fails when a type is dropped from the script or a clock check is removed. `npm run check` green.
+- **Still for #202:** predictive back stays off (#189). With this, every item on #202's list has a result; the one failure is #265.
+- **Needs Alec:** nothing for this PR. #265 is `ready` (careful: a player change) for a later queue run or for you.
+- **Native:** none. CI flows, script and a test only.

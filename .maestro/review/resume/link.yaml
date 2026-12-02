@@ -1,0 +1,80 @@
+# Resume (#202): a part-played Link comes back exactly as it was, with its time, after half a
+# minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: link }
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: link-board
+    timeout: 10000
+# The clock starts on Play. Ten seconds in, guess the first four tiles: only a counted guess
+# is kept. Note whether it found a group. (Found by this check, 2 Dec 2026: the clock on the
+# board stays at 0:00 in release builds, though the game's own clock runs: React Compiler
+# caches it, #265. The clock checks here fail until that is fixed.)
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: 'tile-.*'
+    index: 0
+- tapOn:
+    id: 'tile-.*'
+    index: 1
+- tapOn:
+    id: 'tile-.*'
+    index: 2
+- tapOn:
+    id: 'tile-.*'
+    index: 3
+- tapOn:
+    id: link-submit
+- waitForAnimationToEnd:
+    timeout: 3000
+- evalScript: ${output.linkRight = false}
+- runFlow:
+    when:
+      visible:
+        id: 'band-.*'
+    commands:
+      - evalScript: ${output.linkRight = true}
+- runFlow: link-guess.yaml
+# Back after half a minute: the guess still counted, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: link-board
+- runFlow: link-guess.yaml
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-link-away
+# Closed while away: Continue with the kept time on Today; Link's own resume card says where
+# it paused, and Resume carries on from there.
+- runFlow: killed.yaml
+- runFlow:
+    file: row.yaml
+    env: { TYPE: link, SAYS: 'Continue · 0:[1-3][0-9]' }
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: link }
+- assertVisible:
+    id: start-card
+- assertVisible: 'Part-played'
+- assertVisible: 'Paused at 0:[1-3][0-9]\. (No groups|One group) found so far; your clock carries on from there\.'
+- takeScreenshot: resume-link-card
+- tapOn: 'Resume'
+- extendedWaitUntil:
+    visible:
+      id: link-board
+    timeout: 10000
+- runFlow: link-guess.yaml
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-link-killed

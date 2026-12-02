@@ -4,7 +4,9 @@ name: Emulator checks
 # runs .maestro/review/ on an Android emulator, under normal, dark, double text, a small
 # screen and reduced motion. Screenshots and a summary are uploaded as an artifact.
 # Run by hand only (Actions → Emulator checks → Run workflow): about 40 minutes, free on
-# this public repo. Nothing is published or signed for the store.
+# this public repo. Nothing is published or signed for the store. Run it after about 5 am UK
+# time: before the day's puzzles are out, Today says "Nearly ready" and every puzzle check
+# fails.
 on:
   workflow_dispatch:
     inputs:
