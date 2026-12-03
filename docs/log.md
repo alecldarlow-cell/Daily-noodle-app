@@ -1605,7 +1605,7 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Results:**
   - On a throwaway branch (main plus the check only, run 46988814405), `start-fit-small` ❌ on all nine: Borders' Play absent (−4 px), the others 29–81 px of 117. This matches the issue.
   - On this branch (runs 46988810161, 46993395175), `start-fit-small` ✅ on all nine: the full 117 px with 220–420 px to spare. `screens-small`, `screens-normal`, `resume-mini` and `resume-borders` ✅.
-  - `screens-text2` ❌ on Today: the scroll couldn't bring the Sweep row fully into view at double text size, before any start card. A comparison run on main is in the PR.
+  - `screens-text2` ❌ on Today: the scroll couldn't bring the Sweep row fully into view at double text size, before any start card. It fails on main too (run 46998557383, at Link), so it isn't this change: #269.
 - **Tests proved:** new `startFit.test.tsx`:
   - a 320 × 568 phone gets the compact card from the first frame, with Play, the name, the line and the numbers still there; so does a Lab card;
   - an iPhone SE and a tall phone keep the full card (72 name, 132 picture);
