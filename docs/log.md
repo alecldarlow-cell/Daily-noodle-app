@@ -1593,3 +1593,25 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - Alec agreed to widen `resume-link`'s clock checks from 0:10–0:39 to 0:10–0:59 (the CI
   emulator plays slower than a person). Only Link's flow changed; the other players passed as
   they were. Proved by Emulator checks `only: resume-link` on this branch (see the PR).
+
+## 2 Dec 2026 — Small screens: Play back on every start card (queue #253)
+
+- **Why:** found in #202's screenshot review (`screens-small`, 320 × 568 dp). Play fell off the bottom of every start card: about 553 pt sat above Play's bottom edge, against about 500 pt of screen. Borders' was out of sight entirely, the others showed only its top edge.
+- **What:**
+  - **Compact card:** `StartLayout` draws compact when the window is under 640 pt tall (`useStartFit`, `SHORT_SCREEN`). An iPhone SE's 667 and every taller phone keep the full card. As `useBoardFit` does for boards, it also measures: if the full card's bottom runs past its scroll view (a long line, a large font), it goes compact for that height, and stays compact while the height holds. Compact means a name at 52 (was 72), a picture at 72 (was 132), and tighter spacing in the bar, date, card and numbers. The name, the day's line, the numbers, How to play and Play's 52 pt pill are unchanged.
+  - **Pictures:** all five cards that use the layout (`StartCard`, Borders, Reckon and Tangle's home cards, `LabStartCard`) now pass their picture as a function of size, so the layout sets it.
+- **Emulator check:** `start-fit-small` (new, in `scripts/emulator-checks.sh`). On the small screen it opens each daily's start card fresh (`.maestro/review/start-card.yaml`), dumps the screen and checks with `scripts/start-fit.js` that Play's whole 52 pt pill is inside the card's scroll view. A dump clips bounds, so a cut-off pill reads short. The screenshots can't be viewed from the cloud workspace, so this puts the answer in the log.
+- **Flow fix:** `player.yaml` and `resume/open-today.yaml` now give a puzzle up to 4 s to open before deciding a tap on Today was lost. The first `screens-small` run (46988810161) failed when the check looked while Sweep's card was still arriving, then scrolled a Today that was gone.
+- **Results:**
+  - On a throwaway branch (main plus the check only, run 46988814405), `start-fit-small` ❌ on all nine: Borders' Play absent (−4 px), the others 29–81 px of 117. This matches the issue.
+  - On this branch (runs 46988810161, 46993395175), `start-fit-small` ✅ on all nine: the full 117 px with 220–420 px to spare. `screens-small`, `screens-normal`, `resume-mini` and `resume-borders` ✅.
+  - `screens-text2` ❌ on Today: the scroll couldn't bring the Sweep row fully into view at double text size, before any start card. A comparison run on main is in the PR.
+- **Tests proved:** new `startFit.test.tsx`:
+  - a 320 × 568 phone gets the compact card from the first frame, with Play, the name, the line and the numbers still there; so does a Lab card;
+  - an iPhone SE and a tall phone keep the full card (72 name, 132 picture);
+  - a full card measured past its scroll view goes compact and stays compact once the compact card fits; a new height tries the full card again.
+  - Removing the stays-compact rule turns it red.
+  - New `start-fit.test.ts`: fits; cut off (clipped short); absent; below the scroll view; a home card's scroll view; a denser screen.
+  - `npm run check` green: 2,159 tests, 98.5% lines.
+- **Left:** the throwaway branch `probe/253-start-fit-main` (this session can't delete branches; the Delete branches workflow can).
+- **Native:** none. JS only; ships by Update production. `careful`, so it's left for Alec's review.
