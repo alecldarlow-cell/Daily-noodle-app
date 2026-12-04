@@ -1621,6 +1621,16 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   more or less. Kept out of the test's inputs.
 - **Native:** none. Vendored copies and tests only; nothing ships to phones.
 
+## 30 Nov 2026 — Long histories in the Board's copy, checked (queue #176)
+
+- **Why:** #176 (filed 21 Nov from the parked list): `board_backfill` ignores a call with more than 1,500 rows, and the app recorded such rows as sent. Alec's pick (29 Nov): page the backfill, keep the cap as a guard, test on a branch database first.
+- **Found:** already done on 5 Nov ("Long histories", website #73). `backfillCalls` sends pages of 1,000 (`BACKFILL_BATCH`), as `dn-board.js` does, and `runBackfill` saves the fill only after every page has gone through. The parked-list line came from that day's earlier entry, written before the fix. No app code change.
+- **Added:** `leagues/tests/longHistory.test.tsx`. The Board's full copy (`useBackfill`) of 1,710 saves (nine dailies × 190 days), against a stand-in server that ignores a call over 1,500 rows as the SQL does: two calls (1,000 and 710), every result lands once and in order, the fill counts 1,710, and nothing more is due. A tracker id goes with the first page only. A failed second page leaves the fill at 0 and the whole history due again. With paging switched off (one call), 3 of the 5 tests fail.
+- **Database check:** no Supabase branch, because nothing in the database changes and a branch costs money. Instead, the app's own `backfillCalls` pages ran against the site's disposable PGlite database with the checked-in board migrations (`tools/tests/board-db.js`, no network): one 1,710-row call stored 0; the app's 2 calls stored 1,545, which is every row the board accepts (Tally's 165 rows from before 5 Nov count as Lab rounds and are refused by design); a repeat stored 0 more; 1,500 rows were taken and 1,501 ignored, so the guard stays. Scratch script only, not committed. The live function was not read or touched.
+- **Tests proved:** the above; `npm run check` green.
+- **Needs Alec:** review the PR; merging it closes #176. Optional: the same check as a permanent site backend test (a site PR).
+- **Native:** none. Tests and docs only.
+
 ## 3 Dec 2026 — Link's long words: a 12 pt floor that scales, and breaks instead of shrinking (queue #254)
 
 - **Why:** the #202 screenshot review (run 46183860869, Link 112): on a 320 pt screen
