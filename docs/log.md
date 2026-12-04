@@ -1690,3 +1690,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Site:** dailynoodle#250 does the same on the website's start cards, and #247 (merged) added the targets to How to play, which the app opens.
 - **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
 - **Native:** none. JS only; ships by Update production.
+
+## 4 Dec 2026 — Reckon finish: what the round means in plain words (queue #290)
+
+- **Alec, 4 Dec:** approved the median line (`/tmp/proposals/spec-290.md`): a second sentence on Reckon's finish note, "Half your guesses were within X: <band>."
+- **What:** `model.ts` `halfText(guesses, answers)`, word for word as the site's `engines/reckon.js` `halfText`: the fifth-best guess's gap k = max(g/a, a/g), rounded up as `offText` rounds; under 2 times a percentage, from 2 times "N times either way". Bands at rules 2's zone edges on every day: ≤ 20% sharp reckoning, ≤ 60% good reckoning, ≤ 2.2 times in the ballpark, beyond that a tough round. Five or more spot on: "Half your guesses were spot on: sharp reckoning." `noteFor` adds it after the existing sentence, except after ten bullseyes. `finishing.ts` `sheetInfo` already calls `noteFor`, so a reopened round shows the same line from its saved guesses.
+- **Site:** dailynoodle#254 (must merge first; the replay compares the note with the site's main).
+- **Tests proved:** new `reckon/tests/half.test.ts` (the proposal's five worked rounds on Reckon 46, band edges, gaps under the answer, spot on, ten bullseyes, a broken save, a rules 1 day, a reopened sheet). `model.test.ts`'s note expectations now carry the second sentence (a deliberate behaviour change, nothing else changed). Reckon jest 69/69; tsc, eslint, prettier clean. `replay reckon --site <site branch> --sample 6`: 24/24 runs identical.
+- **Needs Alec:** merge dailynoodle#254, then this PR leaves draft.
+- **Native:** none. JS only; ships by Update production.
