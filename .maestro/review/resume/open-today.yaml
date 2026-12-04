@@ -1,0 +1,39 @@
+# Resume (#202): open today's ${TYPE} from Today, as player.yaml does. Scroll its row to the
+# middle, let the scroll settle, tap; if the scroll overshot, bring it back and tap once more.
+# Ends on the puzzle's first screen: its start card or home card, or its board when a
+# part-played round opens straight on it.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: today-${TYPE}
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: today-${TYPE}
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: 'start-card|(borders|reckon|tangle)-home|(mini|doku|sweep|path|link|tally)-board'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: today-${TYPE}
+          direction: UP
+          centerElement: true
+          timeout: 10000
+      - waitForAnimationToEnd
+      - tapOn:
+          id: today-${TYPE}
+- extendedWaitUntil:
+    visible:
+      id: 'start-card|(borders|reckon|tangle)-home|(mini|doku|sweep|path|link|tally)-board'
+    timeout: 15000
+- waitForAnimationToEnd

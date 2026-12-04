@@ -1,0 +1,67 @@
+# Resume (#202): a part-played Borders round comes back on the question it was on, after half
+# a minute away and after Android closes the app while it's away. Borders shows a score, not
+# a clock, so there is no clock to check.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: borders }
+- tapOn:
+    id: borders-play-button
+- extendedWaitUntil:
+    visible:
+      id: borders-quiz
+    timeout: 10000
+# Answer the first question (kept at once) and go on to the second.
+- tapOn:
+    id: borders-opt-0
+- runFlow: ../borders-next.yaml
+- extendedWaitUntil:
+    visible:
+      id: borders-opt-0
+    timeout: 5000
+- assertNotVisible:
+    id: borders-next
+# Back after half a minute: the quiz paused itself; Resume returns to the second question,
+# still unanswered.
+- runFlow: away.yaml
+- assertVisible:
+    id: borders-paused
+- takeScreenshot: resume-borders-paused
+- tapOn:
+    id: borders-resume
+- assertVisible:
+    id: borders-quiz
+- assertVisible:
+    id: borders-opt-0
+- assertNotVisible:
+    id: borders-next
+- takeScreenshot: resume-borders-away
+# Closed while away: Continue on Today; the home card says question 2, and Resume opens it.
+- runFlow: killed.yaml
+- runFlow:
+    file: row.yaml
+    env: { TYPE: borders, SAYS: 'Continue' }
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: borders }
+- assertVisible:
+    id: borders-home
+- assertVisible:
+    id: borders-status
+    text: 'Question 2 of 10, [0-9]+ points so far\.'
+- assertVisible: 'Resume'
+- takeScreenshot: resume-borders-card
+- tapOn:
+    id: borders-play-button
+- extendedWaitUntil:
+    visible:
+      id: borders-quiz
+    timeout: 10000
+- assertVisible:
+    id: borders-opt-0
+- assertNotVisible:
+    id: borders-next
+- takeScreenshot: resume-borders-killed

@@ -1540,6 +1540,87 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Needs Alec:** review and merge #256 and #257; whether to match #248 on the website; an iPhone check of #258 before the iOS launch (#218).
 - **Native:** none. JS only; ships over the air.
 
+## 1 Dec 2026 — Light mode depth: deeper canvas, white start card with shadow (queue #194)
+
+- **Why:** Alec's pick on #194 (29 Nov): the proposal mock, app first. Light canvas #FCFCFB → #F4F3EF, hair #E6E6E2 → #DCDBD5, faint #6E737B → #63686F, cards and sheets white, a soft two-layer shadow on Today's rows and the start and finish cards. Dark unchanged; JS only; the website follows separately.
+- **What ([#262](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/262)):** the three light tokens in `tokens.ts`; the puzzle paper in `puzzle.ts` (the same canvas). The puzzle `sheet` (start card, Cryptic card, Borders recap tiles) goes from the warm #F1F0EC to white: on the new paper #F1F0EC is a luminance step of 0.025, below the 0.04 the 26 Oct rule asked for, and white is 1.11:1 off it. New `theme/shadow.ts`: the pick's shadow as React Native `boxShadow` values (New Architecture; Android 9 and later draw it), light only, on the start card of all nine puzzles.
+- **Contrast (light, new canvas):** ink 16.2, muted 5.4, faint 5.1 (the old one 4.3), accent 4.8, bad 5.9, startedInk 5.8, brand 4.8, labInk 5.3; all 4.5:1 or better on the canvas and on white. Puzzle tokens on the new paper pass too except the players' red `bad` #E4483B: 3.6:1 (3.9:1 before), used as 13–17 pt text in Link's verdict line and the puzzle bar's urgent clock. Not changed here.
+- **Alec's calls (1 Dec, on the three open points):** keep Today's rows as hairline rows, not cards (the mock drew the current app as cards too; cards would also change the Archive and the Lab panel), so the shadow is on the start card only; the `puzzlePaper.test.ts` change (darker card → white card a visible step lighter) is approved; the finish sheet has no card, so it stays as it is. Merged.
+- **Left:** the splash background in `app.json` stays #FCFCFB (native; it changes the fingerprint) until the next store build. The players' red as text (3.6:1) is a separate follow-up. The website follows only after Alec has seen this on his phone.
+- **Tests proved:** `tokens.test.ts` (the new values; every house text token 4.5:1 on canvas and white; the old faint fails on the new canvas; white-on-canvas step ≥ 1.1, was < 1.05; firmer hairline; dark unchanged), `puzzlePaper.test.ts` (paper = canvas, white sheet ≥ 1.1:1 off it, the old sheet would vanish, nine puzzle text tokens 4.5:1), new `shadow.test.tsx` (the two layers; light and unknown get them, dark none; a light start card is white with the shadow on #F4F3EF, a dark one unchanged). Seven of them fail on main. `npm run check` green: 2,064 tests, 98.5% lines.
+- **Native:** none (runtime fingerprint test green). JS only; ships by Update production (Alec's call).
+
+## 2 Dec 2026 — Resume in every player, on the emulator (queue #202)
+
+- **Why:** the last open part of #202's device pass: leave mid-puzzle in every player (to the background, and closed and relaunched) and it resumes exactly, clock correct. `resume.yaml` only took Borders screenshots and asserted nothing.
+- **What ([#264](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/264)):** `.maestro/review/resume/<type>.yaml` for all 13 players (nine dailies, four Lab trials). From a fresh install each makes a move that works whatever the day's puzzle is, then:
+  - goes to the home screen for 30 s and comes back without a restart (`away.yaml`): the move is there, and the clock carried on from where it stopped without counting the time away (0:1x–0:3x; counting it would read 0:4x or more);
+  - leaves and is closed by Android while away (`killed.yaml`: home, `killApp`, cold launch): Today's row says Continue with the kept time, and the puzzle reopens on its board or its part-played card with the move and the kept time.
+  - Borders and Reckon show a score, not a clock, so they check the question they were on. Tangle checks its countdown and "Round paused". Redact is retired, so it opens by the app's link to its last puzzle (`dailynoodle://play/redact/2026-11-20-word-redact-0034`).
+  - `scripts/emulator-checks.sh` runs them as `resume-<type>` (pick with `only`) in place of the Android `resume` screenshots; iOS keeps `resume.yaml`. A failing check now prints its failing step (not Maestro's logger stack trace) and what was on screen. `emulator.yml` says to run after about 5 am UK.
+- **Results:**
+  - Run 46807852936 (04:25 UTC) couldn't test anything. Today's puzzles weren't out yet (dailynoodle#241), so Today said "Nearly ready".
+  - After the 07:03 Build feed, run 46831496131: Mini, Doku, Sweep, Path, Tangle, Borders, Tally, Cryptic, Tilt and Tumbler ✅.
+  - Reckon and Redact first failed on flow faults: Reckon's "2 of 10" is a nested text with no element of its own on Android, and Redact sat past a 30 s scroll of the Lab list. Fixed, then ✅ (46837678406).
+  - Link ❌ on its clock, below. With its clock checks set to warn for one probe run (46849023197, reverted), the rest of the flow ✅: the guess kept after both ways of leaving, Today's "Continue · 1:12", the part-played card and Resume.
+  - So every player resumes as it was after both ways of leaving. Every clock carries on correctly, except Link's on-screen clock.
+  - One run of all 13 on the final flows (46852433321, e8e7876): 12 ✅; `resume-link` ❌ at its clock check, as #265 predicts.
+- **Found, #265:** Link's clock on the board stays at 0:00 in the release build, though the game's own clock runs: the kept time was 1:12, and time away wasn't counted.
+  - Cause: React Compiler (`experiments.reactCompiler`) caches `dnTime(game.clock())` in `useLinkGame`, read from one mutable `LinkGame` object. It's Tangle's #33 fault again, and Tangle opted out with `'use no memo'`. Jest doesn't run the compiler, so `LinkScreen.test.tsx` passes.
+  - Phones show a frozen clock; recorded times, shares and the "Paused at" card are right.
+  - `resume-link` keeps its clock checks required, so it stays ❌ until #265 is fixed (likely one line plus a `noMemo` test like Tangle's).
+- **Tests proved:** the emulator runs above. New `scripts/tests/resume-flows.test.ts` (every type in `PUZZLE_TYPES` and `LAB_TYPES` has a flow and is in the script's list; each flow starts fresh, goes away then is closed, checks after each, checks the clock except Borders and Reckon, and runs only flows that exist); it fails when a type is dropped from the script or a clock check is removed. `npm run check` green.
+- **Still for #202:** predictive back stays off (#189). With this, every item on #202's list has a result; the one failure is #265.
+- **Needs Alec:** nothing for this PR. #265 is `ready` (careful: a player change) for a later queue run or for you.
+- **Native:** none. CI flows, script and a test only.
+
+## 2 Dec 2026 — Link's board clock frozen at 0:00 (#265), PR #266
+
+- Alec saw it on his phone (Link 116, clock 0:00 mid-round). Cause as diagnosed on #265: React
+  Compiler memoised `dnTime(game.clock())` on the mutable `LinkGame`. Fix: `'use no memo';` in
+  `useLinkGame.ts` and `LinkScreen.tsx`, guard test `link/tests/noMemo.test.ts`.
+- Proved: compiling both files with babel-plugin-react-compiler shows them memoised before and
+  not after; `npm run check` green; Emulator checks `only: resume-link` (run 46944420722): the
+  board's clock now reaches 0:1x after Play in a release build (the step that failed for #265).
+- Left: that run failed twice at later steps that need the clock below 0:40 after two guesses
+  (first run: Today's row read "Continue · 0:40"). On the CI emulator the round takes longer
+  than the check allows. The check wasn't changed (no editing checks to get green): its window
+  needs a decision.
+
+## 2 Dec 2026 (later) — #266 merged; Link's resume check window (Alec's call)
+
+- #266 merged after `check` was green: the Link clock fix goes out over the air.
+- Alec agreed to widen `resume-link`'s clock checks from 0:10–0:39 to 0:10–0:59 (the CI
+  emulator plays slower than a person). Only Link's flow changed; the other players passed as
+  they were. Proved by Emulator checks `only: resume-link` on this branch (see the PR).
+
+## 4 Dec 2026 — Site drift green again: dn-board.js re-vendored (queue #263)
+
+- **Why:** the nightly Site drift run had been red since 29 Nov with `stale: dn-board.js`
+  (runs 46268371513, 46455020120, 46764444417, 47032167798). The site's change was section 4
+  of `dn-board.js`, the website's league offer card (site PR #194, 28 Nov).
+- **What:** `node scripts/vendor-site.js --site ../dailynoodle` at site main `9e9d431`:
+  `dn-board.js` gains section 4 (CSS, `offerDue`/`playDays`/`offer`, its `dn:puzzle_end`
+  listener); the other vendored files change only in their commit line. No app code changed:
+  the app's own offer (`leagues/hooks/leagueOffer.ts`, 28 Nov, PR #223) already has the same
+  rules, and the test below proves it by running both.
+- **New test:** `leagues/tests/leagueOfferSite.test.ts` runs the site's section 4 in the
+  leagues sandbox (`boardSite.ts` takes an optional page: clock, tracker, finish-sheet DOM)
+  against the app's rules on the same storage: 400 seeded players, 1–4 finishes each over the
+  following weeks (gaps of 0, 1, 29, 30 days less 1 ms, 30 and 31 days), with Start, Join, Not
+  now or no tap. Same asks, same `noodle-leagueoffer-v1` byte for byte, same event props, same
+  words, same small line back.
+- **Tests proved:** passes on the re-vendored copy; fails on the old copy (the site never
+  asked), on the site asking from 4 days instead of 3, and on the app waiting 29 days or using
+  the long wording from 8 days. `--check` exits 0 and the Reckon units fixture is current (549
+  facts). `npm run check` green: 2,149 tests, 98.46% lines.
+- **Found, not changed:** three hand-corrupted values of the offer key, which neither side
+  ever writes, read differently: `{"a":["x"]}` (the site counts the junk ask, the app drops
+  it), a tap time that isn't a number (`"t":"x"`: the site treats it as tapped, the app as not), a top-level array (the site
+  can't save its ask into it). The key is a dismissed prompt, so the worst case is one ask
+  more or less. Kept out of the test's inputs.
+- **Native:** none. Vendored copies and tests only; nothing ships to phones.
+
 ## 30 Nov 2026 — Long histories in the Board's copy, checked (queue #176)
 
 - **Why:** #176 (filed 21 Nov from the parked list): `board_backfill` ignores a call with more than 1,500 rows, and the app recorded such rows as sent. Alec's pick (29 Nov): page the backfill, keep the cap as a guard, test on a branch database first.
