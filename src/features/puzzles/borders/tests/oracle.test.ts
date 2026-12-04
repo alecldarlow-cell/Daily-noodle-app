@@ -106,6 +106,55 @@ describe('GIVEN the finish', () => {
   });
 });
 
+describe('GIVEN a Borders already finished (#248)', () => {
+  const play = (k: number, host: ReturnType<typeof saveHost>) => {
+    let s = apply(init(borders15, null, 0), { t: 'play' }, host);
+    for (let i = 0; i < 10; i++) {
+      s = apply(s, { t: 'answer', k: i === 0 ? k : 0 }, host);
+      s = apply(s, { t: 'next' }, host);
+    }
+    return s;
+  };
+  it('WHEN a stale round finishes again the next day THEN the first result stands and the streak does not move', () => {
+    const kv = memoryKV();
+    const saves = createSaveStore(kv, { now: () => 0 });
+    const on = (day: string) =>
+      saveHost(
+        saves,
+        kv,
+        borders15.id,
+        () => 0,
+        () => day,
+      );
+    const stale = play(1, on(DAY)); // played in another tab or before a sync, not yet committed
+    const f1 = commitFinish(play(0, on(DAY)), on(DAY));
+    const f2 = commitFinish(stale, on('2026-10-20'));
+    expect(f2.rec).toEqual(f1.rec);
+    expect(f2.share).toBe(f1.share);
+    expect(f2.hero).toBe(f1.hero);
+    expect(f2.state.shown).toEqual(f1.rec);
+    const doc = JSON.parse(kv.getItem(SAVE_KEY)!);
+    expect(doc.done[borders15.id]).toEqual(f1.rec);
+    expect(doc.streak).toEqual(f1.state.save.streak);
+  });
+  it('WHEN the host cannot read the store THEN the round’s own save still keeps the first result', () => {
+    const kv = memoryKV();
+    const saves = createSaveStore(kv, { now: () => 0 });
+    const { storedDone: _, ...host } = saveHost(
+      saves,
+      kv,
+      borders15.id,
+      () => 0,
+      () => DAY,
+    );
+    const f1 = commitFinish(play(0, host), host);
+    const again = { ...f1.state, finishing: true, ending: false };
+    const f2 = commitFinish(again, host);
+    expect(f2.rec).toEqual(f1.rec);
+    expect(f2.state.save.streak).toEqual(f1.state.save.streak);
+  });
+});
+
 describe('GIVEN the pictures', () => {
   it('THEN they carry the outline, the inset only when shown, and the ten names', () => {
     const c = {} as never;

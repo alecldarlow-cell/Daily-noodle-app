@@ -141,6 +141,7 @@ describe('GIVEN the finish', () => {
     }
     const f = commitFinish(s, saves, host);
     expect(f.rec).toEqual(kept);
+    expect(f.state.save.best).toBe(100); // the kept result's score, not the discarded round's (#248)
     expect(f.state.view).toBe('winModal');
     expect(f.detail).toMatchObject({ secs: 9, score: 100, bulls: 1, zones: '0444444444' });
     expect(endDetail({ ...sheetInfo(f.state, { ...kept, z: [] }, DAY) }).zones).toBeNull();

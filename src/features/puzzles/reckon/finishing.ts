@@ -120,7 +120,7 @@ export function commitFinish(prev: ReckonState, saves: SaveStore, host: Host): F
   if (s.P.date === t && st.last !== t) st = bumpRoundStreak(st, t);
   s.save.streak = st;
   s.save.done[s.P.id] = kept || Object.assign(rec, { d: t });
-  s.save.best = Math.max(+s.save.best || 0, rec.p);
+  s.save.best = Math.max(+s.save.best || 0, s.save.done[s.P.id]!.p); // the kept result's (#248)
   s.save.cur = null;
   stampRound(s.save, s.P.id, wallNow(host)); // the finished puzzle's round goes (22 Nov 2026)
   s.save = host.persist(s.save, true);

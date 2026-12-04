@@ -583,16 +583,19 @@ export function createTangle(P: TangleData, deps: Deps): TangleEngine {
     drag = null;
     st.path = [];
     const D = st.D;
-    save.done[P.id] = {
+    // The first result per puzzle stands (#248), as putDone elsewhere: a second one
+    // keeps the stored result and leaves the streak alone.
+    const first = !save.done[P.id];
+    save.done[P.id] = save.done[P.id] || {
       o: 'played',
       s: D.score,
       w: D.found.length,
       st: D.found.includes(P.star),
       d: today(),
     };
-    save.best = Math.max(save.best || 0, D.score);
+    save.best = Math.max(save.best || 0, Number(save.done[P.id]!.s) || 0);
     const t = today();
-    if (P.date === t) {
+    if (first && P.date === t) {
       const s = save.streak || { last: null, n: 0, best: 0 };
       if (s.last !== t) {
         s.n = s.last === dayBefore(t) ? s.n + 1 : 1;
