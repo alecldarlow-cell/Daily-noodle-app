@@ -1594,6 +1594,33 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   emulator plays slower than a person). Only Link's flow changed; the other players passed as
   they were. Proved by Emulator checks `only: resume-link` on this branch (see the PR).
 
+## 4 Dec 2026 — Site drift green again: dn-board.js re-vendored (queue #263)
+
+- **Why:** the nightly Site drift run had been red since 29 Nov with `stale: dn-board.js`
+  (runs 46268371513, 46455020120, 46764444417, 47032167798). The site's change was section 4
+  of `dn-board.js`, the website's league offer card (site PR #194, 28 Nov).
+- **What:** `node scripts/vendor-site.js --site ../dailynoodle` at site main `9e9d431`:
+  `dn-board.js` gains section 4 (CSS, `offerDue`/`playDays`/`offer`, its `dn:puzzle_end`
+  listener); the other vendored files change only in their commit line. No app code changed:
+  the app's own offer (`leagues/hooks/leagueOffer.ts`, 28 Nov, PR #223) already has the same
+  rules, and the test below proves it by running both.
+- **New test:** `leagues/tests/leagueOfferSite.test.ts` runs the site's section 4 in the
+  leagues sandbox (`boardSite.ts` takes an optional page: clock, tracker, finish-sheet DOM)
+  against the app's rules on the same storage: 400 seeded players, 1–4 finishes each over the
+  following weeks (gaps of 0, 1, 29, 30 days less 1 ms, 30 and 31 days), with Start, Join, Not
+  now or no tap. Same asks, same `noodle-leagueoffer-v1` byte for byte, same event props, same
+  words, same small line back.
+- **Tests proved:** passes on the re-vendored copy; fails on the old copy (the site never
+  asked), on the site asking from 4 days instead of 3, and on the app waiting 29 days or using
+  the long wording from 8 days. `--check` exits 0 and the Reckon units fixture is current (549
+  facts). `npm run check` green: 2,149 tests, 98.46% lines.
+- **Found, not changed:** three hand-corrupted values of the offer key, which neither side
+  ever writes, read differently: `{"a":["x"]}` (the site counts the junk ask, the app drops
+  it), a tap time that isn't a number (`"t":"x"`: the site treats it as tapped, the app as not), a top-level array (the site
+  can't save its ask into it). The key is a dismissed prompt, so the worst case is one ask
+  more or less. Kept out of the test's inputs.
+- **Native:** none. Vendored copies and tests only; nothing ships to phones.
+
 ## 3 Dec 2026 — Link's long words: a 12 pt floor that scales, and breaks instead of shrinking (queue #254)
 
 - **Why:** the #202 screenshot review (run 46183860869, Link 112): on a 320 pt screen
