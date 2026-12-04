@@ -1,9 +1,9 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 
 import { appStorage } from '@/shared/storage';
 import { heldStyle, mockSite, renderWithProviders } from '@/shared/testing';
-import { PRESSED } from '@/shared/ui';
+import { PRESSED, SECONDARY_H, STRIP_H } from '@/shared/ui';
 
 import { SweepScreen } from '../components/SweepScreen';
 import { file94 } from './fixtures';
@@ -81,5 +81,21 @@ describe('GIVEN a Sweep on the board', () => {
         height: 226,
       });
     });
+  });
+});
+
+describe('GIVEN a Sweep in play, in the shared control strip (#243)', () => {
+  it('THEN Dig, Flag (at 44) and the message fill the whole strip, with no action row', async () => {
+    await renderWithProviders(<SweepScreen file={file94} />);
+    await play();
+    expect(StyleSheet.flatten(screen.getByTestId('sweep-strip').props.style).minHeight).toBe(
+      STRIP_H,
+    );
+    const controls = within(screen.getByTestId('sweep-strip-controls'));
+    for (const id of ['sweep-mode-dig', 'sweep-mode-flag']) {
+      expect(StyleSheet.flatten(controls.getByTestId(id).props.style).minHeight).toBe(SECONDARY_H);
+    }
+    expect(controls.getByTestId('sweep-msg')).toBeOnTheScreen();
+    expect(screen.queryByTestId('sweep-strip-action')).toBeNull();
   });
 });

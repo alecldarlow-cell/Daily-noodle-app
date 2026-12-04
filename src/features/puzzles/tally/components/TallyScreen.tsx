@@ -12,7 +12,14 @@ import { FinishSheet, useFreshFinish } from '@/shared/finish-sheet';
 import { usePlayerExit } from '@/shared/shell';
 import { houseLine, PuzzleBar, ruleFor, StartCard, useStartStats } from '@/shared/start-card';
 import { FONT, usePuzzleTokens } from '@/shared/theme';
-import { BOARD_SLOT, fitBoard, pressable, useBoardFit } from '@/shared/ui';
+import {
+  ControlStrip,
+  BOARD_SLOT,
+  fitBoard,
+  pressable,
+  useBoardFit,
+  SECONDARY_H,
+} from '@/shared/ui';
 
 import type { PuzzleFile } from '../../types';
 import { useTallyGame } from '../hooks/useTallyGame';
@@ -82,6 +89,7 @@ export function TallyScreen({ file }: { file: PuzzleFile<TallyData> }) {
       accessibilityRole="button"
       accessibilityState={{ disabled: !!opts.off, selected: !!opts.on }}
       disabled={opts.off}
+      testID={`tally-tool-${m.t}`}
       onPress={() => dispatch(m)}
       style={pressable([
         styles.tool,
@@ -107,30 +115,34 @@ export function TallyScreen({ file }: { file: PuzzleFile<TallyData> }) {
         <View style={styles.board} onLayout={fit.onLayout} testID="board-slot">
           <TallyBoard state={state} side={fit.side} onCell={(i) => dispatch({ t: 'cell', i })} />
         </View>
-        <View style={styles.keys}>
-          {Array.from({ length: state.n }, (_, k) => k + 1).map((d) => (
-            <Pressable
-              key={d}
-              accessibilityRole="button"
-              accessibilityLabel={`Enter ${d}`}
-              onPress={() => dispatch({ t: 'digit', d })}
-              style={key}
-              testID={`tally-key-${d}`}>
-              <Text style={[styles.keyText, { color: pt.ink }]}>{d}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <View style={styles.tools}>
-          {tool({ t: 'notes' }, 'Notes', { on: state.notesMode })}
-          {tool({ t: 'erase' }, 'Erase')}
-          {tool({ t: 'undo' }, 'Undo', { off: !state.undo.length })}
-        </View>
-        <Text
-          style={[styles.msg, { color: pt.inkSoft }]}
-          accessibilityLiveRegion="polite"
-          testID="tally-msg">
-          {state.msg}
-        </Text>
+        {/* The shared control strip (#242): Tally finishes itself, so the keypad, tools and
+            message fill the whole strip. */}
+        <ControlStrip testID="tally-strip" style={styles.strip}>
+          <View style={styles.keys}>
+            {Array.from({ length: state.n }, (_, k) => k + 1).map((d) => (
+              <Pressable
+                key={d}
+                accessibilityRole="button"
+                accessibilityLabel={`Enter ${d}`}
+                onPress={() => dispatch({ t: 'digit', d })}
+                style={key}
+                testID={`tally-key-${d}`}>
+                <Text style={[styles.keyText, { color: pt.ink }]}>{d}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.tools}>
+            {tool({ t: 'notes' }, 'Notes', { on: state.notesMode })}
+            {tool({ t: 'erase' }, 'Erase')}
+            {tool({ t: 'undo' }, 'Undo', { off: !state.undo.length })}
+          </View>
+          <Text
+            style={[styles.msg, { color: pt.inkSoft }]}
+            accessibilityLiveRegion="polite"
+            testID="tally-msg">
+            {state.msg}
+          </Text>
+        </ControlStrip>
       </View>
     </SafeAreaView>
   );
@@ -141,13 +153,13 @@ const styles = StyleSheet.create({
   in: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
     gap: 10,
     maxWidth: 520,
     width: '100%',
     alignSelf: 'center',
   },
   board: BOARD_SLOT,
+  strip: { gap: 10 },
   keys: { flexDirection: 'row', gap: 8, width: '100%', maxWidth: 380, alignSelf: 'center' },
   key: {
     flex: 1,
@@ -161,7 +173,7 @@ const styles = StyleSheet.create({
   tools: { flexDirection: 'row', gap: 8, width: '100%', maxWidth: 380, alignSelf: 'center' },
   tool: {
     flex: 1,
-    minHeight: 48,
+    minHeight: SECONDARY_H,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',

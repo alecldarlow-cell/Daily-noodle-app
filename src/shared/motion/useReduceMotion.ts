@@ -3,6 +3,8 @@ import { AccessibilityInfo } from 'react-native';
 
 import { useAppSettings } from '@/shared/settings';
 
+import { noteReduced } from './timing';
+
 /** The last answer the phone gave, so a screen opened later knows at once. */
 let known: boolean | null = null;
 
@@ -38,7 +40,9 @@ function usePhoneReduceMotion(): boolean | null {
 export function useReduceMotion(): boolean | null {
   const phone = usePhoneReduceMotion();
   const { motion } = useAppSettings();
-  return motion === 'reduced' ? true : phone;
+  const reduced = motion === 'reduced' ? true : phone;
+  noteReduced(reduced);
+  return reduced;
 }
 
 /** Tests only: forget the phone's last answer. */

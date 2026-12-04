@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { accessToken, SyncRunner } from '@/features/account';
 import { BoardLink, LeagueResults } from '@/features/leagues';
+import { WelcomeGate } from '@/features/welcome';
 import { BoardSlotProvider } from '@/shared/finish-sheet';
 import { voteSender } from '@/shared/lab';
 import { ConfettiHost } from '@/shared/motion';
@@ -75,33 +76,38 @@ export default function RootLayout() {
         <UpdateRunner />
         {/* Dark icons in light mode, light in dark, over every screen and puzzle. */}
         <StatusBar style={statusBarStyleFor(scheme)} />
-        <ThemeProvider value={navigationTheme(scheme)}>
-          <BoardSlotProvider slot={BoardLink}>
-            <Stack screenOptions={stackScreenOptions(t)} unstable_screenErrorBoundary={RouteError}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="play/[type]/[file]"
-                options={{ headerShown: true, title: '', headerBackTitle: 'Back' }}
-              />
-              <Stack.Screen
-                name="privacy"
-                options={{ headerShown: true, title: 'Privacy', headerBackTitle: 'Back' }}
-              />
-              <Stack.Screen
-                name="licences"
-                options={{
-                  headerShown: true,
-                  title: 'Open-source licences',
-                  headerBackTitle: 'Back',
-                }}
-              />
-              <Stack.Screen
-                name="how-to-play"
-                options={{ headerShown: true, title: 'How to play', headerBackTitle: 'Back' }}
-              />
-            </Stack>
-          </BoardSlotProvider>
-        </ThemeProvider>
+        {/* A new player's first launch: the welcome, once, before Today (#198). */}
+        <WelcomeGate>
+          <ThemeProvider value={navigationTheme(scheme)}>
+            <BoardSlotProvider slot={BoardLink}>
+              <Stack
+                screenOptions={stackScreenOptions(t)}
+                unstable_screenErrorBoundary={RouteError}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="play/[type]/[file]"
+                  options={{ headerShown: true, title: '', headerBackTitle: 'Back' }}
+                />
+                <Stack.Screen
+                  name="privacy"
+                  options={{ headerShown: true, title: 'Privacy', headerBackTitle: 'Back' }}
+                />
+                <Stack.Screen
+                  name="licences"
+                  options={{
+                    headerShown: true,
+                    title: 'Open-source licences',
+                    headerBackTitle: 'Back',
+                  }}
+                />
+                <Stack.Screen
+                  name="how-to-play"
+                  options={{ headerShown: true, title: 'How to play', headerBackTitle: 'Back' }}
+                />
+              </Stack>
+            </BoardSlotProvider>
+          </ThemeProvider>
+        </WelcomeGate>
         {/* the win's confetti, over every screen so it carries on as the sheet rises */}
         <ConfettiHost />
         {/* "Couldn't save, retrying" while a result or streak hasn't reached the disk (R1) */}

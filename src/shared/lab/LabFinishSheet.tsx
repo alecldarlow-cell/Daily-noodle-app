@@ -15,7 +15,7 @@ import type { LabFeedItem } from '@/shared/feed';
 import { Entrance } from '@/shared/motion';
 import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { relDay, useLondonDay } from '@/shared/time';
-import { Chevron, pressable, PuzzleTile, ShareGlyph } from '@/shared/ui';
+import { Chevron, pressable, PuzzleTile, ShareGlyph, PRIMARY_H } from '@/shared/ui';
 
 import { LabFlask } from './LabFlask';
 import { LabVoteBlock } from './LabVoteBlock';
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   outcome: { fontSize: 18, lineHeight: 24, fontFamily: FONT.sansSemi, marginTop: 6 },
   note: { fontSize: 14, lineHeight: 20, marginTop: 4, fontFamily: FONT.sans },
   next: {
-    minHeight: 54,
+    minHeight: PRIMARY_H,
     borderRadius: 14,
     borderWidth: 1.5,
     paddingHorizontal: 16,

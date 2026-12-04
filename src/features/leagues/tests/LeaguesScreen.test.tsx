@@ -897,11 +897,13 @@ describe('GIVEN the button rule on Leagues (AF-019)', () => {
       await fireEvent.press(screen.getByTestId('league-picker'));
       await fireEvent.press(screen.getByTestId('menu-settings'));
       const t = tokensFor('light');
-      const leave = StyleSheet.flatten(
-        screen.getByRole('button', { name: 'Leave league' }).props.style,
-      );
+      const button = screen.getByRole('button', { name: 'Leave league' });
+      const leave = StyleSheet.flatten(button.props.style);
       expect(leave.backgroundColor).toBe(t.badSoft);
-      expect(leave.minHeight).toBeGreaterThanOrEqual(48);
+      // A secondary button is 44 tall (#195); its tap area is made up to 48.
+      expect(
+        Number(leave.minHeight) + 2 * Number(button.props.hitSlop ?? 0),
+      ).toBeGreaterThanOrEqual(48);
       expect(StyleSheet.flatten(screen.getByText('Leave league').props.style).color).toBe(t.bad);
     });
   });

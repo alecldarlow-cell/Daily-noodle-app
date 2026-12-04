@@ -7,7 +7,7 @@ import { FinishSheet, useFreshFinish } from '@/shared/finish-sheet';
 import { WIN_BURSTS, useWinBursts } from '@/shared/motion';
 import { houseLine, PuzzleBar, ruleFor, StartCard, useStartStats } from '@/shared/start-card';
 import { FONT, usePuzzleTokens } from '@/shared/theme';
-import { BOARD_SLOT, fitBoard, pressable, useBoardFit } from '@/shared/ui';
+import { ControlStrip, BOARD_SLOT, fitBoard, pressable, useBoardFit } from '@/shared/ui';
 import { usePlayerExit } from '@/shared/shell';
 
 import type { PuzzleFile } from '../../types';
@@ -109,28 +109,32 @@ export function DokuScreen({ file }: { file: PuzzleFile<DokuData> }) {
             onCell={(r, c) => dispatch({ t: 'cell', r, c })}
           />
         </View>
-        <DokuBank state={state} onTile={onTile} />
-        {/* The message and the Hints switch on one line under the bank, the switch at its
-            end, rather than a lone button floating under everything (the page groups Hints
-            with its other tools; the app has no others). */}
-        <View style={styles.foot}>
-          <Text
-            style={[styles.msg, { color: pt.inkSoft }]}
-            accessibilityLiveRegion="polite"
-            testID="doku-msg">
-            {game.msg || (state.tiles.some((t) => t.at) ? '' : FIRST_TAP)}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ checked: state.hints }}
-            onPress={() => dispatch({ t: 'hints' })}
-            testID="doku-hints"
-            style={pressable([styles.btn, { borderColor: pt.line, backgroundColor: pt.card }])}>
-            <Text style={[styles.btnText, { color: pt.ink }]}>
-              {`Hints: ${state.hints ? 'on' : 'off'}`}
+        {/* The shared control strip (#241): Doku has no main action, so the bank, the
+            message and Hints fill the whole strip. */}
+        <ControlStrip testID="doku-strip" style={styles.strip}>
+          <DokuBank state={state} onTile={onTile} />
+          {/* The message and the Hints switch on one line under the bank, the switch at its
+              end, rather than a lone button floating under everything (the page groups Hints
+              with its other tools; the app has no others). */}
+          <View style={styles.foot}>
+            <Text
+              style={[styles.msg, { color: pt.inkSoft }]}
+              accessibilityLiveRegion="polite"
+              testID="doku-msg">
+              {game.msg || (state.tiles.some((t) => t.at) ? '' : FIRST_TAP)}
             </Text>
-          </Pressable>
-        </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ checked: state.hints }}
+              onPress={() => dispatch({ t: 'hints' })}
+              testID="doku-hints"
+              style={pressable([styles.btn, { borderColor: pt.line, backgroundColor: pt.card }])}>
+              <Text style={[styles.btnText, { color: pt.ink }]}>
+                {`Hints: ${state.hints ? 'on' : 'off'}`}
+              </Text>
+            </Pressable>
+          </View>
+        </ControlStrip>
       </View>
     </SafeAreaView>
   );
@@ -141,13 +145,13 @@ const styles = StyleSheet.create({
   in: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
     gap: 10,
     maxWidth: 560,
     width: '100%',
     alignSelf: 'center',
   },
   board: BOARD_SLOT,
+  strip: { gap: 10 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   msg: { flex: 1, fontFamily: FONT.sans, fontSize: 13, minHeight: 18 },
   btn: {

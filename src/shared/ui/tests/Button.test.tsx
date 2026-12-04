@@ -8,6 +8,8 @@ import {
   buttonColors,
   buttonStyle,
   pressedLook,
+  PRIMARY_H,
+  SECONDARY_H,
   TAP,
   TAP_GAP,
   TextField,
@@ -46,8 +48,10 @@ describe('GIVEN the house button', () => {
       );
       for (const name of ['Go', 'Alt', 'Plain', 'Minor', 'Warn']) {
         const b = screen.getByRole('button', { name });
-        expect(flat(b).minHeight).toBeGreaterThanOrEqual(48);
-        expect(flat(b).minWidth).toBeGreaterThanOrEqual(48);
+        const slop = typeof b.props.hitSlop === 'number' ? b.props.hitSlop : 0;
+        expect(Number(flat(b).minHeight) + 2 * slop).toBeGreaterThanOrEqual(TAP);
+        expect(Number(flat(b).minWidth) + 2 * slop).toBeGreaterThanOrEqual(TAP);
+        expect(flat(b).minHeight).toBe(name === 'Go' ? PRIMARY_H : SECONDARY_H);
         const label = flat(screen.getByText(name));
         expect(label.fontFamily).toBe('Archivo-Bold');
         expect(label.fontWeight).toBeUndefined();
@@ -59,7 +63,7 @@ describe('GIVEN the house button', () => {
       expect(onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('THEN filled is the accent, tonal the soft tint, text has no fill, all the same height', async () => {
+    it('THEN filled is the accent at 52, tonal the soft tint and text no fill, both 44 (#195)', async () => {
       await render(
         <>
           <Button label="Filled" variant="filled" onPress={jest.fn()} />
@@ -76,8 +80,9 @@ describe('GIVEN the house button', () => {
       expect(flat(screen.getByText('Tonal')).color).toBe(light.accent);
       expect(tx.backgroundColor).toBe('transparent');
       expect(flat(screen.getByText('Text')).color).toBe(light.accent);
-      expect(f.minHeight).toBe(to.minHeight);
-      expect(to.minHeight).toBe(tx.minHeight);
+      expect(f.minHeight).toBe(52);
+      expect(to.minHeight).toBe(44);
+      expect(tx.minHeight).toBe(44);
     });
 
     it('THEN a destructive button is never filled, and is red, readable in both schemes', () => {
@@ -113,8 +118,8 @@ describe('GIVEN the house button', () => {
 
   describe('WHEN a finger is on it', () => {
     it('THEN every variant has a pressed look', () => {
-      expect(pressedLook(light, 'filled')).toEqual({ opacity: 0.75 });
-      expect(pressedLook(light, 'tonal')).toEqual({ opacity: 0.75 });
+      expect(pressedLook(light, 'filled')).toEqual({ backgroundColor: '#0B6A41' });
+      expect(pressedLook(light, 'tonal')).toEqual({ backgroundColor: '#D2EBDD' });
       expect(pressedLook(light, 'text')).toEqual({ backgroundColor: light.accentSoft });
       expect(pressedLook(light, 'text', true)).toEqual({ backgroundColor: light.badSoft });
     });
@@ -132,7 +137,7 @@ describe('GIVEN the house button', () => {
       const filled = buttonColors(light, 'filled');
       expect(
         flat({ props: { style: buttonStyle(light, filled, { pressed: true }) } }),
-      ).toMatchObject({ backgroundColor: light.accent, opacity: 0.75 });
+      ).toMatchObject({ backgroundColor: '#0B6A41' });
       expect(flat({ props: { style: buttonStyle(light, filled, { dim: true }) } }).opacity).toBe(
         0.5,
       );

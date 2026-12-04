@@ -5,6 +5,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+- runFlow: ../../welcome-skip.yaml
 - runFlow:
     file: open-link.yaml
     env: { TYPE: redact, FILE: 2026-11-20-word-redact-0034 }

@@ -1,0 +1,17 @@
+# After a fresh install the first-run welcome (#198) comes before Today: wait for
+# whichever shows first, and skip the welcome if it is there. Run right after every
+# launchApp with clearState.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: 'welcome|today-screen'
+    timeout: 40000
+- runFlow:
+    when:
+      visible:
+        id: welcome
+    commands:
+      - tapOn:
+          id: welcome-skip
+      - waitForAnimationToEnd

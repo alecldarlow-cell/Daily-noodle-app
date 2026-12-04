@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/shared/motion';
 import { FONT } from '@/shared/theme';
 import { PuzzleBar } from '@/shared/start-card';
-import { PRESSED, pressable } from '@/shared/ui';
+import { ControlStrip, pressable, PRIMARY_H, SECONDARY_H } from '@/shared/ui';
 
 import { useAnnounce } from '../../link/hooks/announce';
 import { quizView, type BordersState, type Move } from '../model';
@@ -36,10 +36,10 @@ export function verdictOf(state: BordersState): string {
 }
 
 /**
- * A question: the bar (back, name, streak, score), the progress ticks, the outline, the four
- * names, Show on map, Next. The
- * column scrolls when it can't fit (a short phone at a large text size), the map giving
- * way first, so Next is always reachable.
+ * A question: the bar (back, name, streak, score), the progress ticks and the outline above
+ * the shared control strip (#240), which holds the four names and, as its action, Show on
+ * map or Next. The column above the strip scrolls when it can't fit (a short phone at a
+ * large text size), the map giving way first; the strip stays put, so Next is always reachable.
  */
 export function BordersQuiz({ state, c, dispatch, name, streak, onBack }: Props) {
   const v = quizView(state);
@@ -120,6 +120,46 @@ export function BordersQuiz({ state, c, dispatch, name, streak, onBack }: Props)
             </Text>
           ) : null}
         </View>
+      </ScrollView>
+      <ControlStrip
+        testID="borders-strip"
+        style={styles.strip}
+        action={
+          <View style={styles.acts}>
+            {!v.hintHidden ? (
+              <Pressable
+                accessibilityRole="button"
+                testID="borders-hint"
+                disabled={v.hintDisabled}
+                onPress={() => dispatch({ t: 'hint' })}
+                style={pressable([
+                  styles.btn,
+                  styles.second,
+                  { borderColor: c.ink2 },
+                  v.hintDisabled && styles.dim,
+                ])}>
+                <Text maxFontSizeMultiplier={CAP} style={[styles.btnText, { color: c.ink }]}>
+                  Show on map (half points)
+                </Text>
+              </Pressable>
+            ) : null}
+            {!v.nextHidden ? (
+              <Pressable
+                accessibilityRole="button"
+                testID="borders-next"
+                onPress={() => dispatch({ t: 'next' })}
+                style={pressable([
+                  styles.btn,
+                  styles.primary,
+                  { backgroundColor: c.ink, borderColor: c.ink },
+                ])}>
+                <Text maxFontSizeMultiplier={CAP} style={[styles.btnText, { color: c.paper }]}>
+                  {v.nextLabel}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        }>
         <View style={styles.opts}>
           {v.options.map((o, k) => (
             <Pressable
@@ -139,7 +179,7 @@ export function BordersQuiz({ state, c, dispatch, name, streak, onBack }: Props)
                   o.mark === 'wrong' && { backgroundColor: c.pinT, borderColor: c.pin },
                   o.mark === 'dim' && styles.dim,
                 ],
-                state.locked ? null : PRESSED,
+                state.locked ? null : undefined,
               )}>
               <Text
                 maxFontSizeMultiplier={CAP}
@@ -154,36 +194,7 @@ export function BordersQuiz({ state, c, dispatch, name, streak, onBack }: Props)
             </Pressable>
           ))}
         </View>
-        <View style={styles.qfoot}>
-          {!v.hintHidden ? (
-            <Pressable
-              accessibilityRole="button"
-              testID="borders-hint"
-              disabled={v.hintDisabled}
-              onPress={() => dispatch({ t: 'hint' })}
-              style={pressable([
-                styles.btn,
-                { borderColor: c.ink2 },
-                v.hintDisabled && styles.dim,
-              ])}>
-              <Text maxFontSizeMultiplier={CAP} style={[styles.btnText, { color: c.ink }]}>
-                Show on map (half points)
-              </Text>
-            </Pressable>
-          ) : null}
-          {!v.nextHidden ? (
-            <Pressable
-              accessibilityRole="button"
-              testID="borders-next"
-              onPress={() => dispatch({ t: 'next' })}
-              style={pressable([styles.btn, { backgroundColor: c.ink, borderColor: c.ink }])}>
-              <Text maxFontSizeMultiplier={CAP} style={[styles.btnText, { color: c.paper }]}>
-                {v.nextLabel}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </ScrollView>
+      </ControlStrip>
       {big.open && !state.paused && qi >= 0 ? (
         <Pressable
           accessibilityViewIsModal
@@ -320,18 +331,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   opts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // 44 tall, the secondary size, so the answers and the action fit the shared strip (Alec, 4 Dec 2026, #240).
   opt: {
     width: '48.5%',
-    minHeight: 56,
+    minHeight: SECONDARY_H,
     borderWidth: 1.5,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   optText: { fontSize: 16, fontFamily: FONT.sansSemi, textAlign: 'center' },
   dim: { opacity: 0.45 },
-  qfoot: { gap: 8 },
+  strip: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 14 },
+  acts: { gap: 8 },
   btn: {
     minHeight: 48,
     borderWidth: 1.5,
@@ -340,6 +354,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
+  primary: { minHeight: PRIMARY_H },
+  second: { minHeight: SECONDARY_H },
   btnText: { fontSize: 16, fontFamily: FONT.sansSemi },
   ov: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 20 },
   dialog: { width: '100%', maxWidth: 360, borderRadius: 6, borderWidth: 1.5, padding: 22, gap: 12 },

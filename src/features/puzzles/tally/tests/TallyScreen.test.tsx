@@ -1,9 +1,10 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { AppState } from 'react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { AppState, StyleSheet } from 'react-native';
 
 import { onFinish, type PuzzleFinish } from '@/shared/results';
 import { appStorage } from '@/shared/storage';
 import { mockSite, renderWithProviders, sharedLine } from '@/shared/testing';
+import { SECONDARY_H, STRIP_H } from '@/shared/ui';
 
 import { TallyScreen } from '../components/TallyScreen';
 import { SAVE_KEY, STREAK_KEY } from '../model';
@@ -38,6 +39,22 @@ afterEach(async () => {
   jest.useRealTimers();
   await act(async () => {
     await new Promise((r) => setTimeout(r, 30));
+  });
+});
+
+describe('GIVEN a Tally in play, in the shared control strip (#242)', () => {
+  it('THEN the keypad, the tools (at 44) and the message fill the whole strip, with no action row', async () => {
+    await renderWithProviders(<TallyScreen file={file1} />);
+    await play();
+    expect(StyleSheet.flatten(screen.getByTestId('tally-strip').props.style).minHeight).toBe(
+      STRIP_H,
+    );
+    const controls = within(screen.getByTestId('tally-strip-controls'));
+    expect(controls.getByTestId('tally-key-1')).toBeOnTheScreen();
+    expect(controls.getByTestId('tally-msg')).toBeOnTheScreen();
+    const notes = controls.getByTestId('tally-tool-notes');
+    expect(StyleSheet.flatten(notes.props.style).minHeight).toBe(SECONDARY_H);
+    expect(screen.queryByTestId('tally-strip-action')).toBeNull();
   });
 });
 

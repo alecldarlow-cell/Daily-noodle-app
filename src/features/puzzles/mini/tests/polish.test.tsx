@@ -4,7 +4,7 @@ import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 import { appStorage } from '@/shared/storage';
 import { heldStyle, mockSite, renderWithProviders } from '@/shared/testing';
 import { puzzleTokensFor } from '@/shared/theme';
-import { PRESSED } from '@/shared/ui';
+import { PRESSED, STRIP_H } from '@/shared/ui';
 
 import { clueNumSize, MiniBoard } from '../components/MiniBoard';
 import { MiniScreen } from '../components/MiniScreen';
@@ -152,5 +152,19 @@ describe('GIVEN the Mini’s clue numbers', () => {
     it('THEN it stays within 30% of the square, clear of the letter', () => {
       expect(clueNumSize(30)).toBeCloseTo(9);
     });
+  });
+});
+
+describe('GIVEN a Mini in play, in the shared control strip (#247)', () => {
+  it('THEN the full-width clue and the keyboard fill the strip, with no action row', async () => {
+    await renderWithProviders(<MiniScreen file={file105} />);
+    await play();
+    expect(StyleSheet.flatten(screen.getByTestId('mini-strip').props.style).minHeight).toBe(
+      STRIP_H,
+    );
+    const controls = within(screen.getByTestId('mini-strip-controls'));
+    expect(controls.getByTestId('clue-bar')).toBeOnTheScreen();
+    expect(controls.getByTestId('mini-keyboard')).toBeOnTheScreen();
+    expect(screen.queryByTestId('mini-strip-action')).toBeNull();
   });
 });

@@ -104,14 +104,14 @@ describe('GIVEN a guess locked in (on iOS)', () => {
 });
 
 describe('GIVEN Reckon’s buttons', () => {
-  it('THEN each dims while pressed', async () => {
+  it('THEN each shows the shared pressed look while held, and drops it when let go', async () => {
     await renderWithProviders(<ReckonScreen file={file2} deps={deps} />);
     await press('reckon-play-button');
     for (const id of ['reckon-act', 'reckon-pip-0']) {
       await hold(screen.getByTestId(id));
       expect(flat(id)).toMatchObject(PRESSED);
       await cancel(screen.getByTestId(id));
-      expect(flat(id).opacity).not.toBe(PRESSED.opacity);
+      expect(flat(id).transform).toBeUndefined();
     }
   });
 });

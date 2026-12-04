@@ -685,7 +685,7 @@ describe('GIVEN a finish sheet (design B3)', () => {
       mockSite({});
       await renderWithProviders(sheet({ type: 'mini', n: '105' }));
       const next = screen.getByRole('button', { name: 'Next: Doku 103' });
-      expect(StyleSheet.flatten(next.props.style).minHeight).toBe(58);
+      expect(StyleSheet.flatten(next.props.style).minHeight).toBe(52);
       await fireEvent.press(next);
       expect(onNext).toHaveBeenCalledWith(expect.objectContaining({ id: 'DP·LEXI·0103' }));
       expect(screen.getByText('1 of 3 done today')).toBeOnTheScreen();

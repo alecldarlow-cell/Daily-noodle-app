@@ -6,7 +6,14 @@ import { FinishSheet, useFreshFinish } from '@/shared/finish-sheet';
 import { PATH_BURSTS, useWinBursts } from '@/shared/motion';
 import { houseLine, PuzzleBar, ruleFor, StartCard, useStartStats } from '@/shared/start-card';
 import { FONT, usePuzzleTokens } from '@/shared/theme';
-import { BOARD_SLOT, fitBoard, pressable, useBoardFit } from '@/shared/ui';
+import {
+  BOARD_SLOT,
+  ControlStrip,
+  fitBoard,
+  pressable,
+  SECONDARY_H,
+  useBoardFit,
+} from '@/shared/ui';
 import { usePlayerExit } from '@/shared/shell';
 
 import type { PuzzleFile } from '../../types';
@@ -98,17 +105,25 @@ export function PathScreen({ file }: { file: PuzzleFile<PathData> }) {
             onCell={(r, c) => dispatch({ t: 'cell', r, c })}
           />
         </View>
-        <Text
-          style={[styles.msg, { color: pt.inkSoft }]}
-          accessibilityLiveRegion="polite"
-          testID="path-msg">
-          {state.msg}
-        </Text>
-        <View style={styles.controls}>
-          <Pressable accessibilityRole="button" onPress={() => dispatch({ t: 'undo' })} style={btn}>
-            <Text style={[styles.btnText, { color: pt.ink }]}>Undo</Text>
-          </Pressable>
-        </View>
+        {/* The shared control strip (#244): Path finishes itself, so the message and Undo
+            fill the whole strip. */}
+        <ControlStrip testID="path-strip" style={styles.strip}>
+          <Text
+            style={[styles.msg, { color: pt.inkSoft }]}
+            accessibilityLiveRegion="polite"
+            testID="path-msg">
+            {state.msg}
+          </Text>
+          <View style={styles.controls}>
+            <Pressable
+              accessibilityRole="button"
+              testID="path-undo"
+              onPress={() => dispatch({ t: 'undo' })}
+              style={btn}>
+              <Text style={[styles.btnText, { color: pt.ink }]}>Undo</Text>
+            </Pressable>
+          </View>
+        </ControlStrip>
       </View>
     </SafeAreaView>
   );
@@ -119,17 +134,17 @@ const styles = StyleSheet.create({
   in: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
     gap: 10,
     maxWidth: 520,
     width: '100%',
     alignSelf: 'center',
   },
   board: BOARD_SLOT,
+  strip: { gap: 10 },
   msg: { fontFamily: FONT.sans, fontSize: 14, lineHeight: 19, textAlign: 'center', minHeight: 38 },
   controls: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   btn: {
-    minHeight: 44,
+    minHeight: SECONDARY_H,
     minWidth: 96,
     borderWidth: 1.5,
     borderRadius: 9,
