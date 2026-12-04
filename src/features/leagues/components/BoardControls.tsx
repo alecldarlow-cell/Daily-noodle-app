@@ -5,16 +5,18 @@
  * The date line shows only when looking at an earlier day.
  */
 import { BOARD_TYPE, type BoardLeague, type BoardTypeId } from '@noodle/core';
-import { Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FONT, useTokens } from '@/shared/theme';
 import { shortDate } from '@/shared/time';
 import { Chevron, PuzzleTile, TAP } from '@/shared/ui';
 
 import { setCurrent } from '../hooks/boardStore';
-import { addDays, dayName, inviteLink, inviteText } from '../hooks/boardText';
+import { addDays, dayName, updatedText } from '../hooks/boardText';
 import type { Flow } from '../hooks/useLeaguesFlow';
 import type { BoardView } from '../types';
+import { invite } from './boardShared';
 
 /** The page's side gutter (Screen's 16 pt). */
 export const GUTTER = 16;
@@ -99,12 +101,7 @@ export function LeagueMenu({
         accent
         plus={false}
         testID="menu-invite"
-        onPress={go(
-          () =>
-            void Share.share({
-              message: `${inviteText(league.name)}\n${inviteLink(league.code)}`,
-            }).catch(() => {}),
-        )}
+        onPress={go(() => void invite(league))}
       />
       <MenuItem
         label="League settings"
@@ -307,6 +304,29 @@ export function pagerCount(stops: readonly BoardView[], view: BoardView): string
   return `${viewName(view)} · ${stops.indexOf(view) + 1} of ${stops.length}`;
 }
 
+/** How often the "Updated …" line looks at the clock again. */
+export const UPDATED_TICK_MS = 60_000;
+
+/**
+ * "Updated just now" under the pager (#287): when the board's data last arrived (`at`, the
+ * query's dataUpdatedAt), read again each minute. Nothing until the board has loaded.
+ */
+export function UpdatedLine({ at }: { at: number }) {
+  const t = useTokens();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), UPDATED_TICK_MS);
+    return () => clearInterval(id);
+  }, []);
+  // Data newer than the last tick is "just now" (updatedText reads a time ahead so).
+  if (!at) return null;
+  return (
+    <Text style={[styles.updated, { color: t.faint }]} testID="board-updated">
+      {updatedText(at, now)}
+    </Text>
+  );
+}
+
 /** The day as one slim line, "‹ Today · Wed 28 Oct ›", with an optional puzzle after it. */
 export function DayLine({
   date,
@@ -413,6 +433,15 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 15,
     textAlign: 'center',
+    marginBottom: 4,
+  },
+  // The count's size and colour, a line under it: small, and out of the way of the rows.
+  updated: {
+    fontFamily: FONT.body,
+    fontSize: 11.5,
+    lineHeight: 15,
+    textAlign: 'center',
+    marginTop: -2,
     marginBottom: 4,
   },
   dot: { height: 6, borderRadius: 3 },

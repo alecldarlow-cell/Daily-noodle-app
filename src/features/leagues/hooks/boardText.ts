@@ -192,3 +192,15 @@ export function momentLine(
     };
   return null;
 }
+
+/**
+ * How fresh the board is (#287: pull to refresh went, so this says it instead): "Updated just
+ * now" under a minute, then "Updated 2 min ago", "Updated 1 hr ago". A time a little ahead of
+ * the clock (the phone's clock against the fetch) reads as just now.
+ */
+export function updatedText(at: number, now: number): string {
+  const mins = Math.floor((now - at) / 60_000);
+  if (mins < 1) return 'Updated just now';
+  if (mins < 60) return `Updated ${mins} min ago`;
+  return `Updated ${Math.floor(mins / 60)} hr ago`;
+}

@@ -6,9 +6,8 @@ import { appStorage, useStoredRaw } from '@/shared/storage';
 import { useLondonDay } from '@/shared/time';
 
 import { isOffline, sayError } from '../api/errors';
-import { inviteLink, inviteText } from '../hooks/boardText';
 import type { Flow, Notice } from '../hooks/useLeaguesFlow';
-import { share, syncOn } from './boardShared';
+import { invite, syncOn } from './boardShared';
 import { Acts, Btn, Card, P } from './ui';
 
 /** "Later" on the sign-in card, for the rest of the London day (the site's key). */
@@ -59,13 +58,7 @@ export function TopCard({ flow, league }: { flow: Flow; league: BoardLeague }) {
       <Card title={`${league.name} is ready`} testID="notice-created">
         <P>Share the link in your group chat. Anyone who taps it picks a nickname and joins.</P>
         <Acts>
-          <Btn
-            variant="filled"
-            label="Invite people"
-            onPress={() =>
-              share(`${inviteText(league.name)}\n${inviteLink(league.code)}`).then(done)
-            }
-          />
+          <Btn variant="filled" label="Invite people" onPress={() => invite(league).then(done)} />
         </Acts>
       </Card>
     );
