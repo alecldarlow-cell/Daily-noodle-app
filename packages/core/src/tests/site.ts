@@ -49,7 +49,15 @@ export interface Site {
   front: { clock: Fn; shownClock: Fn; num: Fn; resultText: Fn; playedState: Fn };
   mini: { followsOn: Fn; bumpStreak: Fn };
   sweep: { followsOn: Fn; recordResult: Fn };
-  link: { recordResult: Fn; dnTime: Fn; dnStreak: Fn; dnNum: Fn; dnLinkRow: Fn; dnLink: Fn };
+  link: {
+    recordResult: Fn;
+    dnTime: Fn;
+    dnStreak: Fn;
+    dnNum: Fn;
+    dnLinkRow: Fn;
+    dnDay: Fn;
+    dnLink: Fn;
+  };
   path: { streakGet: Fn; streakLive: Fn; streakBump: Fn; STREAK_KEY: string };
   doku: { dokuStreakSeed: Fn };
   sweepShare: { dnTime: Fn; dnStreak: Fn; dnNum: Fn; dnSweepDay: Fn; dnSweep: Fn };

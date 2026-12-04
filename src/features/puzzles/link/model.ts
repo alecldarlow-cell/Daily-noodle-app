@@ -131,6 +131,18 @@ export const OUT_NOTE = "Out of mistakes — here's the rest";
 export const PAST_NOTE = "A past puzzle — this one won't change your streak.";
 /** Under the board until the clock starts (engines/link.js WAIT_HINT, AF-028). */
 export const WAIT_HINT = 'Starts when you tap a word';
+/**
+ * With one mistake left the line says so in words, not only by the last pip (app #289,
+ * engines/link.js LAST_CHANCE): it stands in wherever the line would go blank, so a
+ * verdict, a note or the waiting hint still has the line for its moment.
+ */
+export const LAST_CHANCE = 'One mistake left. Choose carefully.';
+
+/** The line when nothing else is said (engines/link.js `setMsg("")`). */
+export function quietMsg(s: LinkState): { text: string; tone: Tone } {
+  const last = !s.over && s.mistakes === MAX_MISTAKES - 1 && s.solved.length < s.p.groups.length;
+  return { text: last ? LAST_CHANCE : '', tone: '' };
+}
 
 // ---- the ship gate (engines/link.js validateLink, verbatim lists) ----
 
@@ -368,7 +380,7 @@ export function apply(prev: LinkState, move: Move): LinkState {
   const startTimer = () => {
     if (s.over || s.timer === 'running') return;
     s.timer = 'running';
-    if (s.msg.tone === 'wait') s.msg = { text: '', tone: '' };
+    if (s.msg.tone === 'wait') s.msg = quietMsg(s);
   };
   switch (move.t) {
     case 'play':
@@ -388,13 +400,13 @@ export function apply(prev: LinkState, move: Move): LinkState {
       }
       // A tap clears the line, but a verdict only once its time is up.
       if (s.hold) s.hold = { ...s.hold, clear: true };
-      else s.msg = { text: '', tone: '' };
+      else s.msg = quietMsg(s);
       return s;
     }
     case 'deselect':
       if (s.over || busy || !s.sel.length) return prev;
       s.sel = [];
-      s.msg = { text: '', tone: '' };
+      s.msg = quietMsg(s);
       s.hold = null;
       return s;
     case 'shuffle':
@@ -438,7 +450,7 @@ export function apply(prev: LinkState, move: Move): LinkState {
       s.live = s.live.filter((w) => !s.sel.includes(w));
       s.sel = [];
       s.settling = null;
-      s.msg = { text: '', tone: '' };
+      s.msg = quietMsg(s);
       s.hold = null;
       if (s.solved.length === 4) {
         s.won = true;
@@ -463,7 +475,7 @@ export function apply(prev: LinkState, move: Move): LinkState {
     }
     case 'verdictEnd': {
       if (!s.hold || s.hold.n !== move.n) return prev;
-      if (s.hold.clear) s.msg = { text: '', tone: '' };
+      if (s.hold.clear) s.msg = quietMsg(s);
       s.hold = null;
       return s;
     }

@@ -63,7 +63,7 @@ describe('GIVEN a solved board', () => {
   it('THEN the result is saved, the round cleared, the streak bumped and the share written', () => {
     const { kv, saves } = setup();
     saveCur(kv, typed(), 5, saves, NOW);
-    const f = commitFinish(restoreDone(tally1), 102.4, true, saves, kv, NOW);
+    const f = commitFinish(restoreDone(tally1), 102.4, true, saves, kv, NOW, '2026-10-25');
     expect(JSON.parse(kv.getItem(SAVE_KEY)!)).toEqual({
       v: 1,
       done: { [tally1.id]: { t: '1:42', s: 102, d: londonDay(NOW) } },
@@ -73,7 +73,7 @@ describe('GIVEN a solved board', () => {
       first: true,
       hero: '1:42',
       note: 'Picked up where you left off.',
-      share: '🧮 Tally #1 — 1:42',
+      share: '🧮 Tally #1, 25 Oct — 1:42',
       played: 1,
       detail: { type: 'logic-tally', outcome: 'solved', secs: 102 },
     });
@@ -82,10 +82,10 @@ describe('GIVEN a solved board', () => {
     const { kv, saves } = setup({
       [STREAK_KEY]: { last: londonDay(NOW), streak: 3, best: 4, dates: [londonDay(NOW)], tz: 'L' },
     });
-    commitFinish(restoreDone(tally1), 60, false, saves, kv, NOW);
-    const r = reopenInfo(tally1.id, saves.getDone(SAVE_KEY, tally1.id)!, kv, NOW);
+    commitFinish(restoreDone(tally1), 60, false, saves, kv, NOW, '2026-10-25');
+    const r = reopenInfo(tally1.id, saves.getDone(SAVE_KEY, tally1.id)!, kv, NOW, '2026-10-25');
     expect(r).toMatchObject({ hero: '1:00', note: '', streak: 3, best: 4 });
-    expect(r.share).toBe('🧮 Tally #1 — 1:00 · 🔥3');
+    expect(r.share).toBe('🧮 Tally #1, 25 Oct — 1:00 · 🔥3');
     expect(liveStreak(kv, NOW + 5 * 86_400_000)).toBe(0);
     expect(recordTime({ t: 'x' })).toBe('0:00');
   });
@@ -103,7 +103,7 @@ describe('GIVEN a first finish (#249)', () => {
     const { kv, saves } = setup();
     const put = jest.spyOn(saves, 'putDone');
     const streak = jest.spyOn(saves, 'saveStreak');
-    commitFinish(restoreDone(tally1), 60, false, saves, kv, NOW);
+    commitFinish(restoreDone(tally1), 60, false, saves, kv, NOW, '2026-10-25');
     expect(put).toHaveBeenCalledTimes(1);
     expect(streak).toHaveBeenCalledTimes(1);
     expect(put.mock.invocationCallOrder[0]!).toBeLessThan(streak.mock.invocationCallOrder[0]!);

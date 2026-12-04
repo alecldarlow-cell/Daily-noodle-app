@@ -1,3 +1,4 @@
+import { londonDay } from '@noodle/core';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { Share, Text } from 'react-native';
@@ -34,7 +35,7 @@ function Probe(props: BoardSlotProps) {
   return <Text>{`slot ${props.type} ${props.date}`}</Text>;
 }
 
-function sheet(extra: { path?: string; boardSlot?: React.ReactNode } = {}) {
+function sheet(extra: { path?: string; date?: string; boardSlot?: React.ReactNode } = {}) {
   return (
     <FinishSheet
       type="mini"
@@ -85,6 +86,20 @@ describe('GIVEN a finish sheet under a provided board slot', () => {
       );
       await fireEvent.press(screen.getByRole('button', { name: 'Share result' }));
       expect(spy).toHaveBeenCalledWith({ message: `${SHARE} 🏆\ndailynoodle.co.uk/mini` });
+    });
+    it('THEN on today’s puzzle 🏆 stays on line 1, above the challenge (#285)', async () => {
+      const spy = jest
+        .spyOn(Share, 'share')
+        .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+      await renderWithProviders(
+        <BoardSlotProvider slot={Probe}>
+          {sheet({ path: 'reports/today-crossword-mini-0105-tag.html', date: londonDay() })}
+        </BoardSlotProvider>,
+      );
+      await fireEvent.press(screen.getByRole('button', { name: 'Share result' }));
+      expect(spy).toHaveBeenCalledWith({
+        message: `${SHARE} 🏆\nCan you beat me?\ndailynoodle.co.uk/mini`,
+      });
     });
   });
 

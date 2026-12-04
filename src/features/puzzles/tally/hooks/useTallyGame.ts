@@ -58,7 +58,7 @@ export function useTallyGame(file: PuzzleFile<TallyData>, deps: Deps = {}) {
       done: rec
         ? {
             state: restoreDone(file.data),
-            info: reopenInfo(id, rec, store, t),
+            info: reopenInfo(id, rec, store, t, file.date),
             time: recordTime(rec),
           }
         : null,
@@ -88,12 +88,12 @@ export function useTallyGame(file: PuzzleFile<TallyData>, deps: Deps = {}) {
     finished.current = true;
     const clock = read();
     setEndSecs(clock);
-    const f = commitFinish(state, clock, !!resumed, saves, store, now());
+    const f = commitFinish(state, clock, !!resumed, saves, store, now(), file.date);
     if (f.first) announceFinish({ path: file.path, type: 'tally', detail: f.detail });
     setStreak(f.streak);
     setInfo(f);
     setPhase('finished');
-  }, [state, read, saves, store, now, file.path, resumed]);
+  }, [state, read, saves, store, now, file.path, file.date, resumed]);
 
   // The round is written after each change, when the app goes away, and on leaving.
   const keep = useRef(() => {});

@@ -91,6 +91,7 @@ export function commitFinish(
   saves: SaveStore,
   kv: KV,
   now: number,
+  date: string,
 ): Finished {
   const id = state.p.id;
   const first = !saves.getDone(SAVE_KEY, id);
@@ -112,7 +113,7 @@ export function commitFinish(
     title: titleOf(state.won),
     squares: guessSquares(state.guesses),
     note: finishNote(state.p, state.guesses, state.won),
-    share: shareLink(state.guesses, state.won, timer, st.streak, id),
+    share: shareLink(state.guesses, state.won, timer, st.streak, id, date),
     time: dnTime(timer),
     ...st,
     detail: endDetail(state, timer),
@@ -124,7 +125,12 @@ export function commitFinish(
 }
 
 /** A finished Link reopened from its record: its time, guesses and today's streak. */
-export function reopenInfo(p: LinkPuzzle, rec: Record<string, unknown>, kv: KV): FinishInfo {
+export function reopenInfo(
+  p: LinkPuzzle,
+  rec: Record<string, unknown>,
+  kv: KV,
+  date: string,
+): FinishInfo {
   const t = recordTime(rec);
   const won = rec.o === 'win';
   const raw = Array.isArray(rec.g) ? (rec.g as unknown[]) : [];
@@ -139,7 +145,7 @@ export function reopenInfo(p: LinkPuzzle, rec: Record<string, unknown>, kv: KV):
     title: titleOf(won),
     squares: guessSquares(guesses),
     note: finishNote(p, guesses, won),
-    share: shareLink(rec.g, won, t, st.streak, p.id),
+    share: shareLink(rec.g, won, t, st.streak, p.id, date),
     time: dnTime(t),
     ...st,
   };

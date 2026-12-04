@@ -72,7 +72,7 @@ describe('GIVEN a Doku just solved', () => {
     it('THEN the record is saved, the streak seeded from it, and it counts as the first', () => {
       const kv = memoryKV();
       const saves = createSaveStore(kv, { now: () => NOW });
-      const f = commitFinish(solved(), 87, saves, kv, NOW);
+      const f = commitFinish(solved(), 87, saves, kv, NOW, '2026-10-18');
       expect(f.first).toBe(true);
       expect(JSON.parse(kv.getItem(SAVE_KEY)!)).toEqual({
         v: 1,
@@ -89,7 +89,7 @@ describe('GIVEN a Doku just solved', () => {
       expect(f).toMatchObject({
         hero: '1:27',
         note: 'All twelve tiles placed.',
-        share: '🔢 Doku #97 — 1:27',
+        share: '🔢 Doku #97, 18 Oct — 1:27',
         played: 1,
         streak: 1,
         best: 1,
@@ -104,8 +104,8 @@ describe('GIVEN a Doku just solved', () => {
         [STREAK_KEY]: { last: '2026-10-17', streak: 3, best: 4, dates: ['2026-10-17'], tz: 'L' },
       });
       const saves = createSaveStore(kv, { now: () => NOW });
-      const f = commitFinish(solved(), 61, saves, kv, NOW);
-      expect(f).toMatchObject({ streak: 4, best: 4, share: '🔢 Doku #97 — 1:01 · 🔥4' });
+      const f = commitFinish(solved(), 61, saves, kv, NOW, '2026-10-18');
+      expect(f).toMatchObject({ streak: 4, best: 4, share: '🔢 Doku #97, 18 Oct — 1:01 · 🔥4' });
     });
   });
 
@@ -117,7 +117,7 @@ describe('GIVEN a Doku just solved', () => {
         [STREAK_KEY]: streak,
       });
       const saves = createSaveStore(kv, { now: () => NOW });
-      const f = commitFinish(solved(), 99, saves, kv, NOW);
+      const f = commitFinish(solved(), 99, saves, kv, NOW, '2026-10-18');
       expect(f.first).toBe(false);
       expect(f.rec).toEqual({ s: 40, d: '2026-10-18' });
       expect(JSON.parse(kv.getItem(STREAK_KEY)!)).toEqual(streak);
@@ -129,11 +129,11 @@ describe('GIVEN a Doku just solved', () => {
       const kv = memoryKV({
         [SAVE_KEY]: { v: 1, done: { 'DP·LEXI·0097': { s: 125, d: '2026-10-18' } } },
       });
-      const info = reopenInfo('DP·LEXI·0097', { s: 125, d: '2026-10-18' }, kv);
+      const info = reopenInfo('DP·LEXI·0097', { s: 125, d: '2026-10-18' }, kv, '2026-10-18');
       expect(info).toMatchObject({
         hero: '2:05',
         note: '',
-        share: '🔢 Doku #97 — 2:05',
+        share: '🔢 Doku #97, 18 Oct — 2:05',
         streak: 1,
         best: 1,
         played: 1,

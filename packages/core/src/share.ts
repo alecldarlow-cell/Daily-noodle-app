@@ -1,8 +1,9 @@
 /**
  * Share lines, character for character as the site's players write them
  * (engines/*.js dnTime, dnStreak, dnNum, dnSweepDay, dnSweep, dnLink, and the
- * Tangle, Borders and Reckon shareText). The finish sheet sends the line, a newline,
- * then `dailynoodle.co.uk/<type>`.
+ * Tangle, Borders and Reckon shareText). Line 1 names the puzzle's own date after its
+ * number (#285, 4 Dec 2026). The finish sheet sends the line, then (on today's puzzle,
+ * without help) an invite, then `dailynoodle.co.uk/<type>`: finish.js invite().
  */
 import type { PuzzleType } from './ids';
 
@@ -27,23 +28,29 @@ export function dnNum(id: string): string {
   return Number.isNaN(n) ? '' : `#${n}`;
 }
 
+/** The puzzle's own date after its number, Sweep's style: "2026-12-04" → ", 4 Dec"; else nothing. */
+export function dnDay(date: unknown): string {
+  const m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(date || ''));
+  return m ? `, ${+m[3]!} ${MONTHS[+m[2]! - 1]}` : '';
+}
+
 /** Sweep's day from its id: "DP·SWEEP·2026-10-13" → "13 Oct". */
 export function dnSweepDay(id: string): string {
   const m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(id));
   return m ? `${+m[3]!} ${MONTHS[+m[2]! - 1]}` : dnNum(id);
 }
 
-export function shareMini(id: string, time: string, streak: unknown): string {
-  return `✏️ Mini ${dnNum(id)} — ${dnTime(time)}${dnStreak(streak)}`;
+export function shareMini(id: string, time: string, streak: unknown, date: string): string {
+  return `✏️ Mini ${dnNum(id)}${dnDay(date)} — ${dnTime(time)}${dnStreak(streak)}`;
 }
-export function shareDoku(id: string, time: string, streak: unknown): string {
-  return `🔢 Doku ${dnNum(id)} — ${dnTime(time)}${dnStreak(streak)}`;
+export function shareDoku(id: string, time: string, streak: unknown, date: string): string {
+  return `🔢 Doku ${dnNum(id)}${dnDay(date)} — ${dnTime(time)}${dnStreak(streak)}`;
 }
-export function sharePath(id: string, time: string, streak: unknown): string {
-  return `〰️ Path ${dnNum(id)} — ${dnTime(time)}${dnStreak(streak)}`;
+export function sharePath(id: string, time: string, streak: unknown, date: string): string {
+  return `〰️ Path ${dnNum(id)}${dnDay(date)} — ${dnTime(time)}${dnStreak(streak)}`;
 }
-export function shareTally(id: string, time: string, streak: unknown): string {
-  return `🧮 Tally ${dnNum(id)} — ${dnTime(time)}${dnStreak(streak)}`;
+export function shareTally(id: string, time: string, streak: unknown, date: string): string {
+  return `🧮 Tally ${dnNum(id)}${dnDay(date)} — ${dnTime(time)}${dnStreak(streak)}`;
 }
 
 /** Sweep: "win" swept in a time, "loss" boom, anything else revealed. */
@@ -64,21 +71,29 @@ export function linkRow(guesses: unknown): string {
     .join('');
 }
 
+/** A lost round keeps its time too (#285); the streak shows only on a win. */
 export function shareLink(
   guesses: unknown,
   won: boolean,
   time: string,
   streak: unknown,
   id: string,
+  date: string,
 ): string {
-  return `🔗 Link ${dnNum(id)} — ${linkRow(guesses)}${won ? ` · ${dnTime(time)}` : ''}${won ? dnStreak(streak) : ''}`;
+  return `🔗 Link ${dnNum(id)}${dnDay(date)} — ${linkRow(guesses)} · ${dnTime(time)}${won ? dnStreak(streak) : ''}`;
 }
 
 const plural = (n: number, a: string, b: string) => `${n} ${n === 1 ? a : b}`;
 
 /** Tangle: no streak, a ★ when the board's longest word was found. */
-export function shareTangle(n: number, score: number, words: number, star: boolean): string {
-  return `🧶 Tangle #${n} — ${plural(score, 'point', 'points')}, ${plural(words, 'word', 'words')}${star ? ' ★' : ''}`;
+export function shareTangle(
+  n: number,
+  score: number,
+  words: number,
+  star: boolean,
+  date: string,
+): string {
+  return `🧶 Tangle #${n}${dnDay(date)} — ${plural(score, 'point', 'points')}, ${plural(words, 'word', 'words')}${star ? ' ★' : ''}`;
 }
 
 /** Borders: `liveStreak` is the round streak while alive (today or yesterday). */
@@ -88,9 +103,10 @@ export function shareBorders(
   of: number,
   points: number,
   liveStreak: number,
+  date: string,
 ): string {
   const num = parseInt(String(id).slice(-4), 10);
-  return `🌍 Borders ${Number.isNaN(num) ? '' : `#${num} `}— ${correct}/${of} · ${points} pts${liveStreak >= 2 ? ` · 🔥${liveStreak}` : ''}`;
+  return `🌍 Borders ${Number.isNaN(num) ? '' : `#${num}${dnDay(date)} `}— ${correct}/${of} · ${points} pts${liveStreak >= 2 ? ` · 🔥${liveStreak}` : ''}`;
 }
 
 const RECKON_SQ = ['🎯', '🟩', '🟨', '🟧', '⬜'];
@@ -101,9 +117,10 @@ export function shareReckon(
   zones: number[],
   points: number,
   liveStreak: number,
+  date: string,
 ): string {
   const serial = parseInt(String(id).slice(-4), 10);
-  return `🎯 Reckon #${serial} — ${zones.map((z) => RECKON_SQ[z]).join('')} · ${points} pts${liveStreak >= 2 ? ` · 🔥${liveStreak}` : ''}`;
+  return `🎯 Reckon #${serial}${dnDay(date)} — ${zones.map((z) => RECKON_SQ[z]).join('')} · ${points} pts${liveStreak >= 2 ? ` · 🔥${liveStreak}` : ''}`;
 }
 
 /** The short link the finish sheet adds under the line. */
@@ -111,7 +128,21 @@ export function shortLink(type: PuzzleType): string {
   return `dailynoodle.co.uk/${type}`;
 }
 
-/** The whole shared message: the line, then the short link. */
-export function shareMessage(type: PuzzleType, line: string): string {
-  return `${line}\n${shortLink(type)}`;
+/**
+ * The shared message's second line (#285, Alec, 4 Dec 2026), as finish.js invite():
+ * "Can you beat me?" after solving today's puzzle (London day) with no help, "Have a go:"
+ * after losing today's round (Sweep boom or revealed, Link out of mistakes), and nothing
+ * on an archive puzzle or after help (the save's `h`: Mini's checks or reveals).
+ */
+export function shareInvite(o: { today: boolean; solved: boolean; help: boolean }): string {
+  if (!o.today || o.help) return '';
+  return o.solved ? 'Can you beat me?' : 'Have a go:';
+}
+
+/**
+ * The whole shared message: the line (any league tag already on it), the invite when
+ * there is one, then the short link. The finish sheet shows the line alone.
+ */
+export function shareMessage(type: PuzzleType, line: string, invite = ''): string {
+  return `${line}\n${invite ? `${invite}\n` : ''}${shortLink(type)}`;
 }

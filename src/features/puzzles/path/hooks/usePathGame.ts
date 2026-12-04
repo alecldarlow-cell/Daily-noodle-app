@@ -60,7 +60,7 @@ export function usePathGame(file: PuzzleFile<PathData>, deps: Deps = {}) {
       done: rec
         ? {
             state: restore(file.data, rec),
-            info: reopenInfo(restore(file.data, rec), rec, store, t),
+            info: reopenInfo(restore(file.data, rec), rec, store, t, file.date),
             time: recordTime(rec),
           }
         : null,
@@ -103,11 +103,11 @@ export function usePathGame(file: PuzzleFile<PathData>, deps: Deps = {}) {
     const at = now();
     const clock = read();
     setEndSecs(clock);
-    const f = commitFinish(state, clock, saves, store, at);
+    const f = commitFinish(state, clock, saves, store, at, file.date);
     if (f.first) announceFinish({ path: file.path, type: 'path', detail: f.detail });
     setStreak(f.streak);
     setInfo(f);
-  }, [state, read, saves, store, now, file.path]);
+  }, [state, read, saves, store, now, file.path, file.date]);
 
   useEffect(() => {
     if (!info || phase !== 'play') return;
