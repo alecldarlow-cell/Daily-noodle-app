@@ -4,6 +4,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+- runFlow: ../welcome-skip.yaml
 - extendedWaitUntil:
     visible:
       id: today-screen

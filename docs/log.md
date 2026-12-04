@@ -1720,3 +1720,31 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **What:** a small faint "Updated just now" / "Updated 2 min ago" / "Updated 1 hr ago" line under the pager (fixed, not scrolling), from the board query's `dataUpdatedAt`, re-read each minute; none until the board loads. An "Invite" tonal house `Button` (read aloud "Invite people") sits beside "Share leaderboard" on the All and puzzle boards, and alone on an empty board. Not on Records. The invite message now lives once, `invite()` in `boardShared.ts`, used by the board button, the league menu and the new league's card.
 - **Tests proved:** new `boardFresh.test.tsx`: the text at each step; the line under the pager and outside the scroll; it counts 1, 2 min with fake timers and goes back to just now on a refetch; no line before load; Invite is 48 tall like Share and shares exactly the menu's message; Invite alone on an empty board; on a puzzle's board too. `controls.test.tsx`'s "Share is the only action, no Invite" test now expects Share and Invite (the decision #287 reverses). Focused jest on leagues and shared/ui: 305 pass.
 - **Native:** none. JS only; ships by Update production.
+
+## 4 Dec 2026 — First-run welcome (queue #198)
+
+- **Alec, 29 Nov:** build it as mocked (https://claude.ai/artifact/5DCJ9cePTWBfBXebQUYRNq#artboard-Main).
+- **What:** new feature `features/welcome`. `WelcomeGate` in the root layout shows `WelcomeScreen` in place of
+  the app's screens, so before Today, when the phone has never seen it and holds nothing played (no
+  `digi-<type>-v1` / `digi-<type>-streak` key, the Lab's included, and no `noodle-app-rounds-*` /
+  `noodle-app-progress-*` round). Copy word for word from the mock. _Start playing_ is the 52 pt marigold
+  (`t.play` / `t.onPlay`, through `Press`); _Skip_ top right; Android Back skips too. The note stays: the
+  Account › How to play row exists (`account-how-to-play`).
+- **New storage key:** `noodle-app-welcome` (`{"v":1,"seen":true}`), written as soon as the welcome shows.
+  `noodle-app-*`, so sync and the personal link leave it out. No key renamed or read differently.
+- **Motion:** arrives with `Entrance` over `MOTION.enter` (220 ms; `Entrance` takes an optional `duration`,
+  default unchanged); nothing moves under reduced motion.
+- **Fit:** under 700 pt tall the page tightens (mark 52, heading 36); the page scrolls under large text and
+  Start playing stays pinned below it; no text is limited to a number of lines.
+- **Tests proved:** `welcome/tests/welcome.test.tsx` (18): a first launch shows it with the mock's copy and writes
+  the key; Start playing, Skip and Android Back each land on Today and a relaunch from the same disk goes straight
+  to Today; a phone with a result, a streak, a Lab result or a round in progress never sees it; identity ids and
+  settings alone don't count; light and dark colours; 320 × 568 at text ×2; the entrance timing and reduced motion;
+  TalkBack order and hidden icons. Focused jest, `tsc`, eslint and prettier green; full `check` left to CI.
+- **Release note (Play, proposed):** "New players get a short welcome before Today: nine puzzles a day, streaks,
+  and leagues if you want them. Shown once."
+- **Wording (Alec, 4 Dec 2026):** plainer copy in place of the mock's: "Nine short puzzles, new every morning. Free, no
+  adverts, no account." / Nine a day / Keep a streak / Leagues, if you want them.
+- **Needs Alec:** the wording on screen and screenshots before merging; the Android feedback tracker wasn't found
+  in this repo or its issues, so the release-note line above is here for him to copy across. Stacked on #273.
+- **Native:** none. JS only; ships over the air.

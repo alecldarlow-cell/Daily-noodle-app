@@ -6,6 +6,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+- runFlow: welcome-skip.yaml
 - assertVisible:
     id: today-screen
 - runScript: scripts/doku-today.js
