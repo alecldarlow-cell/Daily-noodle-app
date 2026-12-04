@@ -69,14 +69,14 @@ Live on Play until replaced: the five dark `play-1-today` … `play-5-archive` (
 captures of 8 Nov). The new set is light mode, a fresh install on the emulator, framed the same
 way (brand green, caption, status bar cropped). Upload in this order, replacing all five:
 
-| #   | File                                         | Shows                     | Caption                                     |
-| --- | -------------------------------------------- | ------------------------- | ------------------------------------------- |
+| #   | File                                         | Shows                     | Caption                                       |
+| --- | -------------------------------------------- | ------------------------- | --------------------------------------------- |
 | 1   | `store/screenshots/play-light-1-welcome.png` | The first-run welcome     | New puzzles every day (no number, Alec 4 Dec) |
-| 2   | `store/screenshots/play-light-2-today.png`   | Today, nothing played yet | Words, logic, numbers and trivia, every day |
-| 3   | `store/screenshots/play-light-3-mini.png`    | A Mini two words in       | A mini crossword for a coffee break         |
-| 4   | `store/screenshots/play-light-4-finish.png`  | That Mini's finish sheet  | Beat your time. Keep your streak.           |
-| 5   | `store/screenshots/play-light-5-leagues.png` | Leagues                   | Race your friends in a private league       |
-| 6   | `store/screenshots/play-light-6-archive.png` | The Archive               | Missed a day? It's in the archive           |
+| 2   | `store/screenshots/play-light-2-today.png`   | Today, nothing played yet | Words, logic, numbers and trivia, every day   |
+| 3   | `store/screenshots/play-light-3-mini.png`    | A Mini two words in       | A mini crossword for a coffee break           |
+| 4   | `store/screenshots/play-light-4-finish.png`  | That Mini's finish sheet  | Beat your time. Keep your streak.             |
+| 5   | `store/screenshots/play-light-5-leagues.png` | Leagues                   | Race your friends in a private league         |
+| 6   | `store/screenshots/play-light-6-archive.png` | The Archive               | Missed a day? It's in the archive             |
 
 How to retake them: Actions › Emulator checks › Run workflow, `only` = `play-light,play-dark`
 (after about 5 am UK, when the day's puzzles are out). The flow is
