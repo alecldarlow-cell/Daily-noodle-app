@@ -23,7 +23,7 @@ export function TangleHome({ card, onPlay, onBack }: TangleHomeProps) {
       testID="tangle-home"
       title="Tangle"
       dateLine={card.date}
-      art={<PuzzleTile type="tangle" size={132} />}
+      art={(size) => <PuzzleTile type="tangle" size={size} />}
       head={card.head}
       status={card.status}
       button={{ label: card.go, onPress: onPlay, testID: 'play-card' }}
