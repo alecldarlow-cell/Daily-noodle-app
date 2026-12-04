@@ -342,7 +342,7 @@ describe('GIVEN a round in play', () => {
       const f = sheetInfo(g.e, DATE);
       expect(f.kick).toBe('Tangle 19, Sunday 25 October');
       expect(noteText(f.note)).toBe('1 word. The longest was ORIGINAL, worth 12.');
-      expect(f.share).toBe('🧶 Tangle #19 — 1 point, 1 word');
+      expect(f.share).toBe('🧶 Tangle #19, 25 Oct — 1 point, 1 word');
       // a tap after the end does nothing
       g.e.down(...c(0));
       g.e.up();
@@ -361,7 +361,7 @@ describe('GIVEN a round in play', () => {
       expect(doc.done['DP·TANG·0019']).toMatchObject({ d: '2026-10-28', st: true });
       expect(doc.streak).toEqual(streak);
       expect(doc).toMatchObject({ best: 40, snd: false, rm: true, fs: false });
-      expect(shareLine(tangle19, g.e.s.D)).toBe('🧶 Tangle #19 — 12 points, 1 word ★');
+      expect(shareLine(tangle19, g.e.s.D)).toBe('🧶 Tangle #19, 25 Oct — 12 points, 1 word ★');
       expect(result(g.e, '2026-10-28').star).toBe(
         'You found the longest word, ORIGINAL, for 12 points.',
       );

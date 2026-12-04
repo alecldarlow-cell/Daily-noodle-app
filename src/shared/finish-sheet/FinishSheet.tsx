@@ -1,4 +1,11 @@
-import { gold, shortLink, TYPE_LABEL, type PuzzleType, type TodayItem } from '@noodle/core';
+import {
+  gold,
+  shareInvite,
+  shareMessage,
+  TYPE_LABEL,
+  type PuzzleType,
+  type TodayItem,
+} from '@noodle/core';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
@@ -136,8 +143,8 @@ function RewardIcon({ kind }: { kind: RewardKind }) {
 /**
  * The finish sheet every native player shows: Alec's design B3 (approved 8 Nov 2026,
  * mock-ups FinishB3*.dc.html), one left-aligned column on the puzzle's paper:
- *   top bar: "← Puzzles", and a Share pill (the line, a newline and the short link
- *     dailynoodle.co.uk/<type> go to the phone's share sheet);
+ *   top bar: "← Puzzles", and a Share pill (the line, on today's puzzle without help an
+ *     invite line, and the short link dailynoodle.co.uk/<type> go to the phone's share sheet);
  *   kicker "SWEEP 115" (with "· 3D AGO" when it isn't today's), the result in Archivo heavy,
  *     the outcome word under it (green, or coral on a lost round);
  *   the reward block on a solved round: the first of personal best, streak milestone and
@@ -157,7 +164,6 @@ export function FinishSheet(props: FinishSheetProps) {
   const pt = usePuzzleTokens();
   const t = useTokens();
   const { next, secs, save, day } = useFinishData(type);
-  const url = shortLink(type);
   const name = TYPE_LABEL[type];
   const line = clockLine(name, secs);
   const [heroVal, heroUnit] = splitHero(hero);
@@ -225,7 +231,13 @@ export function FinishSheet(props: FinishSheetProps) {
     const done = () => {
       if (live.current) setSharing(false);
     };
-    Share.share({ message: `${shareText}\n${url}` }).then(done, done);
+    // #285: "Can you beat me?" / "Have a go:" in the message only, never on the sheet
+    const invite = shareInvite({
+      today: isToday,
+      solved,
+      help: !!(doneRec && typeof doneRec === 'object' && (doneRec as { h?: unknown }).h),
+    });
+    Share.share({ message: shareMessage(type, shareText, invite) }).then(done, done);
   };
   const slot =
     boardSlot ??

@@ -87,7 +87,7 @@ module.exports = {
   validate: model.validate,
   scenario,
   startAt,
-  native: (pg, sc, t) => simulate(pg.data, sc, t.openAt, t.playAt, t.firstAt),
+  native: (pg, sc, t) => simulate(pg.data, sc, t.openAt, t.playAt, t.firstAt, pg.date),
   webSnapshot,
   drive,
   finishRead,

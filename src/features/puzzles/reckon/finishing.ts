@@ -68,7 +68,7 @@ export function sheetInfo(s: ReckonState, rec: ReckonRecord, t: string): FinishI
     points: rec.p,
     time: mmss(rec.secs),
     note: noteFor(s.P, rec),
-    share: shareReckon(s.P.id, rec.z, rec.p, n),
+    share: shareReckon(s.P.id, rec.z, rec.p, n, s.P.date),
     streak: n,
     best: bestScore(s.save),
     rows: recapRows(s.P, rec, s.save.un),

@@ -51,7 +51,7 @@ describe('GIVEN a scenario simulated on a fake clock', () => {
         dates: ['2026-10-24'],
         tz: 'L',
       });
-      expect(sim.final.share).toMatch(/^✏️ Mini #105 — \d:\d\d$/);
+      expect(sim.final.share).toMatch(/^✏️ Mini #105, 24 Oct — \d:\d\d$/);
       expect(sim.final.note).toBe('No checks, no reveals.');
       expect(sim.final.kick).toBe('Mini 105');
       expect(sim.final.stats).toEqual(['1', '1', '1']);

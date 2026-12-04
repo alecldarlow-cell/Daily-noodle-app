@@ -152,7 +152,7 @@ export function simulate(
     if (state.shake && state.shake !== before.shake) shook.add(state.shake.r * N + state.shake.c);
     if (state.solved && !before.solved) {
       solvedClock = Math.floor((now - startAt) / 1000);
-      const f = commitFinish(state, solvedClock, saves, kv, now);
+      const f = commitFinish(state, solvedClock, saves, kv, now, date);
       streak = f.streak;
       info = f;
       sheetAt = now + SHEET_DELAY_MS;
@@ -177,7 +177,7 @@ export function simulate(
   let reopened: Simulation['reopened'] = null;
   if (sc.reopen) {
     const rec = saves.getDone(SAVE_KEY, data.id)!;
-    const r = reopenInfo(restore(data, rec), rec, kv, now);
+    const r = reopenInfo(restore(data, rec), rec, kv, now, date);
     reopened = {
       share: r.share,
       note: r.note,

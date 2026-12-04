@@ -29,7 +29,7 @@ describe('GIVEN a Borders simulated on a fake clock', () => {
     const { sim } = run('site');
     expect(sim.final.hero).toBe('7 of 10');
     expect(sim.final.end).toMatchObject({ got: 7, hints: 1 });
-    expect(sim.final.share).toMatch(/^🌍 Borders #15 — 7\/10 · \d+ pts$/);
+    expect(sim.final.share).toMatch(/^🌍 Borders #15, 19 Oct — 7\/10 · \d+ pts$/);
     expect(sim.final.note).toMatch(/^You missed .+ and .+\. Seven new countries in your atlas\.$/);
     expect(Object.keys((sim.final.atlas as { found: object }).found)).toHaveLength(7);
     expect(sim.final.save).toMatchObject({
