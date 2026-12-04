@@ -523,6 +523,30 @@ describe('GIVEN an install’s saves and board', () => {
   });
 });
 
+describe('GIVEN a move whose streak has a day that is not a date (#250)', () => {
+  const here = { last: '2026-11-02', streak: 2, best: 3, dates: ['2026-11-01', '2026-11-02'] };
+  const bad = { last: '2026-11-03', streak: 1, best: 1, dates: ['2026-11-03', 'x', '2026-13-45'] };
+  const later = { v: 1, done: { 'DP·MINI·0001': { t: '1:00', s: 60, d: '2026-11-03' } } };
+  it('WHEN it is imported THEN the bad days are skipped and every later key still comes in', () => {
+    const kv = new WebStorage();
+    kv.setItem('digi-doku-streak', JSON.stringify(here));
+    expect(
+      importMove(
+        kv,
+        {
+          v: 1,
+          d: { 'digi-doku-streak': JSON.stringify(bad), 'digi-mini-v1': JSON.stringify(later) },
+        },
+        () => 0,
+      ),
+    ).toBe(true);
+    const merged = JSON.parse(kv.getItem('digi-doku-streak')!);
+    expect(merged).toMatchObject({ last: '2026-11-03', streak: 3, best: 3 });
+    expect(merged.dates).toEqual(['2026-11-01', '2026-11-02', '2026-11-03', '2026-13-45', 'x']);
+    expect(JSON.parse(kv.getItem('digi-mini-v1')!)).toEqual(later);
+  });
+});
+
 describe('GIVEN a corrupt tracker history (#252)', () => {
   it('WHEN the tracker ids are read THEN the current one is still there', () => {
     const kv = new WebStorage();
