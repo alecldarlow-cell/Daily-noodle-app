@@ -1,0 +1,259 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on review
+ > Flow screens
+Launch app "${APP_ID}" with clear state... COMPLETED
+Assert that id: today-screen is visible... COMPLETED
+Take screenshot ${SET}-today... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Run player.yaml...
+  Tap on "Today"... COMPLETED
+  Assert that id: today-screen is visible... COMPLETED
+  Run flow when ${SET != 'text2'} is true...
+  Run flow when false is true... SKIPPED
+  Run flow when ${SET == 'text2'} is true...
+    Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 90%, timeout 60000 ms, with centering disabled... COMPLETED
+  Run flow when true is true... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible...
+  Run flow when id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is not visible... SKIPPED
+  Assert that id: start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-start... COMPLETED
+  Tap on (Optional) "Play|Start|Continue|Resume"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Take screenshot ${SET}-${TYPE}-play... COMPLETED
+  Run flow when Platform is ANDROID...
+    Press back... COMPLETED
+  Run flow when Platform is ANDROID... COMPLETED
+  Run flow when Platform is IOS...
+  Run flow when Platform is IOS... SKIPPED
+  Assert that id: today-screen is visible... COMPLETED
+Run player.yaml... COMPLETED
+Tap on "Leagues"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot ${SET}-leagues... COMPLETED
+Tap on "Archive"... COMPLETED
+Assert that id: archive-screen is visible... COMPLETED
+Take screenshot ${SET}-archive... COMPLETED
+Tap on "Account"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot ${SET}-account... COMPLETED
