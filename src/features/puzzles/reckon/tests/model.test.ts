@@ -305,11 +305,11 @@ describe('GIVEN a finished round', () => {
   });
   const ans = reckon2.qs.map((q) => q.a);
 
-  it('THEN the note counts bullseyes and spot-on guesses, or names the closest miss', () => {
+  it('THEN the note counts bullseyes and spot-on guesses, or names the closest miss, then says how close half the guesses were (#290)', () => {
     expect(noteFor(reckon2, rec(Array(10).fill(0), ans))).toBe('Ten bullseyes. Perfect.');
     const g = ans.map((a, i) => (i < 3 ? a : a * 1.1));
     expect(noteFor(reckon2, rec([0, 0, 0, 0, 1, 1, 1, 1, 1, 1], g))).toBe(
-      'Four bullseyes, three of them spot on.',
+      'Four bullseyes, three of them spot on. Half your guesses were within 10%: sharp reckoning.',
     );
     expect(
       noteFor(
@@ -319,9 +319,9 @@ describe('GIVEN a finished round', () => {
           ans.map((a, i) => (i ? a * 1.1 : a)),
         ),
       ),
-    ).toBe('One bullseye, and it was spot on.');
+    ).toBe('One bullseye, and it was spot on. Half your guesses were within 10%: sharp reckoning.');
     expect(noteFor(reckon2, rec([0, 0, 0, 1, 1, 1, 1, 1, 1, 1], g))).toBe(
-      'Three bullseyes, all spot on.',
+      'Three bullseyes, all spot on. Half your guesses were within 10%: sharp reckoning.',
     );
     expect(
       noteFor(
@@ -331,7 +331,9 @@ describe('GIVEN a finished round', () => {
           ans.map((a, i) => (i ? a * 1.1 : a)),
         ),
       ),
-    ).toBe('Five bullseyes, one of them spot on.');
+    ).toBe(
+      'Five bullseyes, one of them spot on. Half your guesses were within 10%: sharp reckoning.',
+    );
     expect(
       noteFor(
         reckon2,
@@ -340,7 +342,7 @@ describe('GIVEN a finished round', () => {
           g.map((x) => x * 1.12),
         ),
       ),
-    ).toBe('Two bullseyes.');
+    ).toBe('Two bullseyes. Half your guesses were within 24%: good reckoning.');
     expect(
       noteFor(
         reckon2,
@@ -349,7 +351,9 @@ describe('GIVEN a finished round', () => {
           ans.map((a) => a * 1.2),
         ),
       ),
-    ).toBe('Ten of ten in range. Your closest was 20% out.');
+    ).toBe(
+      'Ten of ten in range. Your closest was 20% out. Half your guesses were within 20%: sharp reckoning.',
+    );
   });
 
   it('THEN the recap lists each question with the guess, the answer and the points', () => {

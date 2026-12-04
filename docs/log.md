@@ -1691,6 +1691,14 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
 - **Native:** none. JS only; ships by Update production.
 
+## 4 Dec 2026 — Reckon finish: what the round means in plain words (queue #290)
+
+- **Alec, 4 Dec:** approved the median line (`/tmp/proposals/spec-290.md`): a second sentence on Reckon's finish note, "Half your guesses were within X: <band>."
+- **What:** `model.ts` `halfText(guesses, answers)`, word for word as the site's `engines/reckon.js` `halfText`: the fifth-best guess's gap k = max(g/a, a/g), rounded up as `offText` rounds; under 2 times a percentage, from 2 times "N times either way". Bands at rules 2's zone edges on every day: ≤ 20% sharp reckoning, ≤ 60% good reckoning, ≤ 2.2 times in the ballpark, beyond that a tough round. Five or more spot on: "Half your guesses were spot on: sharp reckoning." `noteFor` adds it after the existing sentence, except after ten bullseyes. `finishing.ts` `sheetInfo` already calls `noteFor`, so a reopened round shows the same line from its saved guesses.
+- **Site:** dailynoodle#254 (must merge first; the replay compares the note with the site's main).
+- **Tests proved:** new `reckon/tests/half.test.ts` (the proposal's five worked rounds on Reckon 46, band edges, gaps under the answer, spot on, ten bullseyes, a broken save, a rules 1 day, a reopened sheet). `model.test.ts`'s note expectations now carry the second sentence (a deliberate behaviour change, nothing else changed). Reckon jest 69/69; tsc, eslint, prettier clean. `replay reckon --site <site branch> --sample 6`: 24/24 runs identical.
+- **Needs Alec:** merge dailynoodle#254, then this PR leaves draft.
+
 ## 4 Dec 2026 — Link says "One mistake left" in words (#289)
 
 - **What:** with three mistakes spent and the round still on, Link's message line reads "One mistake left. Choose carefully." (`LAST_CHANCE`, `quietMsg` in `model.ts`) wherever it would otherwise go blank: after the third mistake's verdict has had its 3 s hold and a tile is tapped, after Deselect, after a right four lands (not the last), and when a kept round resumes. The verdict ("One away" / "Not a group"), "Four at a time", "Already tried that one" and the paused line keep the line for their moment, so the wrong guess is named first. The pips' spoken label is singular at one left ("1 mistake left").
