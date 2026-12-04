@@ -39,6 +39,8 @@ export interface StartLayoutProps {
   head: string;
   status: string;
   statusTestID?: string;
+  /** One teaching line under the status (#288, copy.ts TEACH); leave out for a type with none. */
+  teach?: string;
   button: { label: string; onPress: () => void; testID?: string };
   stats: readonly (readonly [string | number, string])[];
   how: readonly string[];
@@ -63,7 +65,7 @@ export interface StartLayoutProps {
  */
 export function StartLayout(props: StartLayoutProps) {
   const { testID, title, titleAccent, dateLine, art, head, status, statusTestID } = props;
-  const { button, stats, how: paras, gold, onBack } = props;
+  const { teach, button, stats, how: paras, gold, onBack } = props;
   const pt = usePuzzleTokens();
   const t = useTokens();
   // light depth (Alec, 29 Nov 2026, #194): the card lifts off the canvas in light mode
@@ -120,6 +122,11 @@ export function StartLayout(props: StartLayoutProps) {
             <Text style={[styles.rule, { color: c.inkSoft }]} testID={statusTestID}>
               {status}
             </Text>
+            {teach ? (
+              <Text style={[styles.rule, { color: c.inkSoft }]} testID={`${testID}-teach`}>
+                {teach}
+              </Text>
+            ) : null}
           </View>
           <Pressable
             accessibilityRole="button"

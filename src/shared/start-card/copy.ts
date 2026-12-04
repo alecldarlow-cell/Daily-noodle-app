@@ -82,6 +82,20 @@ export function houseLine(type: HouseLineType, data?: { traps?: unknown[] | null
   return `${LINK_LINE} Today, ${n === 1 ? 'one tile is' : `${TRAP_WORD[n] ?? n} tiles are`} bluffing.`;
 }
 
+/**
+ * One teaching line under the open page's line (#288, 4 Dec 2026, a draft for Alec): the thing a
+ * new player most needs, so it isn't only in How to play. Word for word as dailynoodle
+ * engines/house.js (TEACH, `.dn-start-teach`) and borders.js (`#playTeach`). Mini, Sweep,
+ * Tangle and Reckon have none.
+ */
+export const TEACH: Partial<Record<HouseLineType, string>> = {
+  doku: 'Sudoku with letters, not numbers.',
+  path: 'Tap the 1 or the 36 to grow from either end.',
+  link: 'Three right gets a ‘one away’. Guessing the same four twice costs nothing.',
+  tally: 'Each cage must make its number: 12× means multiply to 12.',
+  borders: 'Stuck? Show on map for half points.',
+};
+
 export const HOW: Record<GridStreakType, readonly string[]> = {
   mini: [
     'Tap a square and type. Tap the clue bar to switch between across and down; the arrows either side step through the clues.',

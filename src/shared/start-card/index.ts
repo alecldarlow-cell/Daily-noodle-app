@@ -5,6 +5,7 @@ export {
   HOW,
   nameOf,
   houseLine,
+  TEACH,
   HOUSE_LINE,
   type RuleData,
   type HouseLineType,

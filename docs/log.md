@@ -1748,3 +1748,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Needs Alec:** the wording on screen and screenshots before merging; the Android feedback tracker wasn't found
   in this repo or its issues, so the release-note line above is here for him to copy across. Stacked on #273.
 - **Native:** none. JS only; ships over the air.
+
+## 4 Dec 2026 — Start cards: one teaching line each (queue #288, draft for Alec)
+
+- **Why:** from the external polish review of 4 Dec: what a new player most needs was only in How to play. The five lines are the issue's wording, for Alec to approve.
+- **What:** `copy.ts` `TEACH` holds the lines word for word as the site's (dailynoodle#253: `engines/house.js` `TEACH`, `borders.js` `#playTeach`): Doku "Sudoku with letters, not numbers.", Path "Tap the 1 or the 36 to grow from either end.", Link "Three right gets a ‘one away’. Guessing the same four twice costs nothing.", Tally "Each cage must make its number: 12× means multiply to 12.", Borders "Stuck? Show on map for half points.". `StartLayout` takes `teach` and draws it under the status line in the same style (`<testID>-teach`); `StartCard` and `BordersHome` pass it. Mini, Sweep, Tangle, Reckon and the Lab have none. A part-played round keeps its progress line with the teaching line under it, as on the site. The house line, `ruleFor` and How to play are unchanged.
+- **Small screens:** on the site (no compact card) Play drops below the fold at 320×568 on Doku, Path, Tally and Link. In the app the compact card (useStartFit) keeps it on screen: emulator run 47351831884 (`only=start-fit-small`, this branch) ✅ on all nine, Play's whole 117 px pill inside the 1226 px scroll view; its bottom at 1142 px on Link (the tightest, 84 px to spare), 1124 Borders, 1090 Tally, 1038 Doku and Path, 972 Mini. Text not shrunk.
+- **Tests proved:** new `teach.test.tsx`: the five lines word for word and none for the rest; Doku, Path and Tally show the line under the house line and before Play; Mini and Sweep show none; Link shows it after the trap count and under a part-played progress line. `BordersScreen.test.tsx` checks Borders' line. Removing `teach` from `StartCard` turns five red. Focused jest for start-card, Doku, Path, Link, Tally and Borders: 39 suites, 363 tests green; tsc, eslint, prettier clean.
+- **Needs Alec:** approve the wording, and the small-phone point (site Play below the fold on four cards at 320×568). Both PRs are drafts; not merged.
+- **Native:** none. JS only.

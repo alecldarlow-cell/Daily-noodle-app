@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { dayHead } from '@/shared/time';
 
-import { StartLayout } from '@/shared/start-card';
+import { StartLayout, TEACH } from '@/shared/start-card';
 import { useTokens } from '@/shared/theme';
 import { PuzzleTile } from '@/shared/ui';
 
@@ -38,6 +38,7 @@ export function BordersHome({ state, today, c, onPlay, onBack }: Props) {
       head={dayHead('ten', state.P.date, today)}
       status={h.status}
       statusTestID="borders-status"
+      teach={TEACH.borders}
       button={{ label: h.button, onPress: onPlay, testID: 'borders-play-button' }}
       stats={[
         [h.stats[0]!, 'Borders streak'],
