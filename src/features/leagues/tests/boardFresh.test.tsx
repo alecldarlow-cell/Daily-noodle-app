@@ -1,11 +1,10 @@
 /* #287: the board says how fresh it is ("Updated just now"). Invite stays in the league menu (Alec, 4 Dec 2026). */
 import { londonDay } from '@noodle/core';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, screen, waitFor, within } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Share, StyleSheet } from 'react-native';
+import { Share } from 'react-native';
 
 import { renderWithProviders } from '@/shared/testing';
-import { TAP } from '@/shared/ui';
 
 import * as api from '../api/board';
 import { fetchPuzzleCards } from '../api/feed';
@@ -34,8 +33,6 @@ jest.mock('expo-router', () => ({
 const m = jest.mocked(api);
 const today = londonDay();
 const MIN = 60_000;
-const flat = (el: { props: { style?: unknown } }) =>
-  StyleSheet.flatten(el.props.style as never) as Record<string, unknown>;
 
 jest.setTimeout(30_000);
 
