@@ -13,7 +13,14 @@ import { FinishLink, FinishSheet, useFreshFinish } from '@/shared/finish-sheet';
 import { WIN_BURSTS, useWinBursts } from '@/shared/motion';
 import { houseLine, PuzzleBar, ruleFor, StartCard, useStartStats } from '@/shared/start-card';
 import { FONT, usePuzzleTokens } from '@/shared/theme';
-import { BOARD_SLOT, fitBoard, pressable, useBoardFit } from '@/shared/ui';
+import {
+  ControlStrip,
+  BOARD_SLOT,
+  fitBoard,
+  pressable,
+  useBoardFit,
+  SECONDARY_H,
+} from '@/shared/ui';
 import { useLondonDay } from '@/shared/time';
 import { usePlayerExit } from '@/shared/shell';
 
@@ -166,11 +173,15 @@ export function SweepScreen({ file }: { file: PuzzleFile<SweepData> }) {
             onPress={(i) => dispatch({ t: 'press', i })}
           />
         </View>
-        <View style={styles.modes}>
-          {modeBtn(false)}
-          {modeBtn(true)}
-        </View>
-        <Message msg={copy.msg} color={pt.inkSoft} />
+        {/* The shared control strip (#243): Sweep finishes itself, so Dig, Flag and the
+            message fill the whole strip. */}
+        <ControlStrip testID="sweep-strip" style={styles.strip}>
+          <View style={styles.modes}>
+            {modeBtn(false)}
+            {modeBtn(true)}
+          </View>
+          <Message msg={copy.msg} color={pt.inkSoft} />
+        </ControlStrip>
       </View>
     </SafeAreaView>
   );
@@ -181,19 +192,19 @@ const styles = StyleSheet.create({
   in: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
     gap: 10,
     maxWidth: 520,
     width: '100%',
     alignSelf: 'center',
   },
   board: BOARD_SLOT,
+  strip: { gap: 10 },
   modes: { flexDirection: 'row', gap: 8 },
   mode: {
     flex: 1,
     flexDirection: 'row',
     gap: 6,
-    minHeight: 48,
+    minHeight: SECONDARY_H,
     borderWidth: 1.5,
     borderRadius: 10,
     alignItems: 'center',
