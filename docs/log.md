@@ -1713,6 +1713,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Site:** dailynoodle#255 (the engines and `finish.js` `invite()`). It must merge first, because the replay reads the site's main.
 - **Tests proved:** `share.test.ts` covers the nine lines with dates, a lost Link with its time, `shareInvite` for a win, a loss, an archive puzzle and help, and the message with an invite. `differential.test.ts` checks `shareLink` and `dnDay` against the engines' `dnLink`/`dnDay` on 2,000 seeded cases. `finishSheet.test.tsx` covers a win today (the sheet shows no invite), a loss today, an archive puzzle, a save with `h`, and Tangle, Borders and Reckon. `boardSlot.test.tsx` checks 🏆 stays on line 1 above the challenge. The puzzle tests are updated to the dated lines. A local replay against the site branch was identical for all nine types (2–3 puzzles each, including Link's loss variant).
 - **Left:** only Mini's save marks help. A Doku finished with Reveal all still says "Can you beat me?", because Doku saves no help flag.
+
+## 4 Dec 2026 — League board: "Updated" line and Invite button (#287)
+
+- **Why:** pull to refresh went (it fired on the pager swipe), so nothing said the board was fresh; inviting was two taps away in the league menu.
+- **What:** a small faint "Updated just now" / "Updated 2 min ago" / "Updated 1 hr ago" line under the pager (fixed, not scrolling), from the board query's `dataUpdatedAt`, re-read each minute; none until the board loads. An "Invite" tonal house `Button` (read aloud "Invite people") sits beside "Share leaderboard" on the All and puzzle boards, and alone on an empty board. Not on Records. The invite message now lives once, `invite()` in `boardShared.ts`, used by the board button, the league menu and the new league's card.
+- **Tests proved:** new `boardFresh.test.tsx`: the text at each step; the line under the pager and outside the scroll; it counts 1, 2 min with fake timers and goes back to just now on a refetch; no line before load; Invite is 48 tall like Share and shares exactly the menu's message; Invite alone on an empty board; on a puzzle's board too. `controls.test.tsx`'s "Share is the only action, no Invite" test now expects Share and Invite (the decision #287 reverses). Focused jest on leagues and shared/ui: 305 pass.
 - **Native:** none. JS only; ships by Update production.
 
 ## 4 Dec 2026 — First-run welcome (queue #198)

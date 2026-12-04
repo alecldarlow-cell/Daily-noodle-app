@@ -17,7 +17,7 @@ import { useBoardData, useBoardRecords, usePuzzleCards } from '../hooks/useLeagu
 import { useBackfill } from '../hooks/useResults';
 import { unhide, useHidden } from '../hooks/hidden';
 import type { BoardView, DayBoard, Overall } from '../types';
-import { dayText, TypePager, viewName } from './BoardControls';
+import { dayText, TypePager, UpdatedLine, viewName } from './BoardControls';
 import { PlayNext } from './BoardNext';
 import { BoardFailed, TopCard } from './BoardNotices';
 import { DayView, OverallView } from './BoardViews';
@@ -175,6 +175,8 @@ export function Board({
                   }
             }
           />
+          {/* How fresh the board is (#287), now pull to refresh has gone. */}
+          {!filling && shown.data ? <UpdatedLine at={shown.dataUpdatedAt} /> : null}
 
           <ScrollView
             style={styles.board}

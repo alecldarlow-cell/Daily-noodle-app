@@ -1,9 +1,9 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 
 import { appStorage } from '@/shared/storage';
 import { heldStyle, mockSite, renderWithProviders } from '@/shared/testing';
-import { PRESSED } from '@/shared/ui';
+import { PRESSED, SECONDARY_H, STRIP_H } from '@/shared/ui';
 
 import { PathScreen } from '../components/PathScreen';
 import { pathFeel } from '../hooks/feel';
@@ -108,5 +108,21 @@ describe('GIVEN a Path in play', () => {
         height: 250,
       });
     });
+  });
+});
+
+describe('GIVEN a Path in play, in the shared control strip (#244)', () => {
+  it('THEN the message and Undo (at 44) fill the whole strip, with no action row', async () => {
+    await renderWithProviders(<PathScreen file={file92} />);
+    await play();
+    expect(StyleSheet.flatten(screen.getByTestId('path-strip').props.style).minHeight).toBe(
+      STRIP_H,
+    );
+    const controls = within(screen.getByTestId('path-strip-controls'));
+    expect(controls.getByTestId('path-msg')).toBeOnTheScreen();
+    expect(StyleSheet.flatten(controls.getByTestId('path-undo').props.style).minHeight).toBe(
+      SECONDARY_H,
+    );
+    expect(screen.queryByTestId('path-strip-action')).toBeNull();
   });
 });

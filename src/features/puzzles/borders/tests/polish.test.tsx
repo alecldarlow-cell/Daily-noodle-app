@@ -1,5 +1,5 @@
 import { createSaveStore } from '@noodle/core';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { appStorage } from '@/shared/storage';
@@ -10,7 +10,7 @@ import { verdictOf } from '../components/BordersQuiz';
 import { BordersScreen } from '../components/BordersScreen';
 import { ATLAS_KEY } from '../model';
 import { borders15, file15 } from './fixtures';
-import { PRESSED } from '@/shared/ui';
+import { PRESSED, PRIMARY_H, SECONDARY_H, STRIP_H } from '@/shared/ui';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
@@ -106,5 +106,24 @@ describe('GIVEN the quiz’s buttons', () => {
     await hold(screen.getByTestId('borders-next'));
     expect(flat('borders-next')).toMatchObject(PRESSED);
     await cancel(screen.getByTestId('borders-next'));
+  });
+});
+
+describe('GIVEN a Borders question in the shared control strip (#240)', () => {
+  it('THEN the four names sit in the strip at 44, Show on map is its action, and after an answer Next takes it at 52', async () => {
+    await renderWithProviders(<BordersScreen file={file15} deps={deps} />);
+    await press('borders-play-button');
+    expect(flat('borders-strip').minHeight).toBe(STRIP_H);
+    const controls = within(screen.getByTestId('borders-strip-controls'));
+    for (const k of [0, 1, 2, 3]) {
+      expect(controls.getByTestId(`borders-opt-${k}`)).toBeOnTheScreen();
+      expect(flat(`borders-opt-${k}`).minHeight).toBe(SECONDARY_H);
+    }
+    const action = within(screen.getByTestId('borders-strip-action'));
+    expect(action.getByTestId('borders-hint')).toBeOnTheScreen();
+    expect(flat('borders-hint').minHeight).toBe(SECONDARY_H);
+    await press(`borders-opt-${pick(0, true)}`);
+    expect(action.getByTestId('borders-next')).toBeOnTheScreen();
+    expect(flat('borders-next').minHeight).toBe(PRIMARY_H);
   });
 });
