@@ -1,0 +1,85 @@
+# Google Play screenshots (#201), on the Android emulator, in the theme the run sets (SET:
+# light or dark; scripts/emulator-checks.sh switches the phone's dark mode). A fresh install:
+# the first-run welcome, Today, a Mini a couple of words in (today's answers from the site,
+# scripts/mini-today.js), that Mini's finish sheet, Leagues and the Archive. Framed with
+# captions by store/frame-play-shots.py. Run after about 5 am UK, when today's puzzles are out.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: 'welcome|today-screen'
+    timeout: 40000
+- runFlow:
+    when:
+      visible:
+        id: welcome
+    commands:
+      - waitForAnimationToEnd
+      - takeScreenshot: play-${SET}-1-welcome
+- runFlow: ../welcome-skip.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- waitForAnimationToEnd
+- takeScreenshot: play-${SET}-2-today
+- runScript: ../scripts/mini-today.js
+- runFlow:
+    file: resume/open-today.yaml
+    env: { TYPE: mini }
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: mini-board
+    timeout: 10000
+# Mid-solve: the first two across answers, typed from the first square.
+- repeat:
+    while:
+      true: ${output.i < output.s}
+    commands:
+      - tapOn:
+          id: key-${output.start[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+- assertNotVisible:
+    id: finish-sheet
+- waitForAnimationToEnd
+- takeScreenshot: play-${SET}-3-mini
+# Finish it: every square, its answer.
+- evalScript: ${output.i = 0}
+- repeat:
+    while:
+      true: ${output.i < output.n}
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: finish-sheet
+          commands:
+            - tapOn:
+                id: ${output.cells[output.i]}
+            - tapOn:
+                id: key-${output.letters[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+- extendedWaitUntil:
+    visible:
+      id: finish-sheet
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: play-${SET}-4-finish
+- back
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 10000
+- tapOn: Leagues
+- waitForAnimationToEnd
+- takeScreenshot: play-${SET}-5-leagues
+- tapOn: Archive
+- extendedWaitUntil:
+    visible:
+      id: archive-screen
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: play-${SET}-6-archive

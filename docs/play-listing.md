@@ -7,37 +7,47 @@ privacy page (dailynoodle.co.uk/privacy.html) and must change whenever it does.
 
 ## Store listing
 
-**App name** (30 max): `Daily Noodle`
+**App name** (30 max): `Daily Noodle – Puzzle Games`
 
-**Short description** (80 max; live in Play Console, copied 8 Nov 2026):
+**Short description** (80 max; live on Google Play, read 4 Dec 2026):
 
-> Nine fresh puzzles every day. Build streaks and race friends in private leagues.
+> Nine daily puzzles: crossword, Sudoku, Minesweeper, word groups & more. No ads.
 
-**Full description** (4,000 max; live in Play Console, copied 8 Nov 2026):
+**Full description** (4,000 max; live on Google Play, read 4 Dec 2026). Read off the public
+listing page, not copied from Play Console: the reading tool expands contractions, so "It is"
+and "you would" below may be "It's" and "you'd" in Play Console, and the order of the
+opening paragraph's sentences is as the page showed it. Paste the exact text from Play
+Console over this the next time the listing changes.
 
-> The Daily Noodle is nine small puzzles, new every morning. Each one takes a few minutes, so they fit a coffee break, a commute or the wait for the kettle.
+> A mini crossword, a Sudoku with a maths twist, Minesweeper played with logic, a word-groups puzzle, a geography quiz and more: nine short brain teasers in one free app. New every morning, in British English, with no adverts and no account needed. Each puzzle takes a few minutes, so they fit a coffee break, a commute or the wait for the kettle.
+>
+> Word games, logic puzzles, number puzzles and trivia, all in one daily habit.
 >
 > TODAY'S NINE
-> • Mini – a crossword small enough for a coffee break.
+> • Mini – a mini crossword small enough for a coffee break.
 > • Doku – a crossword with no clues. Place every letter so each line spells a word.
-> • Sweep – find the mines with logic alone. Every grid can be solved without guessing.
-> • Path – one unbroken trail from 1 to 36.
-> • Link – sixteen words, four hidden groups. Watch out for the tiles that bluff.
-> • Tangle – find as many words as you can before the clock runs out.
-> • Borders – name the country from its outline.
-> • Reckon – guesstimate ten numbers. The closer you get, the more you score.
-> • Tally – sudoku with a maths twist. Make every cage hit its number.
+> • Sweep – Minesweeper. Find the mines with logic alone.
+> • Path – a number logic puzzle. Draw one unbroken trail from 1 to 36.
+> • Link – a word-groups puzzle. Sixteen words, four hidden groups. Watch out for the tiles that bluff.
+> • Tangle – a timed word game. Find as many words as you can before the clock runs out.
+> • Borders – a geography quiz. Name the country from its outline.
+> • Reckon – a trivia and estimation game. Guesstimate ten numbers – the closer you get, the more you score.
+> • Tally – Sudoku with a maths twist. Make every cage hit its number.
 >
 > PLAY WITH FRIENDS
-> Start a private league for family, friends or colleagues and see everyone's results on a daily board, with gold, silver and bronze for the top three. Share your result with one tap. It's built for the group chat.
+> Start a private league for family, friends or colleagues and see everyone's results on a daily board, with gold, silver and bronze for the top three. Share your result with one tap. It is built for the group chat.
 >
 > KEEP YOUR STREAK
 > Every puzzle keeps its own streak, and the finish page shows your personal bests and milestones. Missed a day? Past puzzles wait in the archive.
 >
-> NO ADVERTS
-> No adverts and no account needed to play. Sign in with your email if you'd like your results and streaks on every phone and on dailynoodle.co.uk.
+> FREE, WITH NO ADVERTS
+> No adverts and no account needed to play. Sign in with your email if you would like your results and streaks on every phone and on dailynoodle.co.uk.
 >
 > Sound, vibration and animations can each be switched off in Account.
+
+**What's new** (live, 4 Dec 2026): "From the Lab: try Tilt, Redact and Tumbler, three new
+puzzles on trial, and vote on whether they should go daily. Tally share links now open
+straight in the app. Small fixes and polish."
 
 **App category:** Games › Puzzle (or Word). **Tags:** Crossword, Word, Logic, Trivia.
 
@@ -47,13 +57,33 @@ also links to the policy from Account › Privacy.
 
 ## Graphics
 
-| Asset             | Size                                          | File                                                                                  |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| App icon          | 512 × 512 PNG                                 | `assets/images/play-store-icon.png` (the app's green DP, `scripts/make-icons.js`)     |
-| Feature graphic   | 1024 × 500 PNG                                | `store/feature-graphic.png` (source: `store/feature-graphic.html`)                    |
-| Phone screenshots | 2–8, 9:16, at least 1080 px on the short side | take from the first preview build: Today, a Mini mid-solve, the finish sheet, Leagues |
+| Asset             | Size                                          | File                                                                              |
+| ----------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| App icon          | 512 × 512 PNG                                 | `assets/images/play-store-icon.png` (the app's green DP, `scripts/make-icons.js`) |
+| Feature graphic   | 1024 × 500 PNG                                | `store/feature-graphic.png` (source: `store/feature-graphic.html`)                |
+| Phone screenshots | 2–8, 9:16, at least 1080 px on the short side | `store/screenshots/play-light-*.png` (from 4 Dec 2026; see Screenshots below)     |
 
-Screenshots need a running build, so they wait for the first Android build.
+### Screenshots (#201, 4 Dec 2026)
+
+Live on Play until replaced: the five dark `play-1-today` … `play-5-archive` (Alec's phone
+captures of 8 Nov). The new set is light mode, a fresh install on the emulator, framed the same
+way (brand green, caption, status bar cropped). Upload in this order, replacing all five:
+
+| #   | File                                         | Shows                     | Caption                                       |
+| --- | -------------------------------------------- | ------------------------- | --------------------------------------------- |
+| 1   | `store/screenshots/play-light-1-welcome.png` | The first-run welcome     | New puzzles every day (no number, Alec 4 Dec) |
+| 2   | `store/screenshots/play-light-2-today.png`   | Today, nothing played yet | Words, logic, numbers and trivia, every day   |
+| 3   | `store/screenshots/play-light-3-mini.png`    | A Mini two words in       | A mini crossword for a coffee break           |
+| 4   | `store/screenshots/play-light-4-finish.png`  | That Mini's finish sheet  | Beat your time. Keep your streak.             |
+| 5   | `store/screenshots/play-light-5-leagues.png` | Leagues                   | Race your friends in a private league         |
+| 6   | `store/screenshots/play-light-6-archive.png` | The Archive               | Missed a day? It's in the archive             |
+
+How to retake them: Actions › Emulator checks › Run workflow, `only` = `play-light,play-dark`
+(after about 5 am UK, when the day's puzzles are out). The flow is
+`.maestro/review/play-shots.yaml`; it also makes the same six in dark mode
+(`play-dark-*`), not uploaded. Frame the raw captures with
+`python3 store/frame-play-shots.py <raw folder> <out folder>` (needs Pillow); captions are in
+that script.
 
 ## App content declarations
 
