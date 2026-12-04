@@ -1,4 +1,4 @@
-import { dayBefore } from '@noodle/core';
+import { dayBefore, goldTarget } from '@noodle/core';
 import { StyleSheet, View } from 'react-native';
 
 import { dayHead } from '@/shared/time';
@@ -45,6 +45,7 @@ export function BordersHome({ state, today, c, onPlay, onBack }: Props) {
         [h.stats[2]!, 'Borders played'],
       ]}
       how={[h.rule, ...HOW]}
+      gold={goldTarget('borders')}
       colors={{
         bg: c.bg,
         card: c.paper,

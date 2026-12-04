@@ -1,5 +1,5 @@
 export { londonDay, dayBefore } from './london';
-export { gold } from './gold';
+export { gold, goldTarget } from './gold';
 export {
   roundFor,
   keepRound,

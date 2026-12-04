@@ -1,3 +1,4 @@
+import { goldTarget } from '@noodle/core';
 import { StartLayout } from '@/shared/start-card';
 import { PuzzleTile } from '@/shared/ui';
 
@@ -33,6 +34,7 @@ export function TangleHome({ card, onPlay, onBack }: TangleHomeProps) {
         [card.played, 'Tangles played'],
       ]}
       how={[card.rule, ...HOW]}
+      gold={goldTarget('tangle')}
       onBack={onBack}
     />
   );

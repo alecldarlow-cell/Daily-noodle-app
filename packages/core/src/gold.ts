@@ -41,3 +41,25 @@ export function gold(type: string, r: unknown): string {
   const rule = Object.prototype.hasOwnProperty.call(GOLD, type) ? GOLD[type] : undefined;
   return rule ? rule(r as Rec) : '';
 }
+
+/**
+ * What earns gold, in a few words, for the start card's Gold star row (4 Dec 2026, Alec picked
+ * option C, "just the rule"): the site's dnCore.goldTarget, word for word (the parity test reads
+ * dn-core.js). '' for a type with no gold star (the Lab). Change with GOLD above, never alone.
+ */
+const GOLD_TARGET: Record<string, string> = {
+  mini: 'under 0:40, no checks or reveals',
+  doku: 'under 0:30',
+  sweep: 'under 0:30',
+  path: 'under 0:20',
+  tally: 'under 1:00',
+  link: 'no mistakes, under 1:00',
+  tangle: '40 points or more',
+  borders: 'all ten, without Show on map',
+  reckon: '750 points or more',
+};
+
+/** The start card's gold target for this type ("under 0:20"), or '' when it has no gold star. */
+export function goldTarget(type: string): string {
+  return Object.prototype.hasOwnProperty.call(GOLD_TARGET, type) ? GOLD_TARGET[type]! : '';
+}
