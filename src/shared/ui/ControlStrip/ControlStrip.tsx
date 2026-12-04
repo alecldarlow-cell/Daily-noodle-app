@@ -50,6 +50,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   controls: { justifyContent: 'center' },
-  whole: { flex: 1 },
+  // Grow to fill the strip, never shrink below the controls (flex: 1 let a tall bank or
+  // keyboard spill over the board instead of making the strip taller).
+  whole: { flexGrow: 1 },
   action: { minHeight: PRIMARY_H, justifyContent: 'center' },
 });

@@ -32,7 +32,8 @@ describe('GIVEN the shared control strip (#196)', () => {
         </ControlStrip>,
       );
       expect(screen.queryByTestId('s-action')).toBeNull();
-      expect(flat('s-controls').flex).toBe(1);
+      expect(flat('s-controls').flexGrow).toBe(1);
+      expect(flat('s-controls').flex).toBeUndefined(); // flex: 1 let tall controls spill over the board
       expect(flat('s').minHeight).toBe(STRIP_H);
     });
   });
