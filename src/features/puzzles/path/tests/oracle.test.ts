@@ -47,7 +47,7 @@ describe('GIVEN a scenario simulated on a fake clock', () => {
       expect(t).toMatch(/^\d+:\d\d$/);
       expect(out.final.streak).toEqual({ last: DATE, streak: 1, best: 1, dates: [DATE], tz: 'L' });
       expect(out.final).toMatchObject({
-        share: `〰️ Path #92 — ${t}`,
+        share: `〰️ Path #92, 18 Oct — ${t}`,
         title: 'Path complete',
         note: 'Every square, one to 36.',
         kick: 'Path 92',

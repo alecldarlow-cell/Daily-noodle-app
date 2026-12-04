@@ -122,7 +122,7 @@ describe('GIVEN a Link not yet played', () => {
       expect(
         screen.getByText('All four groups with one mistake. Weapons caught you out.'),
       ).toBeOnTheScreen();
-      expect(await sharedLine()).toMatch(/^🔗 Link #78 — 🟩❌🟦🟨⬛ · 0:\d\d$/);
+      expect(await sharedLine()).toMatch(/^🔗 Link #78, 25 Oct — 🟩❌🟦🟨⬛ · 0:\d\d$/);
       expect(screen.getByTestId('link-recap')).toBeOnTheScreen();
       expect(screen.queryByText('Play again (not recorded)')).toBeNull();
     });
@@ -204,7 +204,7 @@ describe('GIVEN a Link already finished on this phone', () => {
     await renderWithProviders(<LinkScreen file={file78} />);
     expect(screen.getByTestId('finish-sheet')).toBeOnTheScreen();
     expect(screen.getByTestId('finish-reward-main')).toHaveTextContent('3-day Link streak');
-    expect(await sharedLine()).toBe('🔗 Link #78 — 🟩🟦🟨⬛ · 2:14 · 🔥3');
+    expect(await sharedLine()).toBe('🔗 Link #78, 25 Oct — 🟩🟦🟨⬛ · 2:14 · 🔥3');
     expect(finishes).toEqual([]);
     await fireEvent.press(screen.getByText('← Puzzles'));
     expect(mockRouter.back).toHaveBeenCalled();

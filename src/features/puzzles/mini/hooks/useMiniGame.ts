@@ -67,7 +67,11 @@ export function useMiniGame(file: PuzzleFile<MiniData>, deps: Deps = {}) {
   const [opened] = useState(() => {
     const rec = saves.getDone(SAVE_KEY, id);
     return rec
-      ? { state: restore(file.data), info: reopenInfo(id, rec, store), secs: recordSeconds(rec) }
+      ? {
+          state: restore(file.data),
+          info: reopenInfo(id, rec, store, file.date),
+          secs: recordSeconds(rec),
+        }
       : null;
   });
   const [resumed] = useState(() =>
@@ -101,10 +105,10 @@ export function useMiniGame(file: PuzzleFile<MiniData>, deps: Deps = {}) {
   useEffect(() => {
     if (!state.solved || finished.current) return;
     finished.current = true;
-    const f = commitFinish(state, secs, saves, store, now());
+    const f = commitFinish(state, secs, saves, store, now(), file.date);
     if (f.first) announceFinish({ path: file.path, type: 'mini', detail: f.detail });
     setInfo(f);
-  }, [state, secs, saves, store, now, file.path]);
+  }, [state, secs, saves, store, now, file.path, file.date]);
 
   useEffect(() => {
     if (!info || phase !== 'play') return;

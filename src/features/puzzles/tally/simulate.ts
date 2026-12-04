@@ -85,6 +85,7 @@ export function simulate(
   openAt: number,
   playAt: number,
   firstAt: number,
+  date: string,
 ) {
   const kv = memoryKV(sc.seed);
   let clockNow = openAt;
@@ -103,7 +104,7 @@ export function simulate(
     const elapsed = base + (now - playAt) / 1000;
     if (state !== before && !state.solved) saveCur(kv, state, elapsed, saves, now);
     if (state.solved && !before.solved) {
-      ended = commitFinish(state, elapsed, !!resumed, saves, kv, now);
+      ended = commitFinish(state, elapsed, !!resumed, saves, kv, now, date);
       streak = ended.streak;
     }
     now += step.ms;
@@ -127,7 +128,7 @@ export function simulate(
   };
   let reopened: Pick<typeof final, 'share' | 'note' | 'hero' | 'streakLine'> | null = null;
   if (sc.reopen) {
-    const r = reopenInfo(data.id, saves.getDone(SAVE_KEY, data.id)!, kv, now);
+    const r = reopenInfo(data.id, saves.getDone(SAVE_KEY, data.id)!, kv, now, date);
     reopened = { share: r.share, note: r.note, hero: r.hero, streakLine: line(r.streak) };
   }
   return { snaps, final, reopened };

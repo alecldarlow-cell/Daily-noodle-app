@@ -145,6 +145,7 @@ export function commitFinish(
   saves: SaveStore,
   kv: KV,
   now: number,
+  date: string,
 ): Finished {
   const id = state.p.id;
   const first = !saves.getDone(SAVE_KEY, id);
@@ -161,7 +162,7 @@ export function commitFinish(
     id,
     hero: t,
     note: resumed ? RESUMED_NOTE : '',
-    share: shareTally(id, t, String(streak)),
+    share: shareTally(id, t, String(streak), date),
     streak,
     best: Math.max(next.best || 0, streak),
     played: doneCount(kv),
@@ -188,6 +189,7 @@ export function reopenInfo(
   rec: Record<string, unknown>,
   kv: KV,
   now: number,
+  date: string,
 ): FinishInfo {
   const t = recordTime(rec);
   const streak = liveStreak(kv, now);
@@ -196,7 +198,7 @@ export function reopenInfo(
     id,
     hero: t,
     note: '',
-    share: shareTally(id, t, String(streak)),
+    share: shareTally(id, t, String(streak), date),
     streak,
     best: Math.max(st.best || 0, streak),
     played: doneCount(kv),

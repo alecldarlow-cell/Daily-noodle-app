@@ -1691,6 +1691,30 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
 - **Native:** none. JS only; ships by Update production.
 
+## 4 Dec 2026 — Reckon finish: what the round means in plain words (queue #290)
+
+- **Alec, 4 Dec:** approved the median line (`/tmp/proposals/spec-290.md`): a second sentence on Reckon's finish note, "Half your guesses were within X: <band>."
+- **What:** `model.ts` `halfText(guesses, answers)`, word for word as the site's `engines/reckon.js` `halfText`: the fifth-best guess's gap k = max(g/a, a/g), rounded up as `offText` rounds; under 2 times a percentage, from 2 times "N times either way". Bands at rules 2's zone edges on every day: ≤ 20% sharp reckoning, ≤ 60% good reckoning, ≤ 2.2 times in the ballpark, beyond that a tough round. Five or more spot on: "Half your guesses were spot on: sharp reckoning." `noteFor` adds it after the existing sentence, except after ten bullseyes. `finishing.ts` `sheetInfo` already calls `noteFor`, so a reopened round shows the same line from its saved guesses.
+- **Site:** dailynoodle#254 (must merge first; the replay compares the note with the site's main).
+- **Tests proved:** new `reckon/tests/half.test.ts` (the proposal's five worked rounds on Reckon 46, band edges, gaps under the answer, spot on, ten bullseyes, a broken save, a rules 1 day, a reopened sheet). `model.test.ts`'s note expectations now carry the second sentence (a deliberate behaviour change, nothing else changed). Reckon jest 69/69; tsc, eslint, prettier clean. `replay reckon --site <site branch> --sample 6`: 24/24 runs identical.
+- **Needs Alec:** merge dailynoodle#254, then this PR leaves draft.
+
+## 4 Dec 2026 — Link says "One mistake left" in words (#289)
+
+- **What:** with three mistakes spent and the round still on, Link's message line reads "One mistake left. Choose carefully." (`LAST_CHANCE`, `quietMsg` in `model.ts`) wherever it would otherwise go blank: after the third mistake's verdict has had its 3 s hold and a tile is tapped, after Deselect, after a right four lands (not the last), and when a kept round resumes. The verdict ("One away" / "Not a group"), "Four at a time", "Already tried that one" and the paused line keep the line for their moment, so the wrong guess is named first. The pips' spoken label is singular at one left ("1 mistake left").
+- **Site first:** the replay compares the message line, so dailynoodle#251 makes the same change in `engines/link.js` (`setMsg`, new puzzle check `link:one-left`). It must merge before this app PR's `replay link` can go green (CI clones the site's `main`).
+- **Tests proved:** model tests (two left stays blank; verdict first, then the warning after the hold or the next tap; Deselect, a cleared note and a right four come back to it; resume swaps the paused line for it; the last group wins without it; the fourth mistake still gives the out note) and a screen test (shown and announced to VoiceOver). `jest src/features/puzzles/link` 130 passed; tsc, eslint, prettier clean. Replay `--sample 20` against the site branch: 120/120 identical (3,780 moves). The same against the site's old engine differs at the line (Link 78 loss, move 24), so the replay does check it.
+- **Needs Alec / left:** merge dailynoodle#251 first, then re-run this PR's checks. Neither PR merged here.
+
+## 4 Dec 2026 — Finish share: the date, and an invite line (#285)
+
+- **Alec, 4 Dec (approved spec):** line 1 names the puzzle's own date after its number, in Sweep's style (`✏️ Mini #146, 4 Dec — 1:27 · 🔥5`; Sweep is unchanged). A lost Link keeps its time. The shared message gets a second line, only in the message and never on the sheet: "Can you beat me?" after solving today's puzzle with no help (all nine types), "Have a go:" after losing today's round, and nothing on an archive puzzle or after help. The short link stays last; 🏆 stays on line 1.
+- **What:** `@noodle/core` `share.ts` has `dnDay()`, a `date` on every dated share function, a lost Link's time, `shareInvite()` and `shareMessage(type, line, invite)`. The Mini, Doku, Path, Tally and Link `commitFinish`/`reopenInfo` take the page's date (the hooks pass `file.date`, the simulators their `date`). Borders and Reckon use `P.date`, and Tangle's `shareLine` uses `P.date`. `FinishSheet` sends `shareMessage(type, line, shareInvite({ today, solved, help: save h }))`. Tally's simulator takes the date, and `scripts/replay/tally.js` passes it. `vendor-site.js` now also lifts link.js `dnDay`. The vendored site code comes from the site PR's branch.
+- **Site:** dailynoodle#255 (the engines and `finish.js` `invite()`). It must merge first, because the replay reads the site's main.
+- **Tests proved:** `share.test.ts` covers the nine lines with dates, a lost Link with its time, `shareInvite` for a win, a loss, an archive puzzle and help, and the message with an invite. `differential.test.ts` checks `shareLink` and `dnDay` against the engines' `dnLink`/`dnDay` on 2,000 seeded cases. `finishSheet.test.tsx` covers a win today (the sheet shows no invite), a loss today, an archive puzzle, a save with `h`, and Tangle, Borders and Reckon. `boardSlot.test.tsx` checks 🏆 stays on line 1 above the challenge. The puzzle tests are updated to the dated lines. A local replay against the site branch was identical for all nine types (2–3 puzzles each, including Link's loss variant).
+- **Left:** only Mini's save marks help. A Doku finished with Reveal all still says "Can you beat me?", because Doku saves no help flag.
+- **Native:** none. JS only; ships by Update production.
+
 ## 4 Dec 2026 — First-run welcome (queue #198)
 
 - **Alec, 29 Nov:** build it as mocked (https://claude.ai/artifact/5DCJ9cePTWBfBXebQUYRNq#artboard-Main).
