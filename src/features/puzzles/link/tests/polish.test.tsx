@@ -195,6 +195,34 @@ describe('GIVEN Link’s board in play', () => {
     });
   });
 
+  describe('WHEN a third wrong four leaves one mistake (app #289)', () => {
+    it('THEN the verdict shows first, then the line says one mistake is left, in words and to VoiceOver', async () => {
+      const say = jest.spyOn(RN.AccessibilityInfo, 'announceForAccessibility');
+      await renderWithProviders(<LinkScreen file={file78} />);
+      await press('Play');
+      const tap = (w: string) => fireEvent.press(screen.getByTestId(`tile-${w}`));
+      const wrongs = [
+        [G[0]![0]!, G[0]![1]!, G[0]![2]!, G[1]![0]!],
+        [G[0]![0]!, G[0]![1]!, G[1]![0]!, G[1]![1]!],
+        [G[0]![0]!, G[1]![0]!, G[2]![0]!, G[2]![1]!],
+      ];
+      for (const w of wrongs) {
+        if (screen.queryByText('Deselect')) await press('Deselect');
+        for (const t of w) await tap(t);
+        await press('Submit');
+        await run(300);
+      }
+      expect(screen.getByLabelText('1 mistake left')).toBeOnTheScreen();
+      expect(screen.getByTestId('link-msg')).toHaveTextContent('NOT A GROUP');
+      await tap(G[2]![1]!); // lets one of the four go
+      await run(3000);
+      expect(screen.getByTestId('link-msg')).toHaveTextContent(
+        'One mistake left. Choose carefully.',
+      );
+      expect(say).toHaveBeenCalledWith('One mistake left. Choose carefully.');
+    });
+  });
+
   describe('WHEN a button or tile is held down', () => {
     it('THEN it dims while pressed and comes back on release', async () => {
       await renderWithProviders(<LinkScreen file={file78} />);

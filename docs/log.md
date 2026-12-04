@@ -1690,3 +1690,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Site:** dailynoodle#250 does the same on the website's start cards, and #247 (merged) added the targets to How to play, which the app opens.
 - **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
 - **Native:** none. JS only; ships by Update production.
+
+## 4 Dec 2026 — Link says "One mistake left" in words (#289)
+
+- **What:** with three mistakes spent and the round still on, Link's message line reads "One mistake left. Choose carefully." (`LAST_CHANCE`, `quietMsg` in `model.ts`) wherever it would otherwise go blank: after the third mistake's verdict has had its 3 s hold and a tile is tapped, after Deselect, after a right four lands (not the last), and when a kept round resumes. The verdict ("One away" / "Not a group"), "Four at a time", "Already tried that one" and the paused line keep the line for their moment, so the wrong guess is named first. The pips' spoken label is singular at one left ("1 mistake left").
+- **Site first:** the replay compares the message line, so dailynoodle#251 makes the same change in `engines/link.js` (`setMsg`, new puzzle check `link:one-left`). It must merge before this app PR's `replay link` can go green (CI clones the site's `main`).
+- **Tests proved:** model tests (two left stays blank; verdict first, then the warning after the hold or the next tap; Deselect, a cleared note and a right four come back to it; resume swaps the paused line for it; the last group wins without it; the fourth mistake still gives the out note) and a screen test (shown and announced to VoiceOver). `jest src/features/puzzles/link` 130 passed; tsc, eslint, prettier clean. Replay `--sample 20` against the site branch: 120/120 identical (3,780 moves). The same against the site's old engine differs at the line (Link 78 loss, move 24), so the replay does check it.
+- **Needs Alec / left:** merge dailynoodle#251 first, then re-run this PR's checks. Neither PR merged here.
+- **Native:** none. JS only; ships by Update production.
