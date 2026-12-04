@@ -119,6 +119,22 @@ done
 flow screens-reduced-motion .maestro/review/screens.yaml SET=reduced
 reset
 
+# Google Play screenshots (#201), light then dark, with a tidy status bar (Android's demo
+# mode: 9:41, full battery and signal, no notifications). store/frame-play-shots.py frames them.
+if wanted play-light || wanted play-dark; then
+  adb shell settings put global sysui_demo_allowed 1
+  adb shell am broadcast -a com.android.systemui.demo -e command enter > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false > /dev/null
+  flow play-light .maestro/review/play-shots.yaml SET=light
+  adb shell cmd uimode night yes
+  flow play-dark .maestro/review/play-shots.yaml SET=dark
+  adb shell am broadcast -a com.android.systemui.demo -e command exit > /dev/null
+  reset
+fi
+
 echo "" >> "$OUT/summary.md"
 echo "Screenshots per run are in the artifact; flows in .maestro/review/." >> "$OUT/summary.md"
 cat "$OUT/summary.md"
