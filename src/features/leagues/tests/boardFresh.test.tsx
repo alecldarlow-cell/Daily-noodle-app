@@ -1,4 +1,4 @@
-/* #287: the board says how fresh it is ("Updated just now"), and Invite sits beside Share. */
+/* #287: the board says how fresh it is ("Updated just now"). Invite stays in the league menu (Alec, 4 Dec 2026). */
 import { londonDay } from '@noodle/core';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -135,55 +135,6 @@ describe('GIVEN a player in a league (#287)', () => {
       await renderWithProviders(<LeaguesScreen />);
       await waitFor(() => expect(screen.getByTestId('type-pager')).toBeOnTheScreen());
       expect(screen.queryByTestId('board-updated')).toBeNull();
-    });
-  });
-
-  describe('WHEN the player taps Invite beside Share', () => {
-    it('THEN it is a house button as tall as Share, and opens the same invite as the menu’s "Invite people"', async () => {
-      await open();
-      const actions = screen.getByTestId('share-board');
-      const share = within(actions).getByRole('button', { name: 'Share leaderboard' });
-      const inv = within(actions).getByRole('button', { name: 'Invite people' });
-      expect(inv).toHaveTextContent('Invite');
-      expect(inv.props.accessibilityHint).toBe('Share a link to join Family');
-      expect(flat(inv).minHeight).toBe(TAP);
-      expect(flat(inv).backgroundColor).toBe(flat(share).backgroundColor);
-      await fireEvent.press(inv);
-      await fireEvent.press(screen.getByTestId('league-picker'));
-      await fireEvent.press(screen.getByTestId('menu-invite'));
-      expect(shared).toHaveLength(2);
-      expect(shared[0]).toBe(shared[1]);
-      expect(shared[0]).toContain('Join Family on Daily Noodle');
-      expect(shared[0]).toContain('join.html?c=ABCD2345');
-    });
-  });
-
-  describe('WHEN nobody has played today', () => {
-    it('THEN Invite still shows under the board, without Share', async () => {
-      m.boardOverall.mockResolvedValue(overall({ day: [] }));
-      await open();
-      const actions = screen.getByTestId('share-board');
-      expect(
-        within(actions)
-          .getAllByRole('button')
-          .map((b) => b.props.accessibilityLabel),
-      ).toEqual(['Invite people']);
-    });
-  });
-
-  describe('WHEN a puzzle’s board is showing', () => {
-    it('THEN Invite sits beside Share there too', async () => {
-      await open();
-      await fireEvent.press(screen.getByTestId('pager-next'));
-      await waitFor(() => expect(screen.getByTestId('day-board')).toBeOnTheScreen());
-      const actions = screen.getByTestId('share-board');
-      expect(
-        within(actions)
-          .getAllByRole('button')
-          .map((b) => b.props.accessibilityLabel),
-      ).toEqual(['Share leaderboard', 'Invite people']);
-      await fireEvent.press(within(actions).getByRole('button', { name: 'Invite people' }));
-      expect(shared[0]).toContain('join.html?c=ABCD2345');
     });
   });
 });
