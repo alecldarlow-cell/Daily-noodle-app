@@ -1,12 +1,12 @@
-/* One board row, the "not played yet" line and the Share button under a board. */
+/* One board row, the "not played yet" line and the Share and Invite buttons under a board. */
 import { useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FONT, useTokens } from '@/shared/theme';
-import { Button } from '@/shared/ui';
+import { Button, TAP_GAP } from '@/shared/ui';
 
 import type { NotYet } from '../types';
-import { RecordsCtx } from './boardShared';
+import { invite, RecordsCtx } from './boardShared';
 import { isPlace, PlaceMedal, placeTint } from './PlaceMedal';
 import { ROW_INSET_RIGHT } from './ui';
 
@@ -106,17 +106,37 @@ export function NotesLine({ rows }: { rows: NotYet[] }) {
  * The one action under a board (Alec, 7 Nov 2026): a quiet, compact Share; Invite and League
  * settings live in the league menu.
  */
-export function ShareBtn({ onPress }: { onPress: () => unknown }) {
+/**
+ * The actions under a board: Share leaderboard (once someone's on it) and Invite beside it
+ * (#287: inviting was two taps away in the league menu). Invite shows on an empty board too,
+ * where it's most wanted.
+ */
+export function BoardActions({
+  league,
+  onShare,
+}: {
+  league: { name: string; code: string };
+  /** Shares the board; absent while nobody's on it. */
+  onShare?: () => unknown;
+}) {
   return (
     <View style={styles.shareRow} testID="share-board">
-      <Button variant="tonal" label="Share leaderboard" onPress={onPress} />
+      {onShare ? <Button variant="tonal" label="Share leaderboard" onPress={onShare} /> : null}
+      <Button
+        variant="tonal"
+        label="Invite"
+        accessibilityLabel="Invite people"
+        accessibilityHint={`Share a link to join ${league.name}`}
+        onPress={() => invite(league)}
+        testID="board-invite"
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   // Room round the one action (Alec, 7 Nov 2026: it felt cramped).
-  shareRow: { flexDirection: 'row', marginTop: 24, marginBottom: 32 },
+  shareRow: { flexDirection: 'row', gap: TAP_GAP, marginTop: 24, marginBottom: 32 },
   notes: { fontFamily: FONT.body, marginTop: 12, fontSize: 13.5, lineHeight: 19 },
   row: {
     flexDirection: 'row',

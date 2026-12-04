@@ -286,10 +286,15 @@ describe('GIVEN a board in the decluttered layout', () => {
     expect(screen.queryByTestId('league-settings')).toBeNull();
   });
 
-  it('THEN Share is the only action under the board: no Invite button, no Earlier days link, no footer', async () => {
+  // #287 (4 Dec 2026): Invite joins Share under the board; the menu keeps it too.
+  it('THEN Share and Invite are the only actions under the board: no Earlier days link, no footer', async () => {
     await open();
-    expect(screen.getByRole('button', { name: 'Share leaderboard' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Invite people' })).toBeNull();
+    const actions = screen.getByTestId('share-board');
+    expect(
+      within(actions)
+        .getAllByRole('button')
+        .map((b) => b.props.accessibilityLabel),
+    ).toEqual(['Share leaderboard', 'Invite people']);
     expect(screen.queryByRole('button', { name: 'Earlier days' })).toBeNull();
     expect(screen.queryByRole('button', { name: /League settings/ })).toBeNull();
     expect(screen.queryByTestId('leagues-foot')).toBeNull();

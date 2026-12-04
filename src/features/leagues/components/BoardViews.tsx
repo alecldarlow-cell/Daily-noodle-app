@@ -18,7 +18,7 @@ import {
 } from '../hooks/boardText';
 import type { DayBoard, DayRow, Overall, OverallRow } from '../types';
 import { DayLine } from './BoardControls';
-import { NotesLine, Row, ShareBtn } from './BoardRows';
+import { BoardActions, NotesLine, Row } from './BoardRows';
 import { RecordsCtx, share } from './boardShared';
 import { Sub } from './ui';
 
@@ -94,9 +94,14 @@ export function DayView({
         </View>
       )}
       <NotesLine rows={d.not_yet} />
-      {d.ranked.length ? (
-        <ShareBtn onPress={() => share(shareDay(type, headline, date, d.ranked, league))} />
-      ) : null}
+      <BoardActions
+        league={league}
+        onShare={
+          d.ranked.length
+            ? () => share(shareDay(type, headline, date, d.ranked, league))
+            : undefined
+        }
+      />
     </View>
   );
 }
@@ -155,7 +160,10 @@ export function OverallView({
         Each puzzle you finish scores 1 point for every player you beat. Equal points: more puzzles
         finished goes first.
       </Text>
-      {d.day.length ? <ShareBtn onPress={() => share(shareAll(date, d.day, league))} /> : null}
+      <BoardActions
+        league={league}
+        onShare={d.day.length ? () => share(shareAll(date, d.day, league)) : undefined}
+      />
     </View>
   );
 }

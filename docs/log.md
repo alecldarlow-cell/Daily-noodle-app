@@ -1690,3 +1690,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Site:** dailynoodle#250 does the same on the website's start cards, and #247 (merged) added the targets to How to play, which the app opens.
 - **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
 - **Native:** none. JS only; ships by Update production.
+
+## 4 Dec 2026 — League board: "Updated" line and Invite button (#287)
+
+- **Why:** pull to refresh went (it fired on the pager swipe), so nothing said the board was fresh; inviting was two taps away in the league menu.
+- **What:** a small faint "Updated just now" / "Updated 2 min ago" / "Updated 1 hr ago" line under the pager (fixed, not scrolling), from the board query's `dataUpdatedAt`, re-read each minute; none until the board loads. An "Invite" tonal house `Button` (read aloud "Invite people") sits beside "Share leaderboard" on the All and puzzle boards, and alone on an empty board. Not on Records. The invite message now lives once, `invite()` in `boardShared.ts`, used by the board button, the league menu and the new league's card.
+- **Tests proved:** new `boardFresh.test.tsx`: the text at each step; the line under the pager and outside the scroll; it counts 1, 2 min with fake timers and goes back to just now on a refetch; no line before load; Invite is 48 tall like Share and shares exactly the menu's message; Invite alone on an empty board; on a puzzle's board too. `controls.test.tsx`'s "Share is the only action, no Invite" test now expects Share and Invite (the decision #287 reverses). Focused jest on leagues and shared/ui: 305 pass.
+- **Native:** none. JS only; ships by Update production.
