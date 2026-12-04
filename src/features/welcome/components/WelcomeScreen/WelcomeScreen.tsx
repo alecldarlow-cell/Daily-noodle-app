@@ -23,11 +23,11 @@ const LEAGUES = require('../../../../../assets/images/tabs/leagues.png') as numb
 export const WELCOME_COPY = {
   kicker: 'Welcome to',
   title: 'Daily Noodle',
-  standfirst: 'Nine short puzzles, new every morning. Free, no adverts, no account.',
+  standfirst: 'Short puzzles, new every morning. Free, no adverts, no account.',
   points: [
     {
       key: 'nine',
-      title: 'Nine a day',
+      title: 'A new set every day',
       body: 'A mini crossword, logic grids, a word game, a map quiz and more. Tap one to start.',
     },
     {
