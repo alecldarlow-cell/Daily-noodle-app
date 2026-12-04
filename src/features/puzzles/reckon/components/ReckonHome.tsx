@@ -1,4 +1,4 @@
-import { dayBefore } from '@noodle/core';
+import { dayBefore, goldTarget } from '@noodle/core';
 
 import { StartLayout } from '@/shared/start-card';
 import { useTokens } from '@/shared/theme';
@@ -42,6 +42,7 @@ export function ReckonHome({ state, today, c, onPlay, onBack }: Props) {
         [h.stats[2]!, 'Reckons played'],
       ]}
       how={[h.rule, ...(rulesText(state.P) ? [HOW[0]!, rulesText(state.P)!, HOW[2]!] : HOW)]}
+      gold={goldTarget('reckon')}
       colors={{
         bg: c.bg,
         card: c.paper,

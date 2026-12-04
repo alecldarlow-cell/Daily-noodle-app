@@ -1,11 +1,14 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FONT, useCardShadow, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { Chevron, pressable } from '@/shared/ui';
 
 import { useStartFit } from './useStartFit';
+
+/** The gold coin (assets/images/gold-coin.png, the site's coin): one design everywhere. */
+const GOLD_COIN = require('../../../assets/images/gold-coin.png') as number;
 
 /** The art's size on the card (house.css), and on a short phone's compact card (#253). */
 export const ART_SIZE = 132;
@@ -39,6 +42,11 @@ export interface StartLayoutProps {
   button: { label: string; onPress: () => void; testID?: string };
   stats: readonly (readonly [string | number, string])[];
   how: readonly string[];
+  /**
+   * What earns a gold star ("under 0:20", @noodle/core goldTarget), shown under the numbers with
+   * the coin (4 Dec 2026, Alec: option C, the rule only). Leave out for a type with none (the Lab).
+   */
+  gold?: string;
   colors?: StartColors;
   onBack: () => void;
 }
@@ -55,7 +63,7 @@ export interface StartLayoutProps {
  */
 export function StartLayout(props: StartLayoutProps) {
   const { testID, title, titleAccent, dateLine, art, head, status, statusTestID } = props;
-  const { button, stats, how: paras, onBack } = props;
+  const { button, stats, how: paras, gold, onBack } = props;
   const pt = usePuzzleTokens();
   const t = useTokens();
   // light depth (Alec, 29 Nov 2026, #194): the card lifts off the canvas in light mode
@@ -140,6 +148,19 @@ export function StartLayout(props: StartLayoutProps) {
             </View>
           ))}
         </View>
+        {gold ? (
+          <View
+            style={[styles.gold, { borderColor: c.line }]}
+            accessible
+            accessibilityLabel={`Gold star: ${gold}`}
+            testID={`${testID}-gold`}>
+            <Image source={GOLD_COIN} accessible={false} style={styles.goldCoin} />
+            <Text maxFontSizeMultiplier={1.5} style={[styles.goldText, { color: c.ink }]}>
+              <Text style={styles.goldWord}>Gold star</Text>
+              {` · ${gold}`}
+            </Text>
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: how }}
@@ -212,6 +233,16 @@ const styles = StyleSheet.create({
   stat: { flex: 1, minWidth: 0, paddingVertical: 10 },
   statNext: { borderLeftWidth: 1, paddingLeft: 14 },
   statVal: { fontSize: 28, lineHeight: 32, fontFamily: FONT.serif },
+  gold: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+  },
+  goldCoin: { width: 26, height: 26 },
+  goldText: { flex: 1, fontSize: 15, lineHeight: 20, fontFamily: FONT.sans },
+  goldWord: { fontFamily: FONT.sansSemi },
   howBar: {
     marginTop: 6,
     minHeight: 52,

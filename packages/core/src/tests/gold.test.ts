@@ -3,7 +3,7 @@
  * CASES is the site's own list (dailynoodle tools/tests/unit/gold.test.js), and every case is
  * also run through the vendored dn-core.js (scripts/vendor-site.js), so the two can't drift.
  */
-import { gold } from '../gold';
+import { gold, goldTarget } from '../gold';
 import { playedState } from '../played';
 import { loadDnCore } from './site';
 
@@ -84,6 +84,27 @@ describe('GIVEN the gold star rules (GOLD-01..03, as the site)', () => {
         lost: false,
         text: '650 points · 7/10',
       });
+    });
+  });
+});
+
+describe('GIVEN the start card’s gold targets (4 Dec 2026, Alec: option C, the rule only)', () => {
+  const TYPES = ['mini', 'doku', 'sweep', 'path', 'link', 'tangle', 'borders', 'reckon', 'tally'];
+  describe('WHEN each type’s target is read here and from the site’s own dn-core.js', () => {
+    it('THEN they match word for word, and the Lab and unknown types have none', () => {
+      const site = loadDnCore() as unknown as { goldTarget: (t: string) => string };
+      for (const t of [...TYPES, 'tilt', 'redact', 'tumbler', 'cryptic', 'nope', '__proto__'])
+        expect([t, goldTarget(t)]).toEqual([t, site.goldTarget(t)]);
+      for (const t of TYPES) expect(goldTarget(t)).not.toBe('');
+      expect(goldTarget('tilt')).toBe('');
+      expect(goldTarget('__proto__')).toBe('');
+    });
+  });
+  describe('WHEN a timed type’s target is set against the finish sheet’s reason', () => {
+    it('THEN both name the same time', () => {
+      expect(goldTarget('path')).toContain(gold('path', { s: 20 }).match(/\d+:\d\d/)![0]);
+      expect(goldTarget('mini')).toBe('under 0:40, no checks or reveals');
+      expect(goldTarget('borders')).toBe('all ten, without Show on map');
     });
   });
 });

@@ -1682,3 +1682,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   - `npm run check` green: 2,159 tests, 98.5% lines.
 - **Left:** the throwaway branch `probe/253-start-fit-main` (this session can't delete branches; the Delete branches workflow can).
 - **Native:** none. JS only; ships by Update production. `careful`, so it's left for Alec's review.
+
+## 4 Dec 2026 — Gold star row on the start card
+
+- **Alec, 4 Dec:** players couldn't tell how to earn a gold star, or how to get one on every puzzle. He picked option C from the mocks (https://claude.ai/artifact/MoGVKK6cH5kBcQaoGHFDYU), a row under the start card's numbers, then said "It doesn't need a count. Can just be the rule."
+- **What:** `StartLayout` takes `gold` and draws the gold coin with "**Gold star** · <target>" under the numbers, between hairlines, read aloud as "Gold star: under 0:20". `@noodle/core` `goldTarget(type)` holds the nine targets, word for word as the site's `dnCore.goldTarget`. `StartCard` (the six grid and tile types), `TangleHome`, `BordersHome` and `ReckonHome` pass it. The Lab start card passes nothing, so it has no row. Vendored site code refreshed from the site PR.
+- **Site:** dailynoodle#250 does the same on the website's start cards, and #247 (merged) added the targets to How to play, which the app opens.
+- **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
+- **Native:** none. JS only; ships by Update production.

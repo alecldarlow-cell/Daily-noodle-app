@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PuzzleBar } from '../PuzzleBar';
 import { StartCard } from '../StartCard';
+import { StartLayout } from '../StartLayout';
 import { HOW, ruleFor } from '../copy';
 import { startStats } from '../stats';
 import { londonDay } from '@noodle/core';
@@ -69,6 +70,16 @@ describe('GIVEN the start card', () => {
     expect(screen.getByText('12')).toBeOnTheScreen();
   });
 
+  describe('WHEN the card is drawn (4 Dec 2026, Alec: the gold star rule under the numbers)', () => {
+    it('THEN a Gold star row gives the type’s target, read aloud as one line', async () => {
+      await render(card(0));
+      const row = screen.getByTestId('start-card-gold');
+      expect(row).toBeOnTheScreen();
+      expect(row.props.accessibilityLabel).toBe('Gold star: under 0:40, no checks or reveals');
+      expect(screen.getByText('Gold star')).toBeOnTheScreen();
+    });
+  });
+
   describe('WHEN How to play, Play and Puzzles are tapped', () => {
     it('THEN the help opens and the card hands over', async () => {
       await render(card(0));
@@ -95,5 +106,25 @@ describe('GIVEN the slim bar', () => {
     expect(screen.getByText('🔥3')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Back to Puzzles' }));
     expect(onBack).toHaveBeenCalled();
+  });
+});
+
+describe('GIVEN a start page with no gold star (the Lab)', () => {
+  it('THEN it has no Gold star row', async () => {
+    await render(
+      <StartLayout
+        testID="lab-start"
+        title="Tilt"
+        dateLine="No. 38, Friday 4 December"
+        head="Ready to play"
+        status="Turn the maze and the ball rolls."
+        button={{ label: 'Play', onPress: jest.fn() }}
+        stats={[[0, 'Tilt streak']]}
+        how={['Tilt the board.']}
+        onBack={jest.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('lab-start-gold')).toBeNull();
+    expect(screen.queryByText('Gold star')).toBeNull();
   });
 });

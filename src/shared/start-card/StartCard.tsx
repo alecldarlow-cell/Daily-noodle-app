@@ -1,4 +1,4 @@
-import type { GridStreakType } from '@noodle/core';
+import { goldTarget, type GridStreakType } from '@noodle/core';
 
 import { longDate, startHead, useLondonDay } from '@/shared/time';
 import { PuzzleTile } from '@/shared/ui';
@@ -51,6 +51,7 @@ export function StartCard(props: StartCardProps) {
         [stats.played, type === 'tally' ? 'boards played' : `${name}s played`],
       ]}
       how={[rule, ...HOW[type]]}
+      gold={goldTarget(type)}
       onBack={onBack}
     />
   );
