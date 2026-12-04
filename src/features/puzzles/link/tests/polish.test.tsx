@@ -249,9 +249,10 @@ describe('GIVEN the one tile font size (link.js fitFont)', () => {
     expect(boardFont(['AXE'], 0)).toBe(15);
     expect(boardFont([], 80)).toBe(15);
     expect(boardFont(['AXE'], 80, 2)).toBeCloseTo(18);
-    expect(boardFont(['MARROW', 'KOHLRABI'], 80, 1.3) * 1.3).toBeCloseTo(
-      boardFont(['MARROW', 'KOHLRABI'], 80),
-    );
+    // #254 (29 Nov 2026): large text makes a long-word board bigger, never smaller; its
+    // 12 pt floor scales with the text size. Until then it was drawn at the same 12 pt.
+    expect(boardFont(['MARROW', 'KOHLRABI'], 80, 1.3) * 1.3).toBeCloseTo(12 * 1.3);
+    expect(boardFont(['MARROW', 'KOHLRABI'], 80)).toBeCloseTo(12);
   });
 });
 
