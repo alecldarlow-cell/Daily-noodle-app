@@ -5,7 +5,7 @@ import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 import { appStorage } from '@/shared/storage';
 import { heldStyle, mockSite, renderWithProviders } from '@/shared/testing';
 import { FONT, puzzleTokensFor } from '@/shared/theme';
-import { PRESSED } from '@/shared/ui';
+import { PRESSED, STRIP_H } from '@/shared/ui';
 
 import { DokuScreen } from '../components/DokuScreen';
 import { STREAK_KEY } from '../model';
@@ -105,5 +105,19 @@ describe('GIVEN a Doku on the board', () => {
       await play();
       expect(screen.getByText('🔥6')).toBeOnTheScreen();
     });
+  });
+});
+
+describe('GIVEN a Doku in play, in the shared control strip (#241)', () => {
+  it('THEN the bank, the message and Hints fill the whole strip, with no action row', async () => {
+    await renderWithProviders(<DokuScreen file={file97} />);
+    await play();
+    const strip = screen.getByTestId('doku-strip');
+    expect(StyleSheet.flatten(strip.props.style).minHeight).toBe(STRIP_H);
+    const controls = within(screen.getByTestId('doku-strip-controls'));
+    expect(controls.getByTestId('doku-bank')).toBeOnTheScreen();
+    expect(controls.getByTestId('doku-msg')).toBeOnTheScreen();
+    expect(controls.getByTestId('doku-hints')).toBeOnTheScreen();
+    expect(screen.queryByTestId('doku-strip-action')).toBeNull();
   });
 });
