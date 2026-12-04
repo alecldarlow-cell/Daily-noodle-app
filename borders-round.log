@@ -1,0 +1,38 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on review
+ > Flow borders-round
+Launch app "${APP_ID}" with clear state... COMPLETED
+Assert that id: today-screen is visible... COMPLETED
+Scrolling DOWN until id: today-borders is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering enabled... COMPLETED
+Tap on id: today-borders... COMPLETED
+Tap on id: borders-play-button... COMPLETED
+Assert that id: borders-map is visible... COMPLETED
+Take screenshot borders-q1... COMPLETED
+Tap on id: borders-opt-0... COMPLETED
+Run borders-next.yaml...
+  Assert that id: borders-next|borders-bigmap is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Run flow when id: borders-bigmap is visible...
+    Tap on id: borders-bigmap... COMPLETED
+  Run flow when id: borders-bigmap is visible... COMPLETED
+  Run flow when id: borders-next is visible...
+  Run flow when id: borders-next is visible... SKIPPED
+Run borders-next.yaml... COMPLETED
+Take screenshot borders-q2-instant... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot borders-q2... COMPLETED
+Tap on id: borders-hint... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot borders-q2-inset... COMPLETED
+Tap on id: borders-opt-1... COMPLETED
+Run borders-next.yaml...
+  Assert that id: borders-next|borders-bigmap is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+  Run flow when id: borders-bigmap is visible...
+    Tap on id: borders-bigmap... COMPLETED
+  Run flow when id: borders-bigmap is visible... COMPLETED
+  Run flow when id: borders-next is visible...
+  Run flow when id: borders-next is visible... SKIPPED
+Run borders-next.yaml... COMPLETED
+Take screenshot borders-q3-instant... COMPLETED
