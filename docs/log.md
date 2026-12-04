@@ -1712,7 +1712,9 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   settings alone don't count; light and dark colours; 320 × 568 at text ×2; the entrance timing and reduced motion;
   TalkBack order and hidden icons. Focused jest, `tsc`, eslint and prettier green; full `check` left to CI.
 - **Release note (Play, proposed):** "New players get a short welcome before Today: nine puzzles a day, streaks,
-  and leagues if you like. Shown once."
+  and leagues if you want them. Shown once."
+- **Wording (Alec, 4 Dec 2026):** plainer copy in place of the mock's: "Nine short puzzles, new every morning. Free, no
+  adverts, no account." / Nine a day / Keep a streak / Leagues, if you want them.
 - **Needs Alec:** the wording on screen and screenshots before merging; the Android feedback tracker wasn't found
   in this repo or its issues, so the release-note line above is here for him to copy across. Stacked on #273.
 - **Native:** none. JS only; ships over the air.

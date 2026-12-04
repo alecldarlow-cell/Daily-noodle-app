@@ -86,12 +86,12 @@ describe('GIVEN a first launch on a new phone', () => {
       expect(screen.getByText('Welcome to')).toBeOnTheScreen();
       expect(screen.getByText('Daily Noodle')).toBeOnTheScreen();
       expect(screen.getByText(WELCOME_COPY.standfirst)).toBeOnTheScreen();
-      for (const title of ['Nine puzzles a day', 'Keep a streak going', 'Leagues, if you like'])
+      for (const title of ['Nine a day', 'Keep a streak', 'Leagues, if you want them'])
         expect(screen.getByText(title)).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Start playing' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
       expect(screen.getByTestId('welcome-note')).toHaveTextContent(
-        'Shown once. You’ll find it again in Account › How to play.',
+        'You won’t see this again. It’s under Account › How to play.',
       );
     });
 

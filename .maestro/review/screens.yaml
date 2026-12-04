@@ -5,6 +5,18 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+# A fresh install opens on the first-run welcome (#198): picture it, then skip it.
+- extendedWaitUntil:
+    visible:
+      id: 'welcome|today-screen'
+    timeout: 40000
+- runFlow:
+    when:
+      visible:
+        id: welcome
+    commands:
+      - waitForAnimationToEnd
+      - takeScreenshot: ${SET}-welcome
 - runFlow: ../welcome-skip.yaml
 - extendedWaitUntil:
     visible:

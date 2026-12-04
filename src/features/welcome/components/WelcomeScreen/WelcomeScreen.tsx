@@ -23,28 +23,27 @@ const LEAGUES = require('../../../../../assets/images/tabs/leagues.png') as numb
 export const WELCOME_COPY = {
   kicker: 'Welcome to',
   title: 'Daily Noodle',
-  standfirst:
-    'A small, satisfying set of puzzles, new every morning. Play one with your coffee or all nine on the train.',
+  standfirst: 'Nine short puzzles, new every morning. Free, no adverts, no account.',
   points: [
     {
       key: 'nine',
-      title: 'Nine puzzles a day',
-      body: 'Words, logic, maps and numbers. One tap opens each one.',
+      title: 'Nine a day',
+      body: 'A mini crossword, logic grids, a word game, a map quiz and more. Tap one to start.',
     },
     {
       key: 'streak',
-      title: 'Keep a streak going',
-      body: 'Come back tomorrow and your run grows. Miss a day, start again, no fuss.',
+      title: 'Keep a streak',
+      body: 'Play each day and your streak grows. Miss a day and it starts again.',
     },
     {
       key: 'leagues',
-      title: 'Leagues, if you like',
-      body: 'Compare scores with family and friends. Entirely optional.',
+      title: 'Leagues, if you want them',
+      body: 'Start one with family or friends and see who’s quickest.',
     },
   ],
   start: 'Start playing',
   skip: 'Skip',
-  note: 'Shown once. You’ll find it again in Account › How to play.',
+  note: 'You won’t see this again. It’s under Account › How to play.',
 } as const;
 
 /** Below this height (dp) the welcome tightens up, so a 320 × 568 phone keeps Start playing in view. */
