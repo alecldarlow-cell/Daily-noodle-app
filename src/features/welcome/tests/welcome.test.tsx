@@ -86,7 +86,7 @@ describe('GIVEN a first launch on a new phone', () => {
       expect(screen.getByText('Welcome to')).toBeOnTheScreen();
       expect(screen.getByText('Daily Noodle')).toBeOnTheScreen();
       expect(screen.getByText(WELCOME_COPY.standfirst)).toBeOnTheScreen();
-      for (const title of ['Nine a day', 'Keep a streak', 'Leagues, if you want them'])
+      for (const title of ['A new set every day', 'Keep a streak', 'Leagues, if you want them'])
         expect(screen.getByText(title)).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Start playing' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();

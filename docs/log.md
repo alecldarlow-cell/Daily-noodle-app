@@ -1766,3 +1766,9 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Listing doc:** `docs/play-listing.md` has the live title ("Daily Noodle – Puzzle Games"), short and full descriptions and What's new, read from the public Play page on 4 Dec (the reader may have expanded "It's"/"you'd"; check against Play Console), and the new screenshot order.
 - **Tests:** `scripts/tests/play-shots.test.ts` (the script runs light then dark; the flow's six shots in order, the Mini shot before the finish sheet, every flow and script it runs exists; the answers script types exactly the first two across words and lists every square in reading order).
 - **Needs Alec:** in Play Console › Store listing › Phone screenshots, remove the five 8 Nov images and upload `play-light-1` … `play-light-6` in order, then send for review.
+
+## 4 Dec 2026 — Welcome without the number (#198 follow-up)
+
+- **Why (Alec):** no puzzle count in the copy, in case the number changes.
+- **What:** standfirst "Short puzzles, new every morning. Free, no adverts, no account."; first point "A new set every day" (was "Nine a day"). The nine-square glyph stays as an icon.
+- **Tests:** welcome 18/18; the Play screenshot 1 is retaken from this branch (play-light, play-dark).
