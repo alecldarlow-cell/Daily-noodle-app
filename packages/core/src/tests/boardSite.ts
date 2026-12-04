@@ -59,6 +59,16 @@ export interface SiteBoard {
   end(detail: unknown): void;
 }
 
+/** What else the page has, for code that reaches past storage and the server. */
+export interface Page {
+  /** Date.now() on the page (ms); the real clock when absent. */
+  now?: number;
+  /** More globals on window, e.g. the tracker as `digi`. */
+  globals?: Record<string, unknown>;
+  /** document methods over the defaults, e.g. getElementById and createElement. */
+  document?: Record<string, unknown>;
+}
+
 /**
  * dn-board.js on a page at `pathname`, with `storage` as its localStorage. Server replies
  * come from `reply(fn, args)`; a reply that is an Error is sent as a 400 with that message.
@@ -67,6 +77,7 @@ export function loadBoard(
   storage: WebStorage,
   reply: (fn: string, args: Record<string, unknown>) => unknown = () => null,
   pathname = '/board.html',
+  page: Page = {},
 ): SiteBoard {
   const calls: RpcCall[] = [];
   const listeners: Record<string, ((e: unknown) => void)[]> = {};
@@ -87,12 +98,16 @@ export function loadBoard(
       readyState: 'complete',
       addEventListener: (t: string, fn: (e: unknown) => void) => (listeners[t] ||= []).push(fn),
       getElementById: () => null,
+      ...page.document,
     },
     fetch,
     crypto: { randomUUID: () => '00000000-0000-4000-8000-00000000abcd' },
     btoa,
+    ...page.globals,
   });
   vm.runInContext('this.window = this;', ctx);
+  if (page.now !== undefined)
+    vm.runInContext(`Date.now = function () { return ${Number(page.now)}; };`, ctx);
   vm.runInContext(BOARD_JS, ctx);
   const nb = (ctx as { noodleBoard: SiteBoard['nb'] }).noodleBoard;
   return {
