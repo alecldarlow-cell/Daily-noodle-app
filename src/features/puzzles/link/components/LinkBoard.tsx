@@ -279,7 +279,7 @@ export function LinkBoard({ state, dispatch, past = false }: LinkBoardProps) {
           accessible
           accessibilityRole="text"
           testID="link-lives"
-          accessibilityLabel={`${MAX_MISTAKES - state.mistakes} mistakes left`}>
+          accessibilityLabel={`${MAX_MISTAKES - state.mistakes} mistake${MAX_MISTAKES - state.mistakes === 1 ? '' : 's'} left`}>
           <Text maxFontSizeMultiplier={1.3} style={[styles.livesText, { color: pt.inkSoft }]}>
             MISTAKES LEFT
           </Text>

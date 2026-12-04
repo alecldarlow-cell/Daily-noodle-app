@@ -187,7 +187,7 @@ export function simulate(
   const finishNow = (at: number) => {
     const saved = now;
     now = at;
-    const f = commitFinish(state, shown(at), saves, kv, at);
+    const f = commitFinish(state, shown(at), saves, kv, at, date);
     now = saved;
     if (f.first) ends.push(f.detail);
     writeRound(null);
@@ -253,7 +253,7 @@ export function simulate(
   let reopened: Simulation['reopened'] = null;
   if (sc.reopen) {
     const { kick: _k, ...r } = sheetOf(
-      reopenInfo(state.p, saves.getDone(SAVE_KEY, data.id)!, kv),
+      reopenInfo(state.p, saves.getDone(SAVE_KEY, data.id)!, kv, date),
       kick,
     );
     reopened = r;

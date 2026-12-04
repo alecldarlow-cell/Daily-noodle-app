@@ -12,7 +12,16 @@ import {
   seedDokuStreak,
 } from '../streaks';
 import { clock, playedState, resultText, shownClock } from '../played';
-import { dnNum, dnStreak, dnSweepDay, dnTime, linkRow, shareLink, shareSweep } from '../share';
+import {
+  dnDay,
+  dnNum,
+  dnStreak,
+  dnSweepDay,
+  dnTime,
+  linkRow,
+  shareLink,
+  shareSweep,
+} from '../share';
 import { PUZZLE_TYPES, type PuzzleType } from '../ids';
 import type { GridStreak, SaveDoc } from '../types';
 import { fakeStorage, loadDnCore, loadSite } from './site';
@@ -351,10 +360,12 @@ describe('GIVEN 2,000 finished Sweeps and Links', () => {
       );
       const id = `DP·LINK·${String(r.int(0, 999)).padStart(4, '0')}`;
       const won = r.chance(0.7);
+      const date = r.pick([r.day(), '', `reports/${r.day()}-word-link-0001.html`, 'x']);
       expect(linkRow(guesses)).toBe(site.link.dnLinkRow(guesses));
-      expect(shareLink(guesses, won, time, streak, id)).toBe(
-        site.link.dnLink(guesses, won, time, streak, id),
+      expect(shareLink(guesses, won, time, streak, id, date)).toBe(
+        site.link.dnLink(guesses, won, time, streak, id, date),
       );
+      expect(dnDay(date)).toBe(site.link.dnDay(date));
       expect(dnTime(time)).toBe(site.link.dnTime(time));
       expect(dnStreak(streak)).toBe(site.link.dnStreak(streak));
       expect(dnNum(id)).toBe(site.link.dnNum(id));

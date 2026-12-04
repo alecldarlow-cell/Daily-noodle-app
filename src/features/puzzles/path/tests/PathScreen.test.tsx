@@ -113,7 +113,7 @@ describe('GIVEN a Path not yet played', () => {
     });
     expect(screen.getByTestId('finish-title')).toHaveTextContent('Path complete');
     expect(screen.queryByText('One to 36 without a hint.')).toBeNull(); // design B3: no note
-    expect(await sharedLine()).toMatch(/^〰️ Path #92 — 0:0\d$/);
+    expect(await sharedLine()).toMatch(/^〰️ Path #92, 18 Oct — 0:0\d$/);
     expect(screen.getByTestId('path-recap')).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId('finish-next'));
     expect(mockRouter.back).toHaveBeenCalled();
@@ -132,7 +132,7 @@ describe('GIVEN a Path already finished on this phone', () => {
     );
     await renderWithProviders(<PathScreen file={file92} />);
     expect(screen.getByTestId('finish-hero')).toHaveTextContent('1:27');
-    expect(await sharedLine()).toBe('〰️ Path #92 — 1:27 · 🔥3');
+    expect(await sharedLine()).toBe('〰️ Path #92, 18 Oct — 1:27 · 🔥3');
     expect(finishes).toEqual([]);
   });
 });

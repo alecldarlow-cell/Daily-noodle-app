@@ -19,14 +19,19 @@ describe('GIVEN a Mini just solved', () => {
     it('THEN the record, streak and sheet are written and it counts as the first', () => {
       const kv = memoryKV();
       const saves = createSaveStore(kv, { now: () => NOW });
-      const f = commitFinish(solved(), 87, saves, kv, NOW);
+      const f = commitFinish(solved(), 87, saves, kv, NOW, '2026-10-24');
       expect(f.first).toBe(true);
       expect(JSON.parse(kv.getItem(SAVE_KEY)!)).toEqual({
         v: 1,
         done: { 'DP·MINI·0105': { s: 87, d: '2026-10-24' } },
       });
       expect(readStreak(kv)).toMatchObject({ last: '2026-10-24', streak: 1, best: 1 });
-      expect(f).toMatchObject({ hero: '1:27', share: '✏️ Mini #105 — 1:27', played: 1, streak: 1 });
+      expect(f).toMatchObject({
+        hero: '1:27',
+        share: '✏️ Mini #105, 24 Oct — 1:27',
+        played: 1,
+        streak: 1,
+      });
       expect(f.detail).toMatchObject({ type: 'crossword-mini', outcome: 'solved', secs: 87 });
     });
   });
@@ -38,11 +43,11 @@ describe('GIVEN a Mini just solved', () => {
         [STREAK_KEY]: { last: '2026-10-24', streak: 3, best: 3, dates: ['2026-10-24'], tz: 'L' },
       });
       const saves = createSaveStore(kv, { now: () => NOW });
-      const f = commitFinish(solved(), 99, saves, kv, NOW);
+      const f = commitFinish(solved(), 99, saves, kv, NOW, '2026-10-24');
       expect(f.first).toBe(false);
       expect(f.rec).toEqual({ s: 40, d: '2026-10-24' });
       expect(f.streak).toBe(3);
-      expect(f.share).toBe('✏️ Mini #105 — 1:39 · 🔥3');
+      expect(f.share).toBe('✏️ Mini #105, 24 Oct — 1:39 · 🔥3');
     });
   });
 });
@@ -50,11 +55,11 @@ describe('GIVEN a Mini just solved', () => {
 describe('GIVEN a finished Mini reopened', () => {
   it('THEN it shows the saved time and streak with no note', () => {
     const kv = memoryKV({ [STREAK_KEY]: { last: '2026-10-24', streak: 2, best: 5, dates: [] } });
-    expect(reopenInfo('DP·MINI·0105', { s: 605, d: '2026-10-24' }, kv)).toEqual({
+    expect(reopenInfo('DP·MINI·0105', { s: 605, d: '2026-10-24' }, kv, '2026-10-24')).toEqual({
       id: 'DP·MINI·0105',
       hero: '10:05',
       note: '',
-      share: '✏️ Mini #105 — 10:05 · 🔥2',
+      share: '✏️ Mini #105, 24 Oct — 10:05 · 🔥2',
       streak: 2,
       best: 5,
       played: 0,
@@ -66,6 +71,9 @@ describe('GIVEN a finished Mini reopened', () => {
     const kv = memoryKV();
     kv.setItem(STREAK_KEY, '{oops');
     expect(readStreak(kv)).toBeNull();
-    expect(reopenInfo('DP·MINI·0105', { s: 5 }, kv)).toMatchObject({ streak: 0, best: 0 });
+    expect(reopenInfo('DP·MINI·0105', { s: 5 }, kv, '2026-10-24')).toMatchObject({
+      streak: 0,
+      best: 0,
+    });
   });
 });

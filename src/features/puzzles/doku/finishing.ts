@@ -93,6 +93,7 @@ export function commitFinish(
   saves: SaveStore,
   kv: KV,
   now: number,
+  date: string,
 ): Finished {
   const id = state.p.id;
   const first = !saves.getDone(SAVE_KEY, id);
@@ -107,7 +108,7 @@ export function commitFinish(
     id,
     hero: dnTime(shown),
     note: finishNote(state),
-    share: shareDoku(id, shown, streak.streak || 0),
+    share: shareDoku(id, shown, streak.streak || 0, date),
     streak: streak.streak || 0,
     best: streak.best || 0,
     played: doneCount(kv),
@@ -118,7 +119,12 @@ export function commitFinish(
 }
 
 /** A finished Doku reopened: its original time, the saved streak, no note. */
-export function reopenInfo(id: string, rec: Record<string, unknown>, kv: KV): FinishInfo {
+export function reopenInfo(
+  id: string,
+  rec: Record<string, unknown>,
+  kv: KV,
+  date: string,
+): FinishInfo {
   const shown = timerText(recordSeconds(rec));
   const st = readStreak(kv);
   const streak = (st && st.streak) || 0;
@@ -126,7 +132,7 @@ export function reopenInfo(id: string, rec: Record<string, unknown>, kv: KV): Fi
     id,
     hero: dnTime(shown),
     note: '',
-    share: shareDoku(id, shown, streak),
+    share: shareDoku(id, shown, streak, date),
     streak,
     best: (st && st.best) || 0,
     played: doneCount(kv),

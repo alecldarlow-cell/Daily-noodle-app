@@ -103,7 +103,7 @@ export class LinkGame {
     });
     const restored = this.state.restored && !!rec;
     this.phase = restored ? 'finished' : 'start';
-    this.info = restored ? reopenInfo(this.state.p, rec, deps.store) : null;
+    this.info = restored ? reopenInfo(this.state.p, rec, deps.store, file.date) : null;
     this.shown = restored ? recordTime(rec) : null;
     this.committed = this.state.restored;
     if (!restored) {
@@ -237,7 +237,14 @@ export class LinkGame {
     }
     if (finishing(s) && !this.committed) {
       this.committed = true;
-      const f = commitFinish(s, this.clock(at), this.deps.saves, this.deps.store, at);
+      const f = commitFinish(
+        s,
+        this.clock(at),
+        this.deps.saves,
+        this.deps.store,
+        at,
+        this.file.date,
+      );
       this.writeRound(null); // curClear
       if (f.first) this.deps.announce(f);
       this.state = afterFinish(s, f);

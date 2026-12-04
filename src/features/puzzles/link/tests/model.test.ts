@@ -8,6 +8,7 @@ import {
   groupsByRank,
   guessSquares,
   init,
+  LAST_CHANCE,
   OUT_NOTE,
   rankLabel,
   record,
@@ -211,6 +212,79 @@ describe('GIVEN a fresh board', () => {
         hints: 0,
         mistakes: 0,
       });
+    });
+  });
+
+  describe('WHEN three mistakes are spent (one left, app #289)', () => {
+    const W = [
+      [G[0]![0]!, G[0]![1]!, G[0]![2]!, G[1]![0]!],
+      [G[0]![0]!, G[0]![1]!, G[1]![0]!, G[1]![1]!],
+      [G[0]![0]!, G[1]![0]!, G[2]![0]!, G[2]![1]!],
+    ];
+    const three = () => {
+      let s = fresh();
+      for (const w of W) s = pick(apply(s, { t: 'deselect' }), w);
+      return s;
+    };
+
+    it('THEN at two left the line still clears to nothing', () => {
+      let s = pick(apply(pick(fresh(), W[0]!), { t: 'deselect' }), W[1]!);
+      s = apply(apply(s, { t: 'tile', w: W[1]![0]! }), { t: 'verdictEnd', n: 2 });
+      expect(s).toMatchObject({ mistakes: 2, msg: { text: '', tone: '' } });
+    });
+
+    it('THEN the verdict has the line first, and the warning takes over once its hold ends', () => {
+      let s = three();
+      expect(s).toMatchObject({ mistakes: 3, msg: { text: 'Not a group', tone: 'bad' } });
+      // a tap in the hold keeps the verdict; the hold's end brings the warning
+      s = apply(s, { t: 'tile', w: W[2]![0]! });
+      expect(s.msg.text).toBe('Not a group');
+      s = apply(s, { t: 'verdictEnd', n: 3 });
+      expect(s.msg).toEqual({ text: LAST_CHANCE, tone: '' });
+      expect(LAST_CHANCE).toBe('One mistake left. Choose carefully.');
+      // no tap in the hold: the verdict stays until the next tap, then the warning
+      const idle = apply(three(), { t: 'verdictEnd', n: 3 });
+      expect(idle.msg.text).toBe('Not a group');
+      expect(apply(idle, { t: 'tile', w: W[2]![0]! }).msg.text).toBe(LAST_CHANCE);
+    });
+
+    it('THEN Deselect, a note cleared by a tap, and a right four landing all come back to the warning', () => {
+      let s = apply(three(), { t: 'deselect' });
+      expect(s.msg).toEqual({ text: LAST_CHANCE, tone: '' });
+      for (const w of W[2]!) s = apply(s, { t: 'tile', w });
+      s = apply(s, { t: 'submit' });
+      expect(s.msg.text).toBe('Already tried that one');
+      s = apply(s, { t: 'tile', w: W[2]![0]! });
+      expect(s.msg.text).toBe(LAST_CHANCE);
+      s = apply(apply(s, { t: 'deselect' }), { t: 'tile', w: G[3]![0]! });
+      s = play(s, ...G[3]!.slice(1).map((w): Move => ({ t: 'tile', w })), { t: 'submit' });
+      s = apply(s, { t: 'land' });
+      expect(s).toMatchObject({ solved: [3], mistakes: 3, msg: { text: LAST_CHANCE } });
+    });
+
+    it('THEN a kept round resumed with three mistakes swaps the paused line for the warning on Play', () => {
+      const paused: LinkState = {
+        ...apply(three(), { t: 'deselect' }),
+        timer: 'idle',
+        msg: { text: 'Paused at 0:20 · tap a word to carry on', tone: 'wait' },
+      };
+      expect(apply(paused, { t: 'play' }).msg).toEqual({ text: LAST_CHANCE, tone: '' });
+    });
+
+    it('THEN the last group landing wins without the warning, and the fourth mistake says the out note', () => {
+      let s = apply(three(), { t: 'deselect' });
+      for (const g of [G[0]!, G[1]!, G[2]!]) s = apply(pick(s, g), { t: 'land' });
+      expect(s.msg.text).toBe(LAST_CHANCE);
+      s = apply(pick(s, G[3]!), { t: 'land' });
+      expect(s).toMatchObject({ won: true, over: true, msg: { text: '' } });
+      const lost = pick(apply(three(), { t: 'deselect' }), [
+        G[1]![1]!,
+        G[1]![2]!,
+        G[2]![0]!,
+        G[0]![3]!,
+      ]);
+      expect(lost.msg.text).toBe('Not a group');
+      expect(apply(lost, { t: 'revealed' }).msg.text).toBe(OUT_NOTE);
     });
   });
 

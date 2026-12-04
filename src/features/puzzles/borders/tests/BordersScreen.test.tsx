@@ -123,7 +123,7 @@ describe('GIVEN a Borders not yet played', () => {
     expect(mockInjected.filter((js) => js.includes('go();')).length).toBeGreaterThanOrEqual(9);
     expect(screen.getByTestId('finish-title')).toHaveTextContent('Spotted');
     expect(screen.getByText('7 of 10')).toBeOnTheScreen();
-    expect(await sharedLine()).toMatch(/^🌍 Borders #15 — 7\/10 · \d+ pts$/);
+    expect(await sharedLine()).toMatch(/^🌍 Borders #15, 19 Oct — 7\/10 · \d+ pts$/);
     expect(finishes).toHaveLength(1);
     expect(finishes[0]!.detail).toMatchObject({ type: 'geo-borders', got: 7, of: 10, hints: 1 });
     expect(saved().done[borders15.id]).toMatchObject({ c: 7, on: '2026-10-19' });
