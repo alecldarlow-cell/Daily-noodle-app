@@ -1631,6 +1631,36 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Needs Alec:** review the PR; merging it closes #176. Optional: the same check as a permanent site backend test (a site PR).
 - **Native:** none. Tests and docs only.
 
+## 3 Dec 2026 — Link's long words: a 12 pt floor that scales, and breaks instead of shrinking (queue #254)
+
+- **Why:** the #202 screenshot review (run 46183860869, Link 112): on a 320 pt screen
+  PINCUSHION, HURRICANE and BEETROOT shrank to about 7 pt (`adjustsFontSizeToFit`), and at
+  text ×2 the words came out no bigger than at ×1 (the floor was 12 pt drawn, not scaled).
+- **What ([#270](https://github.com/alecldarlow-cell/Daily-noodle-app/pull/270)):** new
+  `link/tileFit.ts`. Words are measured with Archivo Bold's own advance widths (a table from
+  `assets/fonts/Archivo-Bold.ttf`), not the 0.72 em estimate. The board's one size is 12–18 pt
+  times the text size (capped ×1.3), in whole pixels. A word too wide at the floor drops its
+  letter spacing, then may use the website's 5 pt edge, then breaks onto two lines (three at
+  most): at a space or after a hyphen first, else evenly (link.css `.wrap-words`). `LinkBoard`
+  draws that size itself (`allowFontScaling={false}`); `adjustsFontSizeToFit` is only a guard.
+  A chosen or wrong tile's ring no longer narrows its word's room.
+- **What it looks like (Link 112):** 320 pt ×1 at 12 pt: BEET|ROOT, FLOU|NCE, PINCU|SHION,
+  HURR|ICANE. 411 pt ×1 at 12.2 pt: nothing breaks. 411 pt ×2 at 15.6 pt: BEET|ROOT,
+  PINCU|SHION, HURR|ICANE. Stock-wide (4,254 words), a board at its floor breaks 25% of words at
+  320 pt, 2% at 411 pt; at ×2, 17% at 411 pt and 53% at 320 pt (29 on three lines).
+- **Tests proved:** new `longWords.test.tsx` (21): the advance table matches the font file
+  (parsed in the test); the stock's widest words at 320 pt ×1, the Pixel 6 at ×2 and 320 pt ×2
+  stay at or above the scaled floor, on ≤ 2 (≤ 3) lines, every line inside its padding; text
+  size never makes a board smaller; the break ladder; whole pixels; Link 112 rendered at 320 pt
+  and at font scale 2. Three board tests fail on the old `LinkBoard`. `npm run check` green:
+  2,167 tests, 98.5% lines.
+- **Changed test (for Alec):** `polish.test.tsx` asserted a long-word board at ×1.3 is drawn
+  the same as at ×1; #254 asks for bigger, so it now expects 12 × 1.3. Nothing else changed.
+- **Needs Alec:** review #270 (careful): the changed assertion, the 5 pt edge before a break
+  (without it every six-letter word broke at 320 pt), and a look on the emulator or a phone
+  (the cloud workspace can't open screenshot artifacts).
+- **Native:** none. JS only; ships over the air.
+
 ## 2 Dec 2026 — Small screens: Play back on every start card (queue #253)
 
 - **Why:** found in #202's screenshot review (`screens-small`, 320 × 568 dp). Play fell off the bottom of every start card: about 553 pt sat above Play's bottom edge, against about 500 pt of screen. Borders' was out of sight entirely, the others showed only its top edge.
