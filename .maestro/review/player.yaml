@@ -7,12 +7,30 @@ appId: ${APP_ID}
       id: today-screen
     timeout: 20000
 # Rows below the fold need a scroll before they can be tapped (iPhone lists them all).
-- scrollUntilVisible:
-    element:
-      id: today-${TYPE}
-    direction: DOWN
-    centerElement: true
-    timeout: 20000
+# At double text (SET=text2) a row is tall and "100% in view, centred" was never met:
+# the check failed at a different row each run (Link, Sweep, Doku) while every row drew
+# whole (#269). There it scrolls until the row is 90% in view, without centring (Alec,
+# 4 Dec 2026); the screenshots still show each start card.
+- runFlow:
+    when:
+      true: ${SET != 'text2'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: today-${TYPE}
+          direction: DOWN
+          centerElement: true
+          timeout: 20000
+- runFlow:
+    when:
+      true: ${SET == 'text2'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: today-${TYPE}
+          direction: DOWN
+          visibilityPercentage: 90
+          timeout: 20000
 # Let the scroll's momentum stop before tapping, so the row is where the tap thinks it is.
 - waitForAnimationToEnd
 - tapOn:
@@ -34,12 +52,26 @@ appId: ${APP_ID}
       notVisible:
         id: 'start-card|finish-sheet|lab-finish|play-screen|[a-z]+-home'
     commands:
-      - scrollUntilVisible:
-          element:
-            id: today-${TYPE}
-          direction: UP
-          centerElement: true
-          timeout: 10000
+      - runFlow:
+          when:
+            true: ${SET != 'text2'}
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: today-${TYPE}
+                direction: UP
+                centerElement: true
+                timeout: 10000
+      - runFlow:
+          when:
+            true: ${SET == 'text2'}
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: today-${TYPE}
+                direction: UP
+                visibilityPercentage: 90
+                timeout: 10000
       - waitForAnimationToEnd
       - tapOn:
           id: today-${TYPE}
