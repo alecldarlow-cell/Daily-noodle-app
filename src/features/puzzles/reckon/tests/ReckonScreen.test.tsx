@@ -1,9 +1,10 @@
 import { createSaveStore } from '@noodle/core';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 import { onFinish, type PuzzleFinish } from '@/shared/results';
 import { appStorage } from '@/shared/storage';
 import { mockSite, renderWithProviders, sharedLine } from '@/shared/testing';
+import { STRIP_H } from '@/shared/ui';
 
 import { ReckonScreen } from '../components/ReckonScreen';
 import { SAVE_KEY } from '../model';
@@ -157,7 +158,14 @@ describe('GIVEN a Reckon not yet played', () => {
       expect(index()).toBeGreaterThan(first);
       expect(band).toHaveStyle({ paddingTop: 18, paddingBottom: 14 });
       expect(screen.getByTestId('reckon-labels', hidden)).toHaveProp('pointerEvents', 'none');
-      expect(screen.getByTestId('reckon-ctl')).toHaveStyle({ marginTop: 8 });
+      // The buttons sit 8 under the scale: the shared strip's gap, with − Lock in + as its action row (#239).
+      expect(screen.getByTestId('reckon-strip')).toHaveStyle({ gap: 8, minHeight: STRIP_H });
+      expect(
+        within(screen.getByTestId('reckon-strip-action')).getByTestId('reckon-ctl'),
+      ).toBeOnTheScreen();
+      expect(
+        within(screen.getByTestId('reckon-strip-controls')).getByTestId('reckon-slider'),
+      ).toBeOnTheScreen();
     });
 
     it('THEN a held − repeats after a moment and the press after it does nothing', async () => {

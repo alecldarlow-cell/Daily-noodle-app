@@ -14,6 +14,7 @@ export {
   pressedLook as heldLook,
 } from './pressed';
 export { Press, type PressProps } from './Press';
+export { ControlStrip, STRIP_H } from './ControlStrip/ControlStrip';
 export { Chevron, ShareGlyph } from './Glyph/Glyph';
 export {
   Button,
