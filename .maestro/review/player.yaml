@@ -9,8 +9,8 @@ appId: ${APP_ID}
 # Rows below the fold need a scroll before they can be tapped (iPhone lists them all).
 # At double text (SET=text2) a row is tall and "100% in view, centred" was never met:
 # the check failed at a different row each run (Link, Sweep, Doku) while every row drew
-# whole (#269). There it scrolls until the row is 90% in view, without centring (Alec,
-# 4 Dec 2026); the screenshots still show each start card.
+# whole (#269). There it scrolls until the row is 90% in view, without centring, and allows
+# 60 s (Alec, 4 Dec 2026); the screenshots still show each start card.
 - runFlow:
     when:
       true: ${SET != 'text2'}
@@ -30,7 +30,8 @@ appId: ${APP_ID}
             id: today-${TYPE}
           direction: DOWN
           visibilityPercentage: 90
-          timeout: 20000
+          # One swipe took 37 s on the emulator at double text (4 Dec 2026 run): give it room.
+          timeout: 60000
 # Let the scroll's momentum stop before tapping, so the row is where the tap thinks it is.
 - waitForAnimationToEnd
 - tapOn:
@@ -71,7 +72,7 @@ appId: ${APP_ID}
                   id: today-${TYPE}
                 direction: UP
                 visibilityPercentage: 90
-                timeout: 10000
+                timeout: 60000
       - waitForAnimationToEnd
       - tapOn:
           id: today-${TYPE}
