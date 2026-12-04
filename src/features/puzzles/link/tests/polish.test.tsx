@@ -1,5 +1,5 @@
 import { londonDay } from '@noodle/core';
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
 import * as RN from 'react-native';
 
 import { appStorage } from '@/shared/storage';
@@ -22,7 +22,7 @@ import {
 } from '../model';
 import { clone, file78, link78 } from './fixtures';
 import { hold, release } from './press';
-import { PRESSED } from '@/shared/ui';
+import { PRESSED, PRIMARY_H, SECONDARY_H, STRIP_H } from '@/shared/ui';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
@@ -297,5 +297,25 @@ describe('GIVEN a line of feedback to announce', () => {
     await r.rerender(<Line text="Not a group" />);
     Object.defineProperty(RN.Platform, 'OS', { value: os, configurable: true });
     expect(say).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('GIVEN a Link in play, in the shared control strip (#245)', () => {
+  it('THEN mistakes left sit in the strip, and Submit (52) heads an action row with Shuffle and Deselect (44)', async () => {
+    clear();
+    await renderWithProviders(<LinkScreen file={file78} />);
+    await press('Play');
+    const flat = (id: string) => RN.StyleSheet.flatten(screen.getByTestId(id).props.style);
+    expect(flat('link-strip').minHeight).toBe(STRIP_H);
+    expect(
+      within(screen.getByTestId('link-strip-controls')).getByTestId('link-lives'),
+    ).toBeOnTheScreen();
+    const action = within(screen.getByTestId('link-strip-action'));
+    for (const id of ['link-shuffle', 'link-deselect']) {
+      expect(action.getByTestId(id)).toBeOnTheScreen();
+      expect(flat(id).minHeight).toBe(SECONDARY_H);
+    }
+    expect(action.getByTestId('link-submit')).toBeOnTheScreen();
+    expect(flat('link-submit').minHeight).toBe(PRIMARY_H);
   });
 });

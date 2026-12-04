@@ -117,7 +117,6 @@ const styles = StyleSheet.create({
   in: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
     gap: 12,
     maxWidth: 560,
     width: '100%',

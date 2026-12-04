@@ -11,7 +11,7 @@ import {
 import { useReduceMotion } from '@/shared/motion';
 
 import { FONT, usePuzzleTokens } from '@/shared/theme';
-import { pressable } from '@/shared/ui';
+import { ControlStrip, pressable, PRIMARY_H, SECONDARY_H } from '@/shared/ui';
 
 import { disabled, MAX_MISTAKES, shownMsg, type LinkState } from '../model';
 import { useAnnounce } from '../hooks/announce';
@@ -236,72 +236,80 @@ export function LinkBoard({ state, dispatch, past = false }: LinkBoardProps) {
           </View>
         ))}
       </View>
-      <View
-        style={styles.lives}
-        accessible
-        accessibilityRole="text"
-        testID="link-lives"
-        accessibilityLabel={`${MAX_MISTAKES - state.mistakes} mistakes left`}>
-        <Text maxFontSizeMultiplier={1.3} style={[styles.livesText, { color: pt.inkSoft }]}>
-          MISTAKES LEFT
-        </Text>
-        {Array.from({ length: MAX_MISTAKES }, (_, i) =>
-          motion && miss && miss.pip === i ? (
-            <LostPip key={`p${miss.n}`} style={styles.pip} red={pt.bad} ring={pt.lineSoft} />
-          ) : (
-            <View
-              key={i}
-              testID={i < state.mistakes ? 'pip-gone' : 'pip'}
-              style={[
-                styles.pip,
-                i < state.mistakes
-                  ? { borderColor: pt.lineSoft, borderWidth: 1.5 }
-                  : { backgroundColor: pt.ink },
-              ]}
-            />
-          ),
-        )}
-      </View>
-      {verdict ? (
-        // "One away" amber, "Not a group" red, each in its pill (link.css, 20 Nov 2026);
-        // the pill's padding is taken back by its margins, so nothing below moves.
-        <View style={[styles.verdict, { backgroundColor: near ? pt.nearTint : pt.badTint }]}>
-          {line}
+      {/* The shared control strip (#245): mistakes left and the message on top, then
+          Shuffle, Deselect and Submit as its action row (Submit the 52 primary). */}
+      <ControlStrip
+        testID="link-strip"
+        action={
+          <View style={styles.controls}>
+            {(
+              [
+                ['shuffle', 'Shuffle', off.shuffle],
+                ['deselect', 'Deselect', off.clear],
+                ['submit', 'Submit', off.submit],
+              ] as const
+            ).map(([t, label, dis]) => (
+              <Pressable
+                key={t}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: dis }}
+                disabled={dis}
+                onPress={() => dispatch({ t })}
+                testID={`link-${t}`}
+                style={pressable([
+                  styles.btn,
+                  t === 'submit' ? styles.primary : styles.second,
+                  { borderColor: pt.lineSoft, backgroundColor: pt.card },
+                  t === 'submit' && !dis && { backgroundColor: pt.brand, borderColor: pt.brand },
+                ])}>
+                <Text
+                  maxFontSizeMultiplier={1.3}
+                  style={[
+                    styles.btnText,
+                    { color: dis ? pt.inkSoft : t === 'submit' ? '#FFFFFF' : pt.ink },
+                  ]}>
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        }>
+        <View
+          style={styles.lives}
+          accessible
+          accessibilityRole="text"
+          testID="link-lives"
+          accessibilityLabel={`${MAX_MISTAKES - state.mistakes} mistakes left`}>
+          <Text maxFontSizeMultiplier={1.3} style={[styles.livesText, { color: pt.inkSoft }]}>
+            MISTAKES LEFT
+          </Text>
+          {Array.from({ length: MAX_MISTAKES }, (_, i) =>
+            motion && miss && miss.pip === i ? (
+              <LostPip key={`p${miss.n}`} style={styles.pip} red={pt.bad} ring={pt.lineSoft} />
+            ) : (
+              <View
+                key={i}
+                testID={i < state.mistakes ? 'pip-gone' : 'pip'}
+                style={[
+                  styles.pip,
+                  i < state.mistakes
+                    ? { borderColor: pt.lineSoft, borderWidth: 1.5 }
+                    : { backgroundColor: pt.ink },
+                ]}
+              />
+            ),
+          )}
         </View>
-      ) : (
-        line
-      )}
-      <View style={styles.controls}>
-        {(
-          [
-            ['shuffle', 'Shuffle', off.shuffle],
-            ['deselect', 'Deselect', off.clear],
-            ['submit', 'Submit', off.submit],
-          ] as const
-        ).map(([t, label, dis]) => (
-          <Pressable
-            key={t}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: dis }}
-            disabled={dis}
-            onPress={() => dispatch({ t })}
-            testID={`link-${t}`}
-            style={pressable([
-              styles.btn,
-              { borderColor: pt.lineSoft, backgroundColor: pt.card },
-              t === 'submit' && !dis && { backgroundColor: pt.brand, borderColor: pt.brand },
-            ])}>
-            <Text
-              maxFontSizeMultiplier={1.3}
-              style={[
-                styles.btnText,
-                { color: dis ? pt.inkSoft : t === 'submit' ? '#FFFFFF' : pt.ink },
-              ]}>
-              {label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+        {verdict ? (
+          // "One away" amber, "Not a group" red, each in its pill (link.css, 20 Nov 2026);
+          // the pill's padding is taken back by its margins, so nothing below moves.
+          <View style={[styles.verdict, { backgroundColor: near ? pt.nearTint : pt.badTint }]}>
+            {line}
+          </View>
+        ) : (
+          line
+        )}
+      </ControlStrip>
     </View>
   );
 }
@@ -336,7 +344,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    marginTop: 14,
   },
   livesText: { fontFamily: FONT.sans, fontSize: 10, letterSpacing: 1.6, marginRight: 4 },
   pip: { width: 9, height: 9, borderRadius: 5 },
@@ -350,14 +357,15 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 999,
   },
-  controls: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  controls: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   btn: {
     flex: 1,
-    minHeight: 46,
     borderRadius: 999,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  primary: { minHeight: PRIMARY_H },
+  second: { minHeight: SECONDARY_H },
   btnText: { fontSize: 14, fontFamily: FONT.sansSemi },
 });
