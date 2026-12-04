@@ -3,7 +3,7 @@ import { goldTarget, type GridStreakType } from '@noodle/core';
 import { longDate, startHead, useLondonDay } from '@/shared/time';
 import { PuzzleTile } from '@/shared/ui';
 
-import { HOW, houseLine, nameOf } from './copy';
+import { HOW, houseLine, nameOf, TEACH } from './copy';
 import { StartLayout } from './StartLayout';
 import type { StartStats } from './stats';
 
@@ -29,7 +29,7 @@ interface StartCardProps {
 
 /**
  * The card before a grid puzzle you haven't finished (engines/house.js): back to Puzzles,
- * the type's icon, the name and date, the house line with Play,
+ * the type's icon, the name and date, the house line and its teaching line (#288) with Play,
  * your three numbers, and How to play led by the rule (Alec, 8 Nov 2026).
  */
 export function StartCard(props: StartCardProps) {
@@ -44,6 +44,7 @@ export function StartCard(props: StartCardProps) {
       art={(size) => <PuzzleTile type={type} size={size} />}
       head={resume?.head ?? startHead(name, date, today)}
       status={resume?.status ?? line ?? houseLine(type)}
+      teach={TEACH[type]}
       button={{ label: resume ? 'Resume' : 'Play', onPress: onPlay }}
       stats={[
         [stats.streak, `${name} streak`],

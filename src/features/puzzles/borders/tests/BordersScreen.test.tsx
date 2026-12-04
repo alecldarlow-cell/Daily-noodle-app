@@ -88,6 +88,10 @@ describe('GIVEN a Borders not yet played', () => {
     expect(
       screen.getByText('Name the country from its outline. Size, sea and shape are your clues.'),
     ).toBeOnTheScreen();
+    // #288: one teaching line under it, as the site's #playTeach
+    expect(screen.getByTestId('borders-home-teach')).toHaveTextContent(
+      'Stuck? Show on map for half points.',
+    );
     expect(
       screen.queryByText(
         'Ten country outlines, easiest first. Name them from four; 100 points each.',
