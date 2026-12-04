@@ -1690,3 +1690,29 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Site:** dailynoodle#250 does the same on the website's start cards, and #247 (merged) added the targets to How to play, which the app opens.
 - **Tests proved:** `gold.test.ts` checks that `goldTarget` matches the vendored `dn-core.js` for the nine types, the Lab and unknown keys, and names the same time as the finish sheet's reason. `startCard.test.tsx` checks the Mini card shows the row with its spoken label, and a start page without `gold` has none. `npm run check` is green: 2,196 tests.
 - **Native:** none. JS only; ships by Update production.
+
+## 4 Dec 2026 — First-run welcome (queue #198)
+
+- **Alec, 29 Nov:** build it as mocked (https://claude.ai/artifact/5DCJ9cePTWBfBXebQUYRNq#artboard-Main).
+- **What:** new feature `features/welcome`. `WelcomeGate` in the root layout shows `WelcomeScreen` in place of
+  the app's screens, so before Today, when the phone has never seen it and holds nothing played (no
+  `digi-<type>-v1` / `digi-<type>-streak` key, the Lab's included, and no `noodle-app-rounds-*` /
+  `noodle-app-progress-*` round). Copy word for word from the mock. _Start playing_ is the 52 pt marigold
+  (`t.play` / `t.onPlay`, through `Press`); _Skip_ top right; Android Back skips too. The note stays: the
+  Account › How to play row exists (`account-how-to-play`).
+- **New storage key:** `noodle-app-welcome` (`{"v":1,"seen":true}`), written as soon as the welcome shows.
+  `noodle-app-*`, so sync and the personal link leave it out. No key renamed or read differently.
+- **Motion:** arrives with `Entrance` over `MOTION.enter` (220 ms; `Entrance` takes an optional `duration`,
+  default unchanged); nothing moves under reduced motion.
+- **Fit:** under 700 pt tall the page tightens (mark 52, heading 36); the page scrolls under large text and
+  Start playing stays pinned below it; no text is limited to a number of lines.
+- **Tests proved:** `welcome/tests/welcome.test.tsx` (18): a first launch shows it with the mock's copy and writes
+  the key; Start playing, Skip and Android Back each land on Today and a relaunch from the same disk goes straight
+  to Today; a phone with a result, a streak, a Lab result or a round in progress never sees it; identity ids and
+  settings alone don't count; light and dark colours; 320 × 568 at text ×2; the entrance timing and reduced motion;
+  TalkBack order and hidden icons. Focused jest, `tsc`, eslint and prettier green; full `check` left to CI.
+- **Release note (Play, proposed):** "New players get a short welcome before Today: nine puzzles a day, streaks,
+  and leagues if you like. Shown once."
+- **Needs Alec:** the wording on screen and screenshots before merging; the Android feedback tracker wasn't found
+  in this repo or its issues, so the release-note line above is here for him to copy across. Stacked on #273.
+- **Native:** none. JS only; ships over the air.
