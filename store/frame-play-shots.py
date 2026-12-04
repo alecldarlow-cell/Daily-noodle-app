@@ -24,7 +24,7 @@ CARD_TOP, RADIUS = 440, 48
 TOP_CROP, BOTTOM_CROP = 100, 60
 
 CAPTIONS = {
-    'welcome': ('Nine new puzzles,', 'every morning'),
+    'welcome': ('New puzzles', 'every day'),
     'today': ('Words, logic, numbers', 'and trivia, every day'),
     'mini': ('A mini crossword', 'for a coffee break'),
     'finish': ('Beat your time.', 'Keep your streak.'),

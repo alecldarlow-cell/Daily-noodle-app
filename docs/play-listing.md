@@ -71,7 +71,7 @@ way (brand green, caption, status bar cropped). Upload in this order, replacing 
 
 | #   | File                                         | Shows                     | Caption                                     |
 | --- | -------------------------------------------- | ------------------------- | ------------------------------------------- |
-| 1   | `store/screenshots/play-light-1-welcome.png` | The first-run welcome     | Nine new puzzles, every morning             |
+| 1   | `store/screenshots/play-light-1-welcome.png` | The first-run welcome     | New puzzles every day (no number, Alec 4 Dec) |
 | 2   | `store/screenshots/play-light-2-today.png`   | Today, nothing played yet | Words, logic, numbers and trivia, every day |
 | 3   | `store/screenshots/play-light-3-mini.png`    | A Mini two words in       | A mini crossword for a coffee break         |
 | 4   | `store/screenshots/play-light-4-finish.png`  | That Mini's finish sheet  | Beat your time. Keep your streak.           |
