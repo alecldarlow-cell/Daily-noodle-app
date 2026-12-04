@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -13,6 +12,9 @@ import {
 } from 'react-native';
 
 import { FONT, useTokens, type Tokens } from '@/shared/theme';
+
+import { Press } from '../Press';
+import { deeper } from '../pressed';
 
 /**
  * The app-wide button rule (tracker AF-019): one `filled` accent button per screen for the
@@ -27,8 +29,14 @@ export type ButtonVariant = 'filled' | 'tonal' | 'text';
  */
 export type ButtonKind = 'go' | 'alt' | 'plain' | 'warn';
 
-/** Every button is at least this tall and wide: a 48 × 48 tap area (Android 48 dp, over Apple's 44 pt). */
+/** Every button's tap area is at least this tall and wide (Android 48 dp, over Apple's 44 pt). */
 export const TAP = 48;
+/**
+ * The two button sizes (Alec's pick, 29 Nov 2026, #195): a screen's main action is 52 tall,
+ * every other button 44 (with its tap area still made up to TAP).
+ */
+export const PRIMARY_H = 52;
+export const SECONDARY_H = 44;
 /** The space between two targets, side by side or stacked. */
 export const TAP_GAP = 8;
 
@@ -57,10 +65,13 @@ export function buttonColors(
   return { bg: 'transparent', fg: destructive ? t.bad : t.accent, variant: v };
 }
 
-/** The pressed look: filled and tonal dim; a text button takes the soft tint behind it. */
+/**
+ * The held fill (#195): filled and tonal go one shade deeper; a text button takes the soft
+ * tint behind it. The shrink is Press's.
+ */
 export function pressedLook(t: Tokens, variant: ButtonVariant, destructive = false) {
   if (variant === 'text') return { backgroundColor: destructive ? t.badSoft : t.accentSoft };
-  return { opacity: 0.75 };
+  return { backgroundColor: deeper(buttonColors(t, variant, destructive).bg) };
 }
 
 /** A button's whole style for one moment: its variant's fill, held or not, dimmed when disabled. */
@@ -71,6 +82,7 @@ export function buttonStyle(
 ): StyleProp<ViewStyle> {
   return [
     styles.btn,
+    c.variant === 'filled' ? styles.primary : styles.secondary,
     c.variant === 'text' ? styles.text : null,
     o.grow ? styles.grow : styles.fit,
     { backgroundColor: c.bg },
@@ -142,7 +154,7 @@ export function Button({
   };
 
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
@@ -150,9 +162,9 @@ export function Button({
       disabled={off}
       onPress={press}
       testID={testID}
-      style={({ pressed }) =>
-        buttonStyle(t, c, { grow, destructive, pressed: pressed && !off, dim: !!disabled })
-      }>
+      hitSlop={c.variant === 'filled' ? undefined : (TAP - SECONDARY_H) / 2}
+      heldColor={pressedLook(t, c.variant, destructive).backgroundColor}
+      style={buttonStyle(t, c, { grow, destructive, dim: !!disabled })}>
       {loading ? (
         <ActivityIndicator
           color={c.fg}
@@ -162,7 +174,7 @@ export function Button({
       ) : (
         <Text style={[styles.btnText, { color: c.fg }]}>{label}</Text>
       )}
-    </Pressable>
+    </Press>
   );
 }
 
@@ -204,14 +216,13 @@ export function TextField({
 
 const styles = StyleSheet.create({
   btn: {
-    minHeight: TAP,
-    minWidth: TAP,
     paddingHorizontal: 20,
-    paddingVertical: 12,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  primary: { minHeight: PRIMARY_H, minWidth: PRIMARY_H, paddingVertical: 14 },
+  secondary: { minHeight: SECONDARY_H, minWidth: SECONDARY_H, paddingVertical: 10 },
   text: { paddingHorizontal: 12 },
   disabled: { opacity: 0.5 },
   grow: { flexGrow: 1 },

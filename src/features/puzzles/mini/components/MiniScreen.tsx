@@ -7,7 +7,7 @@ import { FinishSheet, useFreshFinish } from '@/shared/finish-sheet';
 import { WIN_BURSTS, useWinBursts } from '@/shared/motion';
 import { houseLine, PuzzleBar, ruleFor, StartCard, useStartStats } from '@/shared/start-card';
 import { usePuzzleTokens } from '@/shared/theme';
-import { BOARD_SLOT, fitBoard, useBoardFit } from '@/shared/ui';
+import { ControlStrip, BOARD_SLOT, fitBoard, useBoardFit } from '@/shared/ui';
 import { usePlayerExit } from '@/shared/shell';
 
 import type { PuzzleFile } from '../../types';
@@ -99,17 +99,22 @@ export function MiniScreen({ file }: { file: PuzzleFile<MiniData> }) {
             onCell={(r, c) => dispatch({ t: 'cell', r, c })}
           />
         </View>
-        <ClueBar
-          bar={game.bar}
-          onPrev={() => dispatch({ t: 'step', delta: -1 })}
-          onNext={() => dispatch({ t: 'step', delta: 1 })}
-          onToggle={() => dispatch({ t: 'bar' })}
-        />
-        <MiniKeyboard
-          onKey={(ch) => dispatch({ t: 'key', ch })}
-          onDelete={() => dispatch({ t: 'del' })}
-          onHelp={() => setHelp(true)}
-        />
+        {/* The shared control strip (#247): the full-width clue and the keyboard fill it
+            (Alec, 8 Nov 2026), with no action row. They need more than 168, so Mini's strip
+            is taller: the keys keep their size. */}
+        <ControlStrip testID="mini-strip" style={styles.strip}>
+          <ClueBar
+            bar={game.bar}
+            onPrev={() => dispatch({ t: 'step', delta: -1 })}
+            onNext={() => dispatch({ t: 'step', delta: 1 })}
+            onToggle={() => dispatch({ t: 'bar' })}
+          />
+          <MiniKeyboard
+            onKey={(ch) => dispatch({ t: 'key', ch })}
+            onDelete={() => dispatch({ t: 'del' })}
+            onHelp={() => setHelp(true)}
+          />
+        </ControlStrip>
         <MiniHelp
           open={help}
           word={game.bar?.label}
@@ -129,11 +134,11 @@ const styles = StyleSheet.create({
   in: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: 12,
     gap: 10,
     maxWidth: 560,
     width: '100%',
     alignSelf: 'center',
   },
   board: BOARD_SLOT,
+  strip: { gap: 10 },
 });

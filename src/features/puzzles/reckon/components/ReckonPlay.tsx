@@ -14,7 +14,7 @@ import {
 import type { Parts } from '../units';
 import { FONT } from '@/shared/theme';
 import { PuzzleBar } from '@/shared/start-card';
-import { pressable } from '@/shared/ui';
+import { ControlStrip, pressable, PRIMARY_H } from '@/shared/ui';
 
 import { useAnnounce } from '../../link/hooks/announce';
 import type { ReckonColors } from './colors';
@@ -288,42 +288,49 @@ export function ReckonPlay({ state, c, dispatch, name, streak, onBack }: Props) 
             Drag along the scale to guess. Fine-tune with − and +, then lock it in.
           </Text>
         ) : null}
-        <ReckonSlider
-          view={v}
-          c={c}
-          thumbAt={preview != null ? posOf(v.lo, preview) : v.thumbAt}
-          onDrag={onDrag}
-          onStep={(d) => dispatch({ t: 'nudge', d })}
-        />
-        <View style={styles.ctl} testID="reckon-ctl">
-          {v.guessing ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Smaller"
-              testID="reckon-minus"
-              {...minus}
-              style={pressable([styles.nb, { borderColor: c.ink }])}>
-              <Text style={[styles.nbt, { color: c.ink }]}>−</Text>
-            </Pressable>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            testID="reckon-act"
-            onPress={() => dispatch({ t: 'act' })}
-            style={pressable([styles.act, { backgroundColor: v.guessing ? c.tom : c.ink }])}>
-            <Text style={[styles.actt, { color: v.guessing ? c.onTom : c.bg }]}>{v.action}</Text>
-          </Pressable>
-          {v.guessing ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Bigger"
-              testID="reckon-plus"
-              {...plus}
-              style={pressable([styles.nb, { borderColor: c.ink }])}>
-              <Text style={[styles.nbt, { color: c.ink }]}>+</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <ControlStrip
+          testID="reckon-strip"
+          action={
+            <View style={styles.ctl} testID="reckon-ctl">
+              {v.guessing ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Smaller"
+                  testID="reckon-minus"
+                  {...minus}
+                  style={pressable([styles.nb, { borderColor: c.ink }])}>
+                  <Text style={[styles.nbt, { color: c.ink }]}>−</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                testID="reckon-act"
+                onPress={() => dispatch({ t: 'act' })}
+                style={pressable([styles.act, { backgroundColor: v.guessing ? c.tom : c.ink }])}>
+                <Text style={[styles.actt, { color: v.guessing ? c.onTom : c.bg }]}>
+                  {v.action}
+                </Text>
+              </Pressable>
+              {v.guessing ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Bigger"
+                  testID="reckon-plus"
+                  {...plus}
+                  style={pressable([styles.nb, { borderColor: c.ink }])}>
+                  <Text style={[styles.nbt, { color: c.ink }]}>+</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          }>
+          <ReckonSlider
+            view={v}
+            c={c}
+            thumbAt={preview != null ? posOf(v.lo, preview) : v.thumbAt}
+            onDrag={onDrag}
+            onStep={(d) => dispatch({ t: 'nudge', d })}
+          />
+        </ControlStrip>
       </View>
       {state.paused ? (
         <View
@@ -357,7 +364,7 @@ export function ReckonPlay({ state, c, dispatch, name, streak, onBack }: Props) 
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  pw: { flex: 1, maxWidth: 560, width: '100%', alignSelf: 'center', paddingBottom: 12 },
+  pw: { flex: 1, maxWidth: 560, width: '100%', alignSelf: 'center' },
   head: { paddingHorizontal: 16 },
   chip: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
   chipText: { color: '#FFFFFF', fontFamily: FONT.sansSemi, fontSize: 13 },
@@ -453,7 +460,7 @@ const styles = StyleSheet.create({
   tip: { marginHorizontal: 16, borderRadius: 12, padding: 12, fontFamily: FONT.sans, fontSize: 15 },
   // 8 pt more between the scale's label strip and − / Lock in / + (7 Nov 2026): with the
   // band in ReckonSlider, 44 pt of inert space separates the track band from the buttons.
-  ctl: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, alignItems: 'center', marginTop: 8 },
+  ctl: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, alignItems: 'center' },
   nb: {
     width: 56,
     height: 52,
@@ -466,7 +473,7 @@ const styles = StyleSheet.create({
   nbtSmall: { fontSize: 16, fontFamily: FONT.sansSemi },
   act: {
     flex: 1,
-    minHeight: 52,
+    minHeight: PRIMARY_H,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',

@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FONT, useCardShadow, usePuzzleTokens, useTokens } from '@/shared/theme';
-import { Chevron, pressable } from '@/shared/ui';
+import { Chevron, pressable, PRIMARY_H } from '@/shared/ui';
 
 import { useStartFit } from './useStartFit';
 
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   h2: { fontSize: 32, lineHeight: 36, fontFamily: FONT.serif },
   rule: { fontSize: 16, lineHeight: 23, marginTop: 6, fontFamily: FONT.sans },
   pill: {
-    minHeight: 52,
+    minHeight: PRIMARY_H,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 26,
