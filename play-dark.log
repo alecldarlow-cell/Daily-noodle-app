@@ -1,0 +1,60 @@
+Running on review
+ > Flow play-shots
+Launch app "${APP_ID}" with clear state... COMPLETED
+Assert that id: welcome|today-screen is visible... COMPLETED
+Run flow when id: welcome is visible...
+  Wait for animation to end... COMPLETED
+  Take screenshot play-${SET}-1-welcome... COMPLETED
+Run flow when id: welcome is visible... COMPLETED
+Run ../welcome-skip.yaml...
+  Assert that id: welcome|today-screen is visible... COMPLETED
+  Run flow when id: welcome is visible...
+    Tap on id: welcome-skip... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when id: welcome is visible... COMPLETED
+Run ../welcome-skip.yaml... COMPLETED
+Assert that id: today-screen is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot play-${SET}-2-today... COMPLETED
+Run ../scripts/mini-today.js... COMPLETED
+Run resume/open-today.yaml...
+  Assert that id: today-screen is visible... COMPLETED
+  Scrolling DOWN until id: today-${TYPE} is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering enabled... COMPLETED
+  Wait for animation to end... COMPLETED
+  Tap on id: today-${TYPE}... COMPLETED
+  Wait for animation to end... COMPLETED
+  Give the puzzle up to 4 s to open... COMPLETED
+  Run flow when id: start-card|(borders|reckon|tangle)-home|(mini|doku|sweep|path|link|tally)-board is not visible...
+  Run flow when id: start-card|(borders|reckon|tangle)-home|(mini|doku|sweep|path|link|tally)-board is not visible... SKIPPED
+  Assert that id: start-card|(borders|reckon|tangle)-home|(mini|doku|sweep|path|link|tally)-board is visible... COMPLETED
+  Wait for animation to end... COMPLETED
+Run resume/open-today.yaml... COMPLETED
+Tap on "Play"... COMPLETED
+Assert that id: mini-board is visible... COMPLETED
+Repeat while ${output.i < output.s} is true...
+  Tap on id: key-${output.start[output.i]}... COMPLETED
+  Run ${output.i = output.i + 1}... COMPLETED
+Repeat while ${output.i < output.s} is true... COMPLETED
+Assert that id: finish-sheet is not visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot play-${SET}-3-mini... COMPLETED
+Run ${output.i = 0}... COMPLETED
+Repeat while ${output.i < output.n} is true...
+  Run flow when id: finish-sheet is not visible...
+    Tap on id: ${output.cells[output.i]}... COMPLETED
+    Tap on id: key-${output.letters[output.i]}... COMPLETED
+  Run flow when id: finish-sheet is not visible... COMPLETED
+  Run ${output.i = output.i + 1}... COMPLETED
+Repeat while ${output.i < output.n} is true... COMPLETED
+Assert that id: finish-sheet is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot play-${SET}-4-finish... COMPLETED
+Press back... COMPLETED
+Assert that id: today-screen is visible... COMPLETED
+Tap on "Leagues"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot play-${SET}-5-leagues... COMPLETED
+Tap on "Archive"... COMPLETED
+Assert that id: archive-screen is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot play-${SET}-6-archive... COMPLETED
