@@ -16,8 +16,24 @@ import { pressable } from '@/shared/ui';
 import { disabled, MAX_MISTAKES, shownMsg, type LinkState } from '../model';
 import { useAnnounce } from '../hooks/announce';
 import type { ScreenMove } from '../hooks/useLinkGame';
+import {
+  boardFont,
+  textScale,
+  TILE_PAD,
+  TILE_SPACING,
+  tileFace,
+  tileLines,
+  tileSize,
+  type TileFace,
+} from '../tileFit';
 import { useBoardColors } from './LinkParts';
 import { Landing, LostPip, MISS_MS, SettleTile, Wobble } from './LinkMotion';
+
+// The tile fitting (#254) lives in ../tileFit; these stay importable from here.
+export { boardFont, TILE_PAD, tileLines };
+
+/** A chosen or wrong tile's ring, drawn inside its edge. */
+const RING = 2.5;
 
 interface LinkBoardProps {
   state: LinkState;
@@ -32,37 +48,6 @@ interface LinkBoardProps {
  * message line and Shuffle / Deselect / Submit. A right four turns its group's
  * colour while it settles.
  */
-/**
- * Lines a tile's word may take: one for a single word, so a long one (SPINNAKER) shrinks
- * to fit rather than breaking mid-word; two when it has a space to break at.
- */
-export function tileLines(w: string): 1 | 2 {
-  return /\s/.test(w.trim()) ? 2 : 1;
-}
-
-/** The tile text's largest multiple of the phone's text size (as everywhere on the board). */
-const TILE_SCALE = 1.3;
-/** Room kept clear inside a tile's edge, each side: about a tenth of a phone's tile. */
-export const TILE_PAD = 8;
-
-/**
- * THE ONE tile font size (link.css --tf, link.js fitFont): every tile on the board shares
- * it, set from the longest word still in play so that word fits the tile's width, between
- * 12 and 18 pt as the page searches. Ragged per-word sizing reads as a bug. `scale` is the
- * phone's text size (capped at TILE_SCALE): the size returned is before it is applied, so
- * the drawn text still fits. A word longer than 12 pt allows still shrinks on its own.
- */
-export function boardFont(words: readonly string[], tileW: number, scale = 1): number {
-  const s = Math.min(Math.max(scale, 1), TILE_SCALE);
-  if (!(tileW > 0) || !words.length) return 15;
-  const n = Math.max(...words.flatMap((w) => w.trim().split(/\s+/)).map((p) => p.length));
-  // Archivo Bold capitals average 0.7 em, wide ones (M, W) more, so 0.72; 0.3 pt of letter
-  // spacing each; TILE_PAD a side (8 Nov 2026: seven-letter words touched the edges at 4).
-  const room = tileW - 2 * TILE_PAD - 0.3 * n;
-  const fit = room / (0.72 * n);
-  return Math.min(Math.max(fit, 12), 18 * s) / s;
-}
-
 export function LinkBoard({ state, dispatch, past = false }: LinkBoardProps) {
   const pt = usePuzzleTokens();
   const colors = useBoardColors();
@@ -122,41 +107,57 @@ export function LinkBoard({ state, dispatch, past = false }: LinkBoardProps) {
     if (height !== geo.h || width !== geo.w) setGeo({ h: height, w: width });
   };
   const tileW = (geo.w - 3 * 8) / 4;
-  const tf = boardFont(state.live, tileW, PixelRatio.getFontScale());
+  // The tile words are drawn at the board's size times the phone's text size (up to
+  // TILE_SCALE), in whole pixels, by the board itself and not scaled again by the phone:
+  // so the size, letter spacing and line breaks measured in ../tileFit are the ones drawn
+  // (#254).
+  const scale = textScale(PixelRatio.getFontScale());
+  const tf = tileSize(state.live, tileW, scale, PixelRatio.get());
+  const spacing = TILE_SPACING * scale;
+  const fitted = (w: string): TileFace =>
+    tileW > 2 * TILE_PAD
+      ? tileFace(w, tf, tileW, spacing)
+      : { text: w, lines: tileLines(w), spacing, pad: TILE_PAD };
 
-  const face = (w: string, look: 'plain' | 'sel' | 'miss' | 'turned') => (
-    <View
-      style={[
-        styles.tile,
-        styles.face,
-        { backgroundColor: pt.card },
-        look === 'sel' && {
-          backgroundColor: pt.activeWord,
-          borderColor: pt.active,
-          borderWidth: 2.5,
-        },
-        look === 'miss' && {
-          backgroundColor: colors.missBg,
-          borderColor: pt.bad,
-          borderWidth: 2.5,
-        },
-        look === 'turned' && { backgroundColor: colors.fill[hitRank] },
-      ]}>
-      <Text
-        maxFontSizeMultiplier={TILE_SCALE}
+  const face = (w: string, look: 'plain' | 'sel' | 'miss' | 'turned') => {
+    const f = fitted(w);
+    return (
+      <View
         style={[
-          styles.tt,
-          { fontSize: tf },
-          {
-            color: look === 'turned' ? colors.on[hitRank] : look === 'miss' ? pt.bad : pt.ink,
+          styles.tile,
+          styles.face,
+          { backgroundColor: pt.card },
+          look === 'sel' && {
+            backgroundColor: pt.activeWord,
+            borderColor: pt.active,
+            borderWidth: RING,
           },
-        ]}
-        numberOfLines={tileLines(w)}
-        adjustsFontSizeToFit>
-        {w}
-      </Text>
-    </View>
-  );
+          look === 'miss' && {
+            backgroundColor: colors.missBg,
+            borderColor: pt.bad,
+            borderWidth: RING,
+          },
+          // The ring is drawn inside the tile: the word keeps its room and doesn't reflow.
+          { paddingHorizontal: look === 'sel' || look === 'miss' ? f.pad - RING : f.pad },
+          look === 'turned' && { backgroundColor: colors.fill[hitRank] },
+        ]}>
+        <Text
+          allowFontScaling={false}
+          style={[
+            styles.tt,
+            { fontSize: tf, letterSpacing: f.spacing },
+            {
+              color: look === 'turned' ? colors.on[hitRank] : look === 'miss' ? pt.bad : pt.ink,
+            },
+          ]}
+          numberOfLines={f.lines}
+          // Only a guard: every word was measured to fit, so this shrinks nothing.
+          adjustsFontSizeToFit>
+          {f.text}
+        </Text>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.wrap} testID="link-board">
@@ -196,7 +197,11 @@ export function LinkBoard({ state, dispatch, past = false }: LinkBoardProps) {
           );
         })}
         {rows.map((row, r) => (
-          <View key={r} style={styles.row} onLayout={r === 0 ? measure : undefined}>
+          <View
+            key={r}
+            style={styles.row}
+            testID={`link-row-${r}`}
+            onLayout={r === 0 ? measure : undefined}>
             {row.map((w, c) => {
               const sel = state.sel.includes(w);
               const turned = !!hit && hit.tiles.includes(w);
@@ -311,7 +316,6 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: TILE_PAD,
   },
   lift: { zIndex: 2 },
   bandSlot: { flex: 1, maxHeight: 96, minHeight: 56 },

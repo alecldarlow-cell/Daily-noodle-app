@@ -2,8 +2,14 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
+import { FONT, useCardShadow, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { Chevron, pressable } from '@/shared/ui';
+
+import { useStartFit } from './useStartFit';
+
+/** The art's size on the card (house.css), and on a short phone's compact card (#253). */
+export const ART_SIZE = 132;
+export const ART_SIZE_SHORT = 72;
 
 /** The colours a type can bring (Borders and Reckon keep their own pages' palettes). */
 export interface StartColors {
@@ -24,8 +30,8 @@ export interface StartLayoutProps {
   titleAccent?: ReactNode;
   /** "No. 105, Saturday 24 October". */
   dateLine: string;
-  /** A small picture of the board. */
-  art?: ReactNode;
+  /** A small picture of the board, drawn at the size given (smaller on a short phone). */
+  art?: (size: number) => ReactNode;
   /** The card's heading: "Ready to play", "Round paused". */
   head: string;
   status: string;
@@ -42,12 +48,18 @@ export interface StartLayoutProps {
  * all nine: back, the name in Instrument Serif with its number and date in
  * italic, a card with the board's picture, the day's line and one pill, three numbers
  * between hairlines, and How to play folded away.
+ *
+ * On a short phone the card draws compact (useStartFit, #253): a smaller name and picture
+ * and tighter spacing, so Play stays on screen. The name, the day's line, Play's size and the
+ * numbers stay as they are.
  */
 export function StartLayout(props: StartLayoutProps) {
   const { testID, title, titleAccent, dateLine, art, head, status, statusTestID } = props;
   const { button, stats, how: paras, onBack } = props;
   const pt = usePuzzleTokens();
   const t = useTokens();
+  // light depth (Alec, 29 Nov 2026, #194): the card lifts off the canvas in light mode
+  const shadow = useCardShadow();
   const c: StartColors = props.colors ?? {
     bg: pt.paper,
     card: pt.sheet,
@@ -58,10 +70,11 @@ export function StartLayout(props: StartLayoutProps) {
     onPill: t.onAccent,
   };
   const [how, setHow] = useState(false);
+  const { compact, onRoom, onCard } = useStartFit();
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]} testID={testID}>
-      <ScrollView contentContainerStyle={styles.in}>
-        <View style={styles.top}>
+      <ScrollView contentContainerStyle={styles.in} onLayout={onRoom} testID={`${testID}-scroll`}>
+        <View style={[styles.top, compact && short.top]}>
           <Pressable
             accessibilityRole="link"
             accessibilityLabel="Back to Puzzles"
@@ -76,15 +89,24 @@ export function StartLayout(props: StartLayoutProps) {
           maxFontSizeMultiplier={1.4}
           adjustsFontSizeToFit
           numberOfLines={1}
-          style={[styles.title, { color: c.ink }]}>
+          style={[styles.title, compact && short.title, { color: c.ink }]}>
           {title}
         </Text>
         {titleAccent}
-        <Text style={[styles.date, { color: c.inkSoft }]}>{dateLine}</Text>
-        <View style={[styles.card, { backgroundColor: c.card }]}>
-          {art ? <View style={styles.art}>{art}</View> : null}
+        <Text style={[styles.date, compact && short.date, { color: c.inkSoft }]}>{dateLine}</Text>
+        <View
+          style={[styles.card, compact && short.card, { backgroundColor: c.card }, shadow]}
+          onLayout={onCard}
+          testID={`${testID}-card`}>
+          {art ? (
+            <View style={[styles.art, compact && short.art]} testID={`${testID}-art`}>
+              {art(compact ? ART_SIZE_SHORT : ART_SIZE)}
+            </View>
+          ) : null}
           <View>
-            <Text maxFontSizeMultiplier={1.4} style={[styles.h2, { color: c.ink }]}>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={[styles.h2, compact && short.h2, { color: c.ink }]}>
               {head}
             </Text>
             <Text style={[styles.rule, { color: c.inkSoft }]} testID={statusTestID}>
@@ -99,7 +121,7 @@ export function StartLayout(props: StartLayoutProps) {
             <Text style={[styles.pillText, { color: c.onPill }]}>{button.label}</Text>
           </Pressable>
         </View>
-        <View style={[styles.stats, { borderColor: c.line }]}>
+        <View style={[styles.stats, compact && short.stats, { borderColor: c.line }]}>
           {stats.map(([v, label], i) => (
             <View
               key={label}
@@ -201,4 +223,15 @@ const styles = StyleSheet.create({
   howTitle: { fontSize: 16, fontFamily: FONT.sansSemi },
   howBody: { borderBottomWidth: 1 },
   howText: { fontSize: 15, lineHeight: 22, marginBottom: 12, fontFamily: FONT.sans },
+});
+
+// The compact card on a short phone (#253): about 150 pt less above Play at 320 × 568.
+const short = StyleSheet.create({
+  top: { minHeight: 44 },
+  title: { fontSize: 52, lineHeight: 56, marginTop: 2 },
+  date: { fontSize: 17, lineHeight: 22 },
+  card: { marginTop: 12, paddingTop: 14, paddingBottom: 14, gap: 10 },
+  art: { paddingVertical: 0 },
+  h2: { fontSize: 26, lineHeight: 30 },
+  stats: { marginTop: 12 },
 });

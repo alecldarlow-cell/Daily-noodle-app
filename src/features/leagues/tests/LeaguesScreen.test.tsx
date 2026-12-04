@@ -360,6 +360,22 @@ describe('GIVEN an invite link opened in the app (?join=)', () => {
       await waitFor(() => expect(m.boardOverall).toHaveBeenCalledWith(OTHER, 'ABCD2345', today));
     });
 
+    it('THEN an ok answer with no league in it is treated as a failure, and nothing changes (#252)', async () => {
+      m.boardClaim.mockResolvedValue({ ok: true, nick: 'Ma' });
+      await renderWithProviders(<LeaguesScreen />);
+      await waitFor(() =>
+        expect(screen.getByRole('header', { name: 'Join Family' })).toBeOnTheScreen(),
+      );
+      await press('Already in Family? Pick your name');
+      await fireEvent.press(screen.getByRole('radio', { name: 'Ma' }));
+      await type('Your PIN', '0000');
+      await press('Play as me here');
+      await waitFor(() => expect(m.boardClaim).toHaveBeenCalled());
+      await waitFor(() => expect(screen.getByText(/went wrong|try again/i)).toBeOnTheScreen());
+      expect(board().pid).toBeUndefined();
+      expect(board().leagues ?? []).toEqual([]);
+    });
+
     it('THEN a wrong PIN says so, and nothing changes', async () => {
       m.boardClaim.mockResolvedValue({ ok: false, error: 'bad_pin' });
       await renderWithProviders(<LeaguesScreen />);

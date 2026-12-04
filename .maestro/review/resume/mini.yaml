@@ -1,0 +1,56 @@
+# Resume (#202): a part-played Mini comes back exactly as it was, with its time, after half a
+# minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: mini }
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: mini-board
+    timeout: 10000
+# The clock starts with the first letter. A second letter ten seconds later keeps the time.
+- tapOn:
+    id: key-A
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: key-B
+- assertVisible: '.*row [0-9], column [0-9], A'
+- assertVisible: '.*row [0-9], column [0-9], B'
+# Back after half a minute: the same board, and the clock carried on from where it stopped
+# (counting the time away would put it at 0:40 or more).
+- runFlow: away.yaml
+- assertVisible:
+    id: mini-board
+- assertVisible: '.*row [0-9], column [0-9], A'
+- assertVisible: '.*row [0-9], column [0-9], B'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-mini-away
+# Closed while away: Today says Continue with the kept time; the Mini opens straight on its
+# board (no start card) with both letters, its clock carrying on from the kept time.
+- runFlow: killed.yaml
+- runFlow:
+    file: row.yaml
+    env: { TYPE: mini, SAYS: 'Continue · 0:[1-3][0-9]' }
+- runFlow:
+    file: open-today.yaml
+    env: { TYPE: mini }
+- assertVisible:
+    id: mini-board
+- assertNotVisible:
+    id: start-card
+- assertVisible: '.*row [0-9], column [0-9], A'
+- assertVisible: '.*row [0-9], column [0-9], B'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-mini-killed

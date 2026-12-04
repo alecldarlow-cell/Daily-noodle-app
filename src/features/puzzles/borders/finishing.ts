@@ -61,6 +61,7 @@ export function saveHost(
     ...(wall ? { wall } : {}),
     persist: (save, report) => saves.saveProgress(SAVE_KEY, save, id, report) as BordersSave,
     atlasAdd: (name) => atlasAdd(kv, name),
+    storedDone: (pid) => saves.getDone(SAVE_KEY, pid) as BordersRecord | null,
   };
 }
 
@@ -102,7 +103,12 @@ function endDetail(info: FinishInfo, hints: number): Record<string, unknown> {
   };
 }
 
-/** The engine's finish(): the record (dated `on` today), the streak, the round closed. */
+/**
+ * The engine's finish(): the record (dated `on` today), the streak, the round closed.
+ * The first result per puzzle stands, as every other puzzle's putDone (#248): a second
+ * finish (a stale round, another device's result synced in meanwhile) keeps the stored
+ * record, shows and announces that one, and leaves the streak alone.
+ */
 export function commitFinish(prev: BordersState, host: Host): Finished {
   const s: BordersState = { ...prev, save: JSON.parse(JSON.stringify(prev.save)) };
   const aliased = !!prev.cur && prev.cur === prev.save.cur;
@@ -110,10 +116,11 @@ export function commitFinish(prev: BordersState, host: Host): Finished {
   s.ending = true;
   s.finishing = false;
   const t = host.today();
-  const rec = finishRecord(s, t);
+  const stored = host.storedDone?.(s.P.id) || s.save.done[s.P.id] || null;
+  const rec = stored || finishRecord(s, t);
   s.save.done[s.P.id] = rec;
   s.save.cur = null;
-  s.save.streak = bumpRoundStreak(s.save.streak || { last: null, n: 0, best: 0 }, t);
+  if (!stored) s.save.streak = bumpRoundStreak(s.save.streak || { last: null, n: 0, best: 0 }, t);
   stampRound(s.save, s.P.id, wallNow(host)); // the finished puzzle's round goes (22 Nov 2026)
   s.save = host.persist(s.save, true);
   s.cur = null;

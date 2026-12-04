@@ -1,0 +1,17 @@
+# Resume (#202): today's ${TYPE} row on Today says what it should (SAYS, a pattern), e.g.
+# "Continue · 0:14" for a part-played round with its kept time.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: today-${TYPE}-result
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- assertVisible:
+    id: today-${TYPE}-result
+    text: ${SAYS}

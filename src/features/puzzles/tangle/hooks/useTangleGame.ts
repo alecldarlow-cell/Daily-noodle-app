@@ -106,11 +106,11 @@ export function useTangleGame(file: PuzzleFile<TangleData>, deps: Deps = {}) {
     const h = setInterval(() => e.tick(), 100);
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'active') e.visible();
-      else if (st === 'background') e.hidden();
-      // inactive (iOS's app switcher, a call): the app can be closed from there with no
-      // background first, so keep the round where it stands now (the page's pagehide
-      // save; nothing in play changes) rather than as of the last 5-second save.
-      else e.leave();
+      // background, or inactive (iOS's app switcher, a call, Control Centre): the round
+      // pauses behind Resume and is saved where it stands, as Borders does (#251). The
+      // player can't play from inactive, and iOS can close the app from there with no
+      // background first, so the clock must not run on and the save must be current.
+      else e.hidden();
     });
     return () => {
       clearInterval(h);

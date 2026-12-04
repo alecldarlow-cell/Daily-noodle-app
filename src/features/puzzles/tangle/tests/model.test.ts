@@ -459,3 +459,22 @@ describe('GIVEN the sheet’s recap', () => {
     expect(r.rareList).toContain('agio ✓');
   });
 });
+
+describe('GIVEN a Tangle already finished (#248)', () => {
+  it('WHEN a round still in play runs out THEN the first result, best and streak stand', () => {
+    const first = { o: 'played', s: 7, w: 3, st: true, d: DATE };
+    const streak = { last: '2026-10-24', n: 4, best: 4 };
+    const g = playing({}, MORNING);
+    g.word('ago');
+    // another device's finish synced in while this round was in play
+    const doc = g.doc();
+    doc.done = { 'DP·TANG·0019': first };
+    doc.streak = streak;
+    g.kv.setItem(KEY, JSON.stringify(doc));
+    g.wait(91_000);
+    const after = g.doc();
+    expect(after.done['DP·TANG·0019']).toEqual(first);
+    expect(after.best).toBe(7);
+    expect(after.streak).toEqual(streak);
+  });
+});

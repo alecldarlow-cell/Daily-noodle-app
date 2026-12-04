@@ -34,7 +34,7 @@ export function BordersHome({ state, today, c, onPlay, onBack }: Props) {
       title="Borders"
       titleAccent={<ScaleBar ink={c.ink} />}
       dateLine={`No. ${serial(state.P.id)}, ${homeDate(state.P.date)}`}
-      art={<PuzzleTile type="borders" size={132} />}
+      art={(size) => <PuzzleTile type="borders" size={size} />}
       head={dayHead('ten', state.P.date, today)}
       status={h.status}
       statusTestID="borders-status"

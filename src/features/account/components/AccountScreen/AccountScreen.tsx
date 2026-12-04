@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { buildLine } from '@/shared/build';
@@ -251,13 +251,21 @@ function DeleteDataView({
   const t = useTokens();
   const [err, setErr] = useState<string | null>(null);
   const [mailFailed, setMailFailed] = useState(false);
+  // One delete at a time, as Delete account (#252): a double tap sends one request.
+  const [busy, setBusy] = useState(false);
+  const going = useRef(false);
   const del = async () => {
+    if (going.current) return;
+    going.current = true;
     setErr(null);
+    setBusy(true);
     try {
       await deleteSynced(client);
       onDeleted();
     } catch (e) {
       setErr(sayAccountError(e));
+      going.current = false;
+      setBusy(false);
     }
   };
   const requestDeletion = () => {
@@ -300,6 +308,7 @@ function DeleteDataView({
                   destructive
                   label="Delete"
                   onPress={del}
+                  disabled={busy}
                   testID="delete-confirm"
                 />
               </View>

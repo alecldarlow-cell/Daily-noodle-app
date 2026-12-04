@@ -1,0 +1,15 @@
+# Resume (#202): leave the app for half a minute on the home screen, then bring it back as it
+# was (not restarted). Maestro has no plain pause, so an optional wait for something that
+# never appears stands in for one. A player's clock must not count the time away.
+appId: ${APP_ID}
+---
+- pressKey: home
+- extendedWaitUntil:
+    visible:
+      id: resume-202-never-shown
+    timeout: 30000
+    optional: true
+    label: Thirty seconds away on the home screen
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd

@@ -130,3 +130,19 @@ describe('GIVEN a Cryptic solved with one hint', () => {
     );
   });
 });
+
+describe('GIVEN a first finish (#249)', () => {
+  it('WHEN it is committed THEN the result is saved before the streak, as the dailies do', () => {
+    const k = kv();
+    const saves = store(k);
+    let s = init(P);
+    s = [...A].reduce((x, ch) => apply(x, { t: 'type', ch }), s);
+    s = apply(s, { t: 'enter' });
+    const put = jest.spyOn(saves, 'putDone');
+    const streak = jest.spyOn(saves, 'saveStreak');
+    commitFinish(s, 30, false, saves, k, DAY);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(streak).toHaveBeenCalledTimes(1);
+    expect(put.mock.invocationCallOrder[0]!).toBeLessThan(streak.mock.invocationCallOrder[0]!);
+  });
+});

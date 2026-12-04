@@ -180,8 +180,8 @@ export function commitFinish(
   const t = timerText(secs);
   const prev = readStreak(kv);
   const next = bumpPathStreak(prev, londonDay(now));
-  if (next !== prev) saves.saveStreak(STREAK_KEY, next);
   saves.putDone(SAVE_KEY, id, { t, s: secs, h: state.hints });
+  if (next !== prev) saves.saveStreak(STREAK_KEY, next);
   clearCur(kv, id);
   const streak = next.streak || 0;
   return {

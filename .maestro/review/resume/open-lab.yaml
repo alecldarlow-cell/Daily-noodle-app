@@ -1,0 +1,37 @@
+# Resume (#202): open today's Lab trial ${TYPE} from the Lab panel under Today's puzzles.
+# Same settle-and-retry as open-today.yaml. Ends on the trial's start card.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: lab-row-${TYPE}
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: lab-row-${TYPE}
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: lab-start
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: lab-row-${TYPE}
+          direction: UP
+          centerElement: true
+          timeout: 10000
+      - waitForAnimationToEnd
+      - tapOn:
+          id: lab-row-${TYPE}
+- extendedWaitUntil:
+    visible:
+      id: lab-start
+    timeout: 15000
+- waitForAnimationToEnd

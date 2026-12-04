@@ -153,8 +153,8 @@ export function commitFinish(
   const prev = readStreak(kv);
   const day = londonDay(now);
   const next = bumpPathStreak(prev, day);
-  if (next !== prev) saves.saveStreak(STREAK_KEY, next);
   saves.putDone(SAVE_KEY, id, { t, s: secs });
+  if (next !== prev) saves.saveStreak(STREAK_KEY, next);
   clearCur(kv, id);
   const streak = next.streak || 0;
   return {

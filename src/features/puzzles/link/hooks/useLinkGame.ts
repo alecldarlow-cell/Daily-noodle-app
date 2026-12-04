@@ -1,3 +1,7 @@
+'use no memo';
+// React Compiler would cache reads of the LinkGame object, which changes in place,
+// and freeze the board's clock at 0:00 (#265; Tangle had the same, #33).
+
 import type { SaveStore } from '@noodle/core';
 import { dnTime } from '@noodle/core';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';

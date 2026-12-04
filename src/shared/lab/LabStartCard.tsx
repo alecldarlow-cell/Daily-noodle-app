@@ -42,7 +42,7 @@ export function LabStartCard(props: LabStartCardProps) {
       testID="lab-start"
       title={name}
       dateLine={`Lab trial No. ${n}, ${longDate(date)}`}
-      art={<PuzzleTile type={type} size={132} />}
+      art={(size) => <PuzzleTile type={type} size={size} />}
       head={resume?.head ?? startHead(name, date, today)}
       status={resume?.status ?? line}
       button={{ label: resume ? 'Resume' : 'Play', onPress: onPlay }}

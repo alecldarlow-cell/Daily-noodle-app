@@ -39,6 +39,18 @@ describe('GIVEN the email’s sign-in link opens the app', () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
+  it('THEN a sign-in that throws (no network) says so in the house’s words (#252)', async () => {
+    mockUrl = 'dailynoodle://auth#access_token=A&refresh_token=R';
+    const { client, raw } = fakeClient();
+    raw.auth.setSession.mockRejectedValueOnce(new TypeError('Network request failed'));
+    await render(<AuthLinkScreen client={client} />);
+    await act(async () => {});
+    expect(await screen.findByTestId('auth-error')).toHaveTextContent('Couldn’t reach the server', {
+      exact: false,
+    });
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
   it('THEN a build without sync says so', async () => {
     mockUrl = 'dailynoodle://auth#access_token=A&refresh_token=R';
     await render(<AuthLinkScreen client={null} />);

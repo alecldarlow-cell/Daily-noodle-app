@@ -106,3 +106,16 @@ describe('GIVEN a Redact solved', () => {
     expect(shareRedact('DP·REDA·0010', '0:59', 1)).toBe('⬛ Redact #10 — 0:59');
   });
 });
+
+describe('GIVEN a first finish (#249)', () => {
+  it('WHEN it is committed THEN the result is saved before the streak, as the dailies do', () => {
+    const kv = memoryKV();
+    const saves = createSaveStore(kv, { now: () => NOW });
+    const put = jest.spyOn(saves, 'putDone');
+    const streak = jest.spyOn(saves, 'saveStreak');
+    commitFinish(solved(), 50, false, saves, kv, NOW);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(streak).toHaveBeenCalledTimes(1);
+    expect(put.mock.invocationCallOrder[0]!).toBeLessThan(streak.mock.invocationCallOrder[0]!);
+  });
+});
