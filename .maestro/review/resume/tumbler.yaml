@@ -5,6 +5,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+- runFlow: ../../welcome-skip.yaml
 - runFlow:
     file: open-lab.yaml
     env: { TYPE: tumbler }

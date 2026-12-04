@@ -8,6 +8,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+- runFlow: welcome-skip.yaml
 - tapOn: Leagues
 - assertVisible:
     id: leagues-intro
