@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/shared/motion';
 import { FONT } from '@/shared/theme';
 import { PuzzleBar } from '@/shared/start-card';
-import { PRESSED, pressable } from '@/shared/ui';
+import { pressable } from '@/shared/ui';
 
 import { useAnnounce } from '../../link/hooks/announce';
 import { quizView, type BordersState, type Move } from '../model';
@@ -139,7 +139,7 @@ export function BordersQuiz({ state, c, dispatch, name, streak, onBack }: Props)
                   o.mark === 'wrong' && { backgroundColor: c.pinT, borderColor: c.pin },
                   o.mark === 'dim' && styles.dim,
                 ],
-                state.locked ? null : PRESSED,
+                state.locked ? null : undefined,
               )}>
               <Text
                 maxFontSizeMultiplier={CAP}

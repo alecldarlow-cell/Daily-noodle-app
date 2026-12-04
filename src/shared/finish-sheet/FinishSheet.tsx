@@ -14,12 +14,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Entrance } from '@/shared/motion';
+import { Entrance, ENTRANCE_MS } from '@/shared/motion';
 import { askForReview, REVIEW_DELAY_MS } from '@/shared/review';
 import { play } from '@/shared/sound';
 import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { relDay } from '@/shared/time';
-import { Chevron, pressable, PuzzleTile, ShareGlyph } from '@/shared/ui';
+import { Chevron, pressable, PRIMARY_H, PuzzleTile, ShareGlyph } from '@/shared/ui';
 
 import { tagged, useBoardSlot } from './boardSlot';
 import type { NoteParts } from './FinishParts';
@@ -98,7 +98,6 @@ function openArchive() {
 }
 
 /** The held look of the Share pill and Next, as the shared Button's filled and tonal dim. */
-const HELD = { opacity: 0.75 };
 
 /** Gold, for a personal best and a streak milestone (the podium's first-place metal). */
 const GOLD = { face: '#E8B931', rim: '#B88A12', ink: '#5A4300' };
@@ -251,7 +250,7 @@ export function FinishSheet(props: FinishSheetProps) {
       accessibilityRole="link"
       accessibilityLabel={`${next.main}. ${next.sub}`}
       onPress={openArchive}
-      style={pressable([styles.next, { backgroundColor: t.accentSoft }], HELD)}
+      style={pressable([styles.next, { backgroundColor: t.accentSoft }])}
       testID="finish-next">
       <View style={styles.nextText}>
         <Text maxFontSizeMultiplier={1.4} style={[styles.nextMain, { color: t.accent }]}>
@@ -269,7 +268,7 @@ export function FinishSheet(props: FinishSheetProps) {
       accessibilityLabel={next.main}
       accessibilityHint={sub || undefined}
       onPress={() => onNext(next.item)}
-      style={pressable([styles.next, { backgroundColor: t.accent }], HELD)}
+      style={pressable([styles.next, { backgroundColor: t.accent }])}
       testID="finish-next">
       {next.item ? (
         <View pointerEvents="none">
@@ -309,7 +308,7 @@ export function FinishSheet(props: FinishSheetProps) {
             accessibilityLabel="Share result"
             accessibilityState={{ busy: sharing }}
             onPress={onShare}
-            style={pressable(styles.shareTap, HELD)}
+            style={pressable(styles.shareTap)}
             testID="finish-share-button">
             <View style={[styles.pill, { borderColor: `${t.accent}88` }]}>
               {sharing ? (
@@ -362,7 +361,7 @@ export function FinishSheet(props: FinishSheetProps) {
             )}
           </Entrance>
           {goldWhy ? (
-            <Entrance play={celebrate} delay={420} from={0.3} rise={0}>
+            <Entrance play={celebrate} delay={ENTRANCE_MS} from={0.3} rise={0}>
               <Image
                 source={GOLD_COIN}
                 accessible={false}
@@ -524,8 +523,8 @@ const styles = StyleSheet.create({
   iconText: { fontSize: 16, lineHeight: 20 },
   lostSlot: { marginTop: 18 },
   next: {
-    minHeight: 58,
-    borderRadius: 29,
+    minHeight: PRIMARY_H,
+    borderRadius: PRIMARY_H / 2,
     paddingHorizontal: 22,
     paddingVertical: 8,
     marginTop: 26,

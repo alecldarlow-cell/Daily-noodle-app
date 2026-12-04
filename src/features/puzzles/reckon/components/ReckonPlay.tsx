@@ -14,7 +14,7 @@ import {
 import type { Parts } from '../units';
 import { FONT } from '@/shared/theme';
 import { PuzzleBar } from '@/shared/start-card';
-import { pressable } from '@/shared/ui';
+import { pressable, PRIMARY_H } from '@/shared/ui';
 
 import { useAnnounce } from '../../link/hooks/announce';
 import type { ReckonColors } from './colors';
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
   nbtSmall: { fontSize: 16, fontFamily: FONT.sansSemi },
   act: {
     flex: 1,
-    minHeight: 52,
+    minHeight: PRIMARY_H,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',

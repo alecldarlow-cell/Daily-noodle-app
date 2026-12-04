@@ -3,7 +3,7 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { PuzzleBar, StartCard } from '@/shared/start-card';
 import { heldStyle, mockSite, renderWithProviders } from '@/shared/testing';
-import { PRESSED } from '@/shared/ui';
+import { CLEAR_HELD, PRESSED } from '@/shared/ui';
 
 import { ANNOUNCE_MS, FinishSheet } from '../FinishSheet';
 
@@ -44,15 +44,21 @@ const sheet = (celebrate: boolean) => (
 
 describe('GIVEN the finish sheet', () => {
   describe('WHEN its buttons are held', () => {
-    it('THEN back shows the shared pressed look, and Share and Play more the Button’s', async () => {
+    it('THEN back, Share and Next all show the shared pressed look: one shade deeper and shrunk (#195)', async () => {
       await renderWithProviders(sheet(false));
       expect(await heldStyle(screen.getByRole('link', { name: 'Back to Puzzles' }))).toMatchObject(
         PRESSED,
       );
       const held = async (id: string) =>
         StyleSheet.flatten(await heldStyle(screen.getByTestId(id)));
-      expect(await held('finish-share-button')).toMatchObject({ opacity: 0.75 });
-      expect(await held('finish-next')).toMatchObject({ opacity: 0.75 });
+      expect(await held('finish-share-button')).toMatchObject({
+        ...PRESSED,
+        backgroundColor: CLEAR_HELD,
+      });
+      const next = await held('finish-next');
+      expect(next).toMatchObject(PRESSED);
+      expect(next?.opacity).toBeUndefined();
+      expect(next?.backgroundColor).toBe('#0B6A41'); // the accent (#0E7A4B), one shade deeper
     });
   });
 

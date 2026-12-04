@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { MOTION } from './timing';
 import { useReduceMotion } from './useReduceMotion';
 
 interface EntranceProps {
@@ -17,8 +18,8 @@ interface EntranceProps {
   children: ReactNode;
 }
 
-/** How long a part takes to arrive. */
-export const ENTRANCE_MS = 420;
+/** How long a part takes to arrive: the shared finish timing (#195). */
+export const ENTRANCE_MS = MOTION.finish;
 
 /**
  * A short, quiet arrival: fades in while rising a few points (and, for the result,

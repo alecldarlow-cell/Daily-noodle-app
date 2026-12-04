@@ -5,12 +5,22 @@ export { PuzzleTile, tileCells } from './PuzzleTile/PuzzleTile';
 export { Note } from './Note/Note';
 export { fitBoard } from './fitBoard';
 export { BOARD_SLOT, useBoardFit } from './useBoardFit';
-export { PRESSED, pressable } from './pressed';
+export {
+  CLEAR_HELD,
+  deeper,
+  PRESS_SCALE,
+  PRESSED,
+  pressable,
+  pressedLook as heldLook,
+} from './pressed';
+export { Press, type PressProps } from './Press';
 export { Chevron, ShareGlyph } from './Glyph/Glyph';
 export {
   Button,
   FieldLabel,
   TextField,
+  PRIMARY_H,
+  SECONDARY_H,
   TAP,
   TAP_GAP,
   buttonColors,
