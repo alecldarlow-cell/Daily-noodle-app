@@ -503,7 +503,7 @@ describe('GIVEN a finish sheet (design B3)', () => {
   });
 
   describe('WHEN Share is tapped', () => {
-    it('THEN the share sheet gets the line and the short link, with a spinner until it opens', async () => {
+    it('THEN the share sheet gets the line, the challenge and the short link, with a spinner until it opens', async () => {
       let open!: () => void;
       const spy = jest.spyOn(Share, 'share').mockReturnValue(
         new Promise((r) => {
@@ -516,13 +516,73 @@ describe('GIVEN a finish sheet (design B3)', () => {
       expect(StyleSheet.flatten(pill.props.style).minHeight).toBeGreaterThanOrEqual(44);
       await fireEvent.press(pill);
       expect(spy).toHaveBeenCalledWith({
-        message: '💣 Sweep 115 — 0:31 · 🔥26\ndailynoodle.co.uk/sweep',
+        message: '💣 Sweep 115 — 0:31 · 🔥26\nCan you beat me?\ndailynoodle.co.uk/sweep',
       });
       expect(screen.getByTestId('finish-share-button-spinner')).toBeOnTheScreen();
       await fireEvent.press(pill);
       expect(spy).toHaveBeenCalledTimes(1);
       await act(async () => open());
       expect(screen.queryByTestId('finish-share-button-spinner')).toBeNull();
+    });
+  });
+
+  describe('WHEN Share is tapped (#285: the invite line, in the message only)', () => {
+    const shared = async (el: React.ReactElement) => {
+      const spy = jest
+        .spyOn(Share, 'share')
+        .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+      await renderWithProviders(withSlot(el));
+      await fireEvent.press(screen.getByRole('button', { name: 'Share result' }));
+      return (spy.mock.calls[0]![0] as { message: string }).message;
+    };
+    const mini = {
+      type: 'mini' as const,
+      n: '146',
+      title: 'Solved',
+      hero: '1:27',
+      id: 'DP·MINI·0146',
+      share: '✏️ Mini #146, 4 Dec — 1:27 · 🔥5',
+      path: 'reports/2026-12-04-crossword-mini-0146.html',
+    };
+    it('THEN a win of today’s puzzle challenges, and the sheet keeps the result alone', async () => {
+      expect(await shared(sheet(mini))).toBe(
+        '✏️ Mini #146, 4 Dec — 1:27 · 🔥5\nCan you beat me?\ndailynoodle.co.uk/mini',
+      );
+      expect(screen.queryByText(/Can you beat me/)).toBeNull();
+    });
+    it('THEN a lost round of today’s puzzle says “Have a go:”', async () => {
+      const lost = '🔗 Link #118, 4 Dec — 🟩❌❌🟦❌❌ · 3:05';
+      const msg = await shared(
+        sheet({ type: 'link', n: '118', title: 'So close.', share: lost, solved: false }),
+      );
+      expect(msg).toBe(`${lost}\nHave a go:\ndailynoodle.co.uk/link`);
+    });
+    it('THEN an archive puzzle has no second line', async () => {
+      const msg = await shared(sheet({ ...mini, date: dayBefore(today) }));
+      expect(msg).toBe('✏️ Mini #146, 4 Dec — 1:27 · 🔥5\ndailynoodle.co.uk/mini');
+    });
+    it('THEN a result saved with help (h) has no second line', async () => {
+      appStorage.setItem(
+        'digi-mini-v1',
+        JSON.stringify({ v: 1, done: { 'DP·MINI·0146': { s: 87, h: 1, d: today } } }),
+      );
+      const msg = await shared(sheet(mini));
+      expect(msg).toBe('✏️ Mini #146, 4 Dec — 1:27 · 🔥5\ndailynoodle.co.uk/mini');
+    });
+    it('THEN the same result saved without help still challenges', async () => {
+      appStorage.setItem(
+        'digi-mini-v1',
+        JSON.stringify({ v: 1, done: { 'DP·MINI·0146': { s: 87, d: today } } }),
+      );
+      expect(await shared(sheet(mini))).toContain('\nCan you beat me?\n');
+    });
+    it.each([
+      ['tangle', '🧶 Tangle #59, 4 Dec — 42 points, 11 words ★'],
+      ['borders', '🌍 Borders #61, 4 Dec — 8/10 · 640 pts · 🔥5'],
+      ['reckon', '🎯 Reckon #46, 4 Dec — 🎯🟩🟨🟩🟩🎯🟩🟨🎯🟩 · 820 pts · 🔥5'],
+    ] as const)('THEN a %s round of today’s puzzle challenges too', async (type, line) => {
+      const msg = await shared(sheet({ type, n: '1', title: 'Your score', share: line }));
+      expect(msg).toBe(`${line}\nCan you beat me?\ndailynoodle.co.uk/${type}`);
     });
   });
 

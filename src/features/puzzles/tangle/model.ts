@@ -17,7 +17,7 @@
  * sound, the full-screen switch and the Sound / Reduced motion switches (the app keeps
  * their saved values untouched), the tile flashes, and Yesterday's answers.
  */
-import { dayBefore, londonDay, type SaveStore } from '@noodle/core';
+import { dayBefore, dnDay, londonDay, type SaveStore } from '@noodle/core';
 import { houseLine } from '@/shared/start-card/copy';
 
 export const N = 4;
@@ -861,7 +861,7 @@ export interface ResultInfo {
 
 export function shareLine(P: TangleData, D: Day): string {
   const star = D.found.includes(P.star) ? ' ★' : '';
-  return `🧶 Tangle #${P.n} — ${plural(D.score, 'point', 'points')}, ${plural(D.found.length, 'word', 'words')}${star}`;
+  return `🧶 Tangle #${P.n}${dnDay(P.date)} — ${plural(D.score, 'point', 'points')}, ${plural(D.found.length, 'word', 'words')}${star}`;
 }
 
 /** showResult's fields and the sheet's note. */

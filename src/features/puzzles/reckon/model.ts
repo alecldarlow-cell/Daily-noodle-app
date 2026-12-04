@@ -215,6 +215,29 @@ export function offText(g: number, a: number): string {
     ? 'Your guess was ' + pc + '% more than the answer.'
     : 'Your guess was about ' + x + '× the answer.';
 }
+/** halfText's bands: rules 2's zone edges, on every day (it describes the gaps, not the points). */
+const HALF: readonly (readonly [number, string])[] = [
+  [1.2, 'sharp reckoning'],
+  [1.6, 'good reckoning'],
+  [2.2, 'in the ballpark'],
+  [Infinity, 'a tough round'],
+];
+/**
+ * The round in plain words (reckon.js halfText, Alec 4 Dec 2026, #290): the fifth-best
+ * guess's gap, so half the ten were at least that close, rounded up as offText rounds.
+ * Five or more guesses spot on (offText's test) read "spot on". '' with under five guesses.
+ */
+export function halfText(gs: readonly number[], as: readonly number[]): string {
+  if (gs.length < 5) return '';
+  if (gs.filter((g, i) => Math.abs(g / as[i]! - 1) < 0.005).length >= 5)
+    return 'Half your guesses were spot on: sharp reckoning.';
+  const k = gs.map((g, i) => Math.max(g / as[i]!, as[i]! / g)).sort((x, y) => x - y)[4]!;
+  const w =
+    k < 2
+      ? Math.ceil((k - 1) * 100 - 1e-6) + '%'
+      : String(Math.ceil(k * 10 - 1e-6) / 10) + ' times either way';
+  return 'Half your guesses were within ' + w + ': ' + HALF.find((h) => k <= h[0] + 1e-9)![1] + '.';
+}
 /** Seconds as the finish sheet shows them: "1:27", "1:02:03". */
 export function mmss(secs: number): string {
   const s = Math.max(0, Math.round(secs || 0));
@@ -783,11 +806,23 @@ export function finishRecord(s: ReckonState): ReckonRecord {
   return { p, b, z: R.z.slice(), g: R.g.slice(), secs: Math.round(R.secs || 0) };
 }
 
-/** The finish sheet's one line (noteFor), as text: the page's <strong> is only bold. */
+/**
+ * The finish sheet's note (noteFor), as text: the page's <strong> is only bold. The
+ * existing sentence, then halfText's, except after ten bullseyes.
+ */
 export function noteFor(P: ReckonData, rec: ReckonRecord): string {
+  if (rec.b === NQ) return 'Ten bullseyes. Perfect.';
+  const half = halfText(
+    rec.g,
+    P.qs.map((q) => q.a),
+  );
+  return noteLead(P, rec) + (half ? ' ' + half : '');
+}
+
+/** noteFor's first sentence: the bullseyes, or the closest miss. */
+function noteLead(P: ReckonData, rec: ReckonRecord): string {
   const b = rec.b;
   const spot = rec.g.filter((g, i) => Math.abs(g / P.qs[i]!.a - 1) < 0.005).length;
-  if (b === NQ) return 'Ten bullseyes. Perfect.';
   if (b > 0)
     return (
       cap(W[b]!) +

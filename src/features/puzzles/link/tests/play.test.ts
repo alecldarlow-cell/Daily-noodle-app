@@ -55,7 +55,7 @@ describe('GIVEN a Link just won', () => {
       });
       const saves = createSaveStore(kv, { now: () => NOW });
       const s = won(isRanked(kv, NOW));
-      const f = commitFinish(s, '01:05', saves, kv, NOW);
+      const f = commitFinish(s, '01:05', saves, kv, NOW, DATE);
       expect(f).toMatchObject({
         first: true,
         ranked: true,
@@ -65,7 +65,7 @@ describe('GIVEN a Link just won', () => {
         streak: 4,
         best: 4,
       });
-      expect(f.share).toBe('🔗 Link #78 — 🟩🟦🟨⬛ · 1:05 · 🔥4');
+      expect(f.share).toBe('🔗 Link #78, 25 Oct — 🟩🟦🟨⬛ · 1:05 · 🔥4');
       expect(f.note).toBe('All four groups, no mistakes.');
       expect(JSON.parse(kv.getItem(SAVE_KEY)!).done['DP·LINK·0078']).toEqual({
         o: 'win',
@@ -98,7 +98,7 @@ describe('GIVEN a Link just won', () => {
       });
       const saves = createSaveStore(kv, { now: () => NOW });
       expect(isRanked(kv, NOW)).toBe(false);
-      const f = commitFinish(won(false), '00:30', saves, kv, NOW);
+      const f = commitFinish(won(false), '00:30', saves, kv, NOW, DATE);
       expect(f).toMatchObject({ first: false, ranked: false, streak: 2, best: 5 });
       expect(f.rec).toMatchObject({ o: 'loss' });
       expect(readStreak(kv)).toEqual(streak);
@@ -110,7 +110,7 @@ describe('GIVEN a Link just won', () => {
       const kv = memoryKV({
         [STREAK_KEY]: { last: DATE, streak: 1, best: 1, dates: [DATE], tz: 'L' },
       });
-      const f = commitFinish(won(true), '00:30', createSaveStore(kv), kv, NOW);
+      const f = commitFinish(won(true), '00:30', createSaveStore(kv), kv, NOW, DATE);
       expect(f).toMatchObject({ ranked: true, stillRanked: true, streak: 1 });
     });
   });
@@ -136,6 +136,7 @@ describe('GIVEN a finished Link reopened', () => {
         ],
       },
       kv,
+      DATE,
     );
     expect(r).toMatchObject({
       won: true,
@@ -144,8 +145,8 @@ describe('GIVEN a finished Link reopened', () => {
       best: 9,
       squares: [1, 0, 2, 3, 4],
     });
-    expect(r.share).toBe('🔗 Link #78 — 🟩❌🟦🟨⬛ · 2:14 · 🔥6');
-    const lost = reopenInfo(p, { o: 'loss', t: 'x', g: 'nothing' }, memoryKV());
+    expect(r.share).toBe('🔗 Link #78, 25 Oct — 🟩❌🟦🟨⬛ · 2:14 · 🔥6');
+    const lost = reopenInfo(p, { o: 'loss', t: 'x', g: 'nothing' }, memoryKV(), DATE);
     expect(lost).toMatchObject({
       won: false,
       title: 'So close.',
@@ -153,7 +154,8 @@ describe('GIVEN a finished Link reopened', () => {
       squares: [],
       streak: 0,
     });
-    expect(lost.share).toBe('🔗 Link #78 — ');
+    // a lost round keeps its time on the line (#285)
+    expect(lost.share).toBe('🔗 Link #78, 25 Oct —  · 0:00');
   });
 });
 

@@ -83,7 +83,7 @@ describe('GIVEN a Reckon not yet played', () => {
       for (let i = 0; i < 10; i++) await lockAndNext();
       expect(screen.getByTestId('finish-sheet')).toBeOnTheScreen();
       expect(screen.getByTestId('finish-title')).toHaveTextContent('Reckoned');
-      expect(await sharedLine()).toMatch(/^🎯 Reckon #2 — /);
+      expect(await sharedLine()).toMatch(/^🎯 Reckon #2, 21 Oct — /);
       expect(finishes).toHaveLength(1);
       expect(finishes[0]).toMatchObject({
         path: file2.path,
@@ -239,7 +239,7 @@ describe('GIVEN a Reckon already finished', () => {
     expect(screen.getByTestId('finish-sheet')).toBeOnTheScreen();
     expect(screen.getByText('725 pts')).toBeOnTheScreen();
     expect(screen.getByTestId('finish-reward-main')).toHaveTextContent('2-day Reckon streak');
-    expect(await sharedLine()).toBe('🎯 Reckon #2 — 🎯🎯🎯🎯🎯🟩🟨🟧⬜⬜ · 725 pts · 🔥2');
+    expect(await sharedLine()).toBe('🎯 Reckon #2, 21 Oct — 🎯🎯🎯🎯🎯🟩🟨🟧⬜⬜ · 725 pts · 🔥2');
     expect(finishes).toHaveLength(0);
   });
 });

@@ -149,7 +149,7 @@ export function simulate(data: DokuData, sc: Scenario, t0: number, date: string)
   }
   if (solveAt === null) throw new Error(`simulate: ${sc.variant} never solved ${data.id}`);
   const saves = createSaveStore(kv, { now: () => solveAt! });
-  const f = commitFinish(state, solvedClock, saves, kv, solveAt);
+  const f = commitFinish(state, solvedClock, saves, kv, solveAt, date);
   const final: Outcome = {
     save: doc(kv, SAVE_KEY),
     streak: doc(kv, STREAK_KEY),
@@ -165,7 +165,7 @@ export function simulate(data: DokuData, sc: Scenario, t0: number, date: string)
   };
   let reopened: Simulation['reopened'] = null;
   if (sc.reopen) {
-    const r = reopenInfo(data.id, saves.getDone(SAVE_KEY, data.id)!, kv);
+    const r = reopenInfo(data.id, saves.getDone(SAVE_KEY, data.id)!, kv, date);
     reopened = {
       share: r.share,
       note: r.note,
