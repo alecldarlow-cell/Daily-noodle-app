@@ -14,9 +14,15 @@ on:
         description: Run only these checks (comma-separated names, e.g. back,screens-normal). Blank runs all.
         required: false
         default: ''
+      shots:
+        description: Also push the screenshots and summary to a branch shots/run-<id>, for Claude sessions that can't download artifacts (delete the branch after).
+        type: boolean
+        required: false
+        default: false
 
 permissions:
-  contents: read
+  # write only for the optional shots/run-<id> branch below (Alec, 4 Dec 2026); the checks themselves only read.
+  contents: write
 
 concurrency:
   group: emulator-${{ github.ref }}
@@ -89,6 +95,20 @@ jobs:
       - name: Summary
         if: always()
         run: cat emulator-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Push the screenshots to a branch (shots input)
+        if: always() && inputs.shots
+        run: |
+          B=shots/run-${{ github.run_id }}
+          D=$(mktemp -d)
+          cp -r emulator-results/. "$D/" 2>/dev/null || true
+          cd "$D"
+          git init -q -b "$B"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Emulator screenshots, run ${{ github.run_id }} of ${{ github.sha }}" || exit 0
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$B"
+          echo "Screenshots pushed to branch $B" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
