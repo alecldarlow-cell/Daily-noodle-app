@@ -71,7 +71,7 @@ function sheetInfo(s: BordersState, rec: BordersRecord, t: string): FinishInfo {
     id: s.P.id,
     hero: rec.c + ' of ' + NQ,
     note: noteFor(s.P, rec),
-    share: shareBorders(s.P.id, rec.c, NQ, rec.p, n),
+    share: shareBorders(s.P.id, rec.c, NQ, rec.p, n, s.P.date),
     points: rec.p,
     streak: n,
     best: bestOf(s.save),

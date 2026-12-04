@@ -48,7 +48,7 @@ describe('GIVEN a Reckon simulated on a fake clock', () => {
         cur: null,
         tip: 1,
       });
-      expect(sim.final.share).toBe('🎯 Reckon #2 — 🎯🎯⬜🎯🎯⬜🎯🎯🎯🎯 · 800 pts');
+      expect(sim.final.share).toBe('🎯 Reckon #2, 21 Oct — 🎯🎯⬜🎯🎯⬜🎯🎯🎯🎯 · 800 pts');
       expect(sim.final.hero).toBe('800pts');
       expect(sim.final.kick).toBe('Reckon 2');
       expect(sim.final.end).toMatchObject({

@@ -132,7 +132,7 @@ describe('GIVEN a Doku not yet played', () => {
       });
       // Design B3: Doku's note only repeats the outcome, so the sheet no longer shows it.
       expect(screen.queryByText('All twelve tiles placed.')).toBeNull();
-      expect(await sharedLine()).toMatch(/^🔢 Doku #97 — 0:0\d$/);
+      expect(await sharedLine()).toMatch(/^🔢 Doku #97, 18 Oct — 0:0\d$/);
       expect(screen.getByText('The five given letters are shaded.')).toBeOnTheScreen();
       expect(screen.getByTestId('given-0-1')).toBeOnTheScreen();
       expect(screen.queryByText('Dokus played')).toBeNull();
@@ -237,7 +237,7 @@ describe('GIVEN a Doku already finished on this phone', () => {
     await renderWithProviders(<DokuScreen file={file97} />);
     expect(screen.getByTestId('finish-sheet')).toBeOnTheScreen();
     expect(screen.getByTestId('finish-hero')).toHaveTextContent('1:27');
-    expect(await sharedLine()).toBe('🔢 Doku #97 — 1:27 · 🔥2');
+    expect(await sharedLine()).toBe('🔢 Doku #97, 18 Oct — 1:27 · 🔥2');
     expect(screen.queryByText('All twelve tiles placed.')).toBeNull();
     expect(finishes).toEqual([]);
     await fireEvent.press(screen.getByText('← Puzzles'));

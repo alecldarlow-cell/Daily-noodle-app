@@ -73,6 +73,7 @@ export function commitFinish(
   saves: SaveStore,
   kv: KV,
   now: number,
+  date: string,
 ): Finished {
   const id = state.p.id;
   const first = !saves.getDone(SAVE_KEY, id);
@@ -85,7 +86,7 @@ export function commitFinish(
     id,
     hero: dnTime(shown),
     note: finishNote(state),
-    share: shareMini(id, shown, streak.streak || 0),
+    share: shareMini(id, shown, streak.streak || 0, date),
     streak: streak.streak || 0,
     best: streak.best || 0,
     played: doneCount(kv),
@@ -96,7 +97,12 @@ export function commitFinish(
 }
 
 /** A finished Mini reopened: its original time, today's streak, no note. */
-export function reopenInfo(id: string, rec: Record<string, unknown>, kv: KV): FinishInfo {
+export function reopenInfo(
+  id: string,
+  rec: Record<string, unknown>,
+  kv: KV,
+  date: string,
+): FinishInfo {
   const shown = timerText(recordSeconds(rec));
   const st = readStreak(kv);
   const streak = (st && st.streak) || 0;
@@ -104,7 +110,7 @@ export function reopenInfo(id: string, rec: Record<string, unknown>, kv: KV): Fi
     id,
     hero: dnTime(shown),
     note: '',
-    share: shareMini(id, shown, streak),
+    share: shareMini(id, shown, streak, date),
     streak,
     best: (st && st.best) || 0,
     played: doneCount(kv),

@@ -112,7 +112,7 @@ describe('GIVEN a Tally not yet played', () => {
       },
     ]);
     expect(screen.getByTestId('finish-title')).toHaveTextContent('Solved');
-    expect(await sharedLine()).toMatch(/^🧮 Tally #1 — 0:0\d$/);
+    expect(await sharedLine()).toMatch(/^🧮 Tally #1, 25 Oct — 0:0\d$/);
     expect(screen.getByTestId('tally-recap')).toBeOnTheScreen();
   });
 });
