@@ -1780,3 +1780,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Proved:** from a fresh `npm ci --ignore-scripts`, `npx expo export --platform android` builds the production bundle (6.6 MB Hermes bytecode), and format, lint, typecheck and the full jest suite pass (242 suites, 2,297 tests).
 - **Needs Alec:** nothing. If a future dependency needs its install script to bundle, the update job will fail at the export step rather than publish something wrong.
 - **Native:** none.
+
+## 5 Dec 2026 — Site link rules re-copied; links carry and accept only saves (security review, not a WP)
+
+- **Why:** the site changed what a personal link (`#dnmove=`) may carry and bring (site PRs #259, live 5 Dec 2026): saves, streaks, Lab answers and the tracker id only, never a sign-in session or a setting. The app's copies in `packages/core/vendor` had drifted and `@noodle/core` still packed and merged by the old rule.
+- **What:** vendor files re-copied from site `1247f73`. `handoff.ts`: `packMove` no longer packs `noodle-…` keys other than the Lab answers; new `linkData` (the site's filter) and `importLink` (import a link from outside, filtered). `importMove` is unchanged and still used by sign-in sync with the account's own documents, as on the site. No screen takes a link from a person today; one that does must call `importLink`.
+- **Tests proved:** the differential tests now send links carrying a session, a setting, a board key and a bad tracker id, and the app merges them exactly as the site does (ignored); the packed link is still character for character the site's; a new case shows a session and device notes stay out of a packed link. The two comparisons were changed to follow the site's new contract, not loosened: they failed against the re-copied site until the app matched it. `packages/core` 136 tests, format, lint, typecheck and the vendor `--check` pass.
+- **Needs Alec:** nothing.
+- **Native:** none.
