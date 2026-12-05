@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Publish an update to production builds
         # Same as release.yml's preview update: export the profile's env (eas update doesn't
         # read eas.json's), and pass the message through an env var so quotes can't break it.

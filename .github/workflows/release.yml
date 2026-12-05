@@ -83,7 +83,7 @@ jobs:
           node-version: 22
           cache: npm
       - if: env.HAS_EXPO_TOKEN == 'true' && steps.gate.outputs.publish == 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Publish an update to preview builds
         if: env.HAS_EXPO_TOKEN == 'true' && steps.gate.outputs.publish == 'true'
         # eas-cli 25 refuses --non-interactive without --environment. The commit's first line
@@ -114,7 +114,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Build on EAS
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
