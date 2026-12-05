@@ -11,7 +11,9 @@ import {
   backfillCalls,
   backfillPlan,
   boardPid,
+  importLink,
   importMove,
+  linkData,
   leaguesFromMine,
   packMove,
   readBoard,
@@ -217,7 +219,7 @@ describe('GIVEN a personal link opened in an install with saves of its own', () 
 
         runMove(browser, link.slice(link.indexOf('#')));
         const p = unpackMove(link);
-        if (p) importMove(app, p, () => 0);
+        if (p) importLink(app, p, () => 0);
         expect(withoutMovedAt(app.dump())).toEqual(withoutMovedAt(browser.dump()));
       }
     });
@@ -229,6 +231,11 @@ describe('GIVEN a personal link opened in an install with saves of its own', () 
         const d: Record<string, unknown> = saves(g, ids);
         if (g.chance(0.2)) d['digi.aid.prev'] = JSON.stringify([uuid(g)]);
         if (g.chance(0.1)) d.odd = g.chance(0.5) ? 5 : '"str"';
+        // Keys a link must never bring (5 Dec 2026): both sides must ignore them.
+        if (g.chance(0.3)) d['noodle-sync-auth'] = '{"access_token":"x","refresh_token":"y"}';
+        if (g.chance(0.2)) d['digi.optout'] = '1';
+        if (g.chance(0.2)) d[BOARD_KEY] = JSON.stringify(boardState(g));
+        if (g.chance(0.2)) d['digi.aid'] = g.chance(0.5) ? uuid(g) : 'not-an-id';
         const b = g.chance(0.8)
           ? {
               pid: g.chance(0.9) ? uuid(g) : 'not-an-id',
@@ -249,7 +256,7 @@ describe('GIVEN a personal link opened in an install with saves of its own', () 
         const browser = new WebStorage(here);
         const app = new WebStorage(here);
         runMove(browser, hash);
-        importMove(app, unpackMove(`https://dailynoodle.co.uk/board.html${hash}`)!, () => 0);
+        importLink(app, unpackMove(`https://dailynoodle.co.uk/board.html${hash}`)!, () => 0);
         expect(withoutMovedAt(app.dump())).toEqual(withoutMovedAt(browser.dump()));
       }
     });
@@ -303,7 +310,7 @@ describe('GIVEN a personal link opened in an install with saves of its own', () 
       const browser = new WebStorage({ 'digi-link-v1': JSON.stringify(here) });
       const app = new WebStorage({ 'digi-link-v1': JSON.stringify(here) });
       runMove(browser, hash);
-      importMove(app, unpackMove(`https://dailynoodle.co.uk/board.html${hash}`)!, () => 0);
+      importLink(app, unpackMove(`https://dailynoodle.co.uk/board.html${hash}`)!, () => 0);
       expect(app.dump()).toEqual(browser.dump());
     }
     // And the rules themselves, so a site change can't make both wrong together.
@@ -341,7 +348,7 @@ describe('GIVEN a personal link opened in an install with saves of its own', () 
       const browser = new WebStorage({ 'digi-tally-v1': JSON.stringify(here) });
       const app = new WebStorage({ 'digi-tally-v1': JSON.stringify(here) });
       runMove(browser, hash);
-      importMove(app, unpackMove(`https://dailynoodle.co.uk/board.html${hash}`)!, () => 0);
+      importLink(app, unpackMove(`https://dailynoodle.co.uk/board.html${hash}`)!, () => 0);
       expect(app.dump()).toEqual(browser.dump());
     }
     const a = new WebStorage({ 'digi-tally-v1': JSON.stringify(cases[0]![0]) });
@@ -392,6 +399,28 @@ describe('GIVEN an install’s saves and board', () => {
       });
       const link = packMove(store, [...store.m.keys()], { pid: uuid(rng(1)) });
       expect(unpackMove(link)!.d).toEqual({ 'digi-mini-v1': '{"v":1}' });
+    });
+
+    it('THEN a sign-in session and the install’s own notes stay out of it, and a link bringing them is ignored (5 Dec 2026)', () => {
+      const store = new WebStorage({
+        'digi-mini-v1': '{"v":1}',
+        'digi-yarn-v1': '{"best":7}',
+        'noodle-lab-votes-v1': '{"tilt":true}',
+        'noodle-sync-auth': '{"access_token":"secret"}',
+        'noodle-lab-voter': 'x',
+        'noodle-board-hidden-v1': '{}',
+      });
+      const link = packMove(store, [...store.m.keys()], { pid: uuid(rng(1)) });
+      expect(Object.keys(unpackMove(link)!.d).sort()).toEqual([
+        'digi-mini-v1',
+        'digi-yarn-v1',
+        'noodle-lab-votes-v1',
+      ]);
+      const fresh = new WebStorage({});
+      const bad = { 'noodle-sync-auth': '{"access_token":"x"}', 'digi.optout': '1', anything: '1' };
+      importLink(fresh, { v: 1, d: { ...bad, 'digi-path-v1': '{"v":1}' } }, () => 0);
+      expect([...fresh.m.keys()]).toEqual(['digi-path-v1']);
+      expect(linkData({ 'digi.aid': 'not-an-id', 'digi-mini-v1': 5 })).toEqual({});
     });
   });
 
