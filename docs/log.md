@@ -1772,3 +1772,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Why (Alec):** no puzzle count in the copy, in case the number changes.
 - **What:** standfirst "Short puzzles, new every morning. Free, no adverts, no account."; first point "A new set every day" (was "Nine a day"). The nine-square glyph stays as an icon.
 - **Tests:** welcome 18/18; the Play screenshot 1 is retaken from this branch (play-light, play-dark).
+
+## 5 Dec 2026 — Release jobs install without scripts (security review, not a WP)
+
+- **Why:** the jobs that publish over-the-air updates ran `npm ci`, so any dependency's install script ran in the same job that later holds `EXPO_TOKEN`. The site's workflows already install with `--ignore-scripts`.
+- **What:** `release.yml` (both jobs) and `update-production.yml` now run `npm ci --ignore-scripts`. CI, the emulator and the replays are unchanged: they hold no publishing secret.
+- **Proved:** from a fresh `npm ci --ignore-scripts`, `npx expo export --platform android` builds the production bundle (6.6 MB Hermes bytecode), and format, lint, typecheck and the full jest suite pass (242 suites, 2,297 tests).
+- **Needs Alec:** nothing. If a future dependency needs its install script to bundle, the update job will fail at the export step rather than publish something wrong.
+- **Native:** none.
