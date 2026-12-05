@@ -18,6 +18,7 @@ export function fakeClient(
 ) {
   let session: unknown = opts.email ? { user: { email: opts.email }, access_token: 'a' } : null;
   const listeners = new Set<Listener>();
+  let spent = false;
   const remote: Record<string, unknown> = { ...(opts.remote ?? {}) };
   const calls: { fn: string; args: unknown }[] = [];
   // Revisions as sync.saves keeps them: every stored key starts at 1; each write takes the next.
@@ -43,6 +44,21 @@ export function fakeClient(
         if (token !== '123456')
           return { data: {}, error: { message: 'Token has expired or is invalid' } };
         session = { user: { email }, access_token: 'code' };
+        emit('SIGNED_IN');
+        return { data: { session }, error: null };
+      }),
+      // The code in the sign-in link (PKCE, 5 Dec 2026): GOOD is redeemed once; NOKEY is a link this
+      // phone never asked for; anything else has expired.
+      exchangeCodeForSession: jest.fn(async (code: string) => {
+        if (code === 'NOKEY')
+          return {
+            data: {},
+            error: { message: 'PKCE code verifier not found in storage.' },
+          };
+        if (code !== 'GOOD' || spent)
+          return { data: {}, error: { message: 'Flow state has expired' } };
+        spent = true;
+        session = { user: { email: 'alec@example.com' }, access_token: 'from-code' };
         emit('SIGNED_IN');
         return { data: { session }, error: null };
       }),

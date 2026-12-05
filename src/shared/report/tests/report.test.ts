@@ -38,6 +38,7 @@ describe('GIVEN the error log', () => {
     expect(scrub('dailynoodle://auth#access_token=abc&x=1')).toBe(
       'dailynoodle://auth#access_token=[token]&x=1',
     );
+    expect(scrub('dailynoodle://auth?code=abc123')).toBe('dailynoodle://auth?code=[token]');
   });
 
   it('WHEN the player has opted out, or the saves are not read yet THEN nothing is sent', () => {
