@@ -1772,3 +1772,20 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Why (Alec):** no puzzle count in the copy, in case the number changes.
 - **What:** standfirst "Short puzzles, new every morning. Free, no adverts, no account."; first point "A new set every day" (was "Nine a day"). The nine-square glyph stays as an icon.
 - **Tests:** welcome 18/18; the Play screenshot 1 is retaken from this branch (play-light, play-dark).
+
+## 5 Dec 2026 — Release jobs install without scripts (security review, not a WP)
+
+- **Why:** the jobs that publish over-the-air updates ran `npm ci`, so any dependency's install script ran in the same job that later holds `EXPO_TOKEN`. The site's workflows already install with `--ignore-scripts`.
+- **What:** `release.yml` (both jobs) and `update-production.yml` now run `npm ci --ignore-scripts`. CI, the emulator and the replays are unchanged: they hold no publishing secret.
+- **Proved:** from a fresh `npm ci --ignore-scripts`, `npx expo export --platform android` builds the production bundle (6.6 MB Hermes bytecode), and format, lint, typecheck and the full jest suite pass (242 suites, 2,297 tests).
+- **Needs Alec:** nothing. If a future dependency needs its install script to bundle, the update job will fail at the export step rather than publish something wrong.
+- **Native:** none.
+
+## 5 Dec 2026 — Sign-in link only completes on the phone that asked (security review, not a WP)
+
+- **Why:** the emailed link came back to `dailynoodle://auth#access_token=…` carrying the whole session. On Android any app can register `dailynoodle://`, so another app on the phone could have read it; and any link of that shape signed the app into whatever account it named.
+- **What:** `authClient` uses Supabase's PKCE flow. The link now returns `dailynoodle://auth?code=…`; `completeLink` redeems the code once (`exchangeCodeForSession`) with the secret kept in the secure store when the link was asked for. A link that carries a session is refused. New line `AUTH_WORDS.otherPhone` for a link this phone didn't ask for (another phone, an older email, or asked for before this update): it points to the newest email and the typed code. Error reports scrub `code=` as they do tokens. ADR-002 updated. The typed code, the website's sign-in and the redirect address Supabase allows (`dailynoodle://auth`) are unchanged.
+- **Tests proved:** the client asks for the code flow; a link with a code signs in and goes to Account; the same link handled twice redeems once; a session-carrying link and a code with no secret sign nobody in and show the new line; expired, offline, not-a-link and no-sync cases keep their words; the 15-second wait still applies. `npm run check` green locally (242 suites, 2,297 tests).
+- **Not proved here:** the real email round trip. No test may touch live Supabase, so the first real sign-in by link must be tried on a phone on the preview channel before a production update: ask for a link, open it on the same phone (signs in), then open an older email's link (refused, with the new line) and type a code (signs in).
+- **Needs Alec:** that phone check, then the production update when he chooses. One-off effect: a link asked for before the update and opened after it is refused; asking again or typing the code works.
+- **Native:** none. JS only; ships over the air.

@@ -53,15 +53,17 @@ describe('GIVEN a build’s settings', () => {
 });
 
 describe('GIVEN a link that opened the app', () => {
-  it('THEN a sign-in link gives its tokens', () => {
+  it('THEN a sign-in link gives its one-use code', () => {
+    expect(readAuthLink('dailynoodle://auth?code=C1')).toEqual({ ok: true, code: 'C1' });
+    expect(
+      readAuthLink('exp+daily-noodle://expo-development-client/--/auth?code=C1&x=1#frag'),
+    ).toEqual({ ok: true, code: 'C1' });
+  });
+  it('THEN a link carrying a session itself is refused as stale (5 Dec 2026: anyone can make one)', () => {
     expect(
       readAuthLink('dailynoodle://auth#access_token=A&refresh_token=R&type=magiclink'),
-    ).toEqual({ ok: true, access_token: 'A', refresh_token: 'R' });
-    expect(
-      readAuthLink(
-        'exp+daily-noodle://expo-development-client/--/auth#access_token=A&refresh_token=R',
-      ),
-    ).toEqual({ ok: true, access_token: 'A', refresh_token: 'R' });
+    ).toEqual({ ok: false, stale: true });
+    expect(readAuthLink('dailynoodle://auth#access_token=A')).toEqual({ ok: false, stale: true });
   });
   it('THEN an expired link gives Supabase’s reason', () => {
     expect(

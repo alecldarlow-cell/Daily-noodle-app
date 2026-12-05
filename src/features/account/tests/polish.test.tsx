@@ -113,8 +113,8 @@ describe('GIVEN the sign-in screen is waiting', () => {
       jest.useFakeTimers();
       try {
         const { client, raw } = fakeClient();
-        raw.auth.setSession.mockImplementation(() => new Promise(() => {}));
-        mockUrl = 'dailynoodle://auth#access_token=A&refresh_token=R';
+        raw.auth.exchangeCodeForSession.mockImplementation(() => new Promise(() => {}));
+        mockUrl = 'dailynoodle://auth?code=SLOW';
         await render(<AuthLinkScreen client={client} waitMs={15_000} />);
         await act(async () => jest.advanceTimersByTime(14_000));
         expect(screen.queryByTestId('auth-error')).toBeNull();

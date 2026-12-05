@@ -11,6 +11,8 @@ export const AUTH_WORDS = {
   wrong: 'Something went wrong. Please try again.',
   codeShape: 'Type the code from the email: just its numbers.',
   badCode: 'That code is wrong or has expired. Use the newest email, or send a new one.',
+  otherPhone:
+    'That link doesn’t match this phone’s latest request. Open the newest email on the phone you asked from, or type its code instead.',
 } as const;
 
 /** A failure already in the house's words (the email check, "not available in this build"). */
@@ -31,6 +33,18 @@ export function authMessage(raw: string | null | undefined): string {
     return AUTH_WORDS.expired;
   if (/email/.test(m) && /invalid|valid|format/.test(m)) return AUTH_WORDS.badEmail;
   return AUTH_WORDS.wrong;
+}
+
+/**
+ * The house's line when the link's code can't be redeemed (5 Dec 2026): no secret for it on
+ * this phone (asked for on another phone, by an older version, or an earlier email), which
+ * Supabase reports as a missing verifier, a challenge that doesn't match or an unknown flow.
+ */
+export function linkMessage(raw: string | null | undefined): string {
+  const m = (raw ?? '').toLowerCase();
+  if (/verifier|code challenge|flow state|auth code/.test(m) && !/expired/.test(m))
+    return AUTH_WORDS.otherPhone;
+  return authMessage(raw);
 }
 
 /** What to show for any failure: our own words as they are, anything else by its kind. */
