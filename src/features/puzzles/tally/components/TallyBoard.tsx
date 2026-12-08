@@ -4,10 +4,11 @@ import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native'
 import { useRecapWidth } from '@/shared/finish-sheet';
 import { FONT, usePuzzleTokens } from '@/shared/theme';
 
-import { cellLabel, label, opSign, view, type CellView, type TallyState } from '../model';
+import { cellLabel, label, view, type CellView, type Op, type TallyState } from '../model';
 import { ON_YELLOW, tallyColors, type TallyColors } from './colors';
 
-const EDGE = 2.5;
+/** A cage wall: 4pt since 8 Dec 2026 (was 2.5), in the board's bright `wall` colour. */
+export const EDGE = 4;
 /** The lines inside a cage: a full point, so they read on a phone (a hairline all but vanished). */
 const INNER = 1;
 
@@ -89,6 +90,50 @@ function CageLines({
   );
 }
 
+/** The sign's box, in points. */
+const SIGN = 15;
+const BAR = 2.6;
+const DOT = 3.8;
+
+/**
+ * A cage's sign, drawn rather than typed (Alec, 8 Dec 2026, option B): in the app's typeface the
+ * ÷ dots were so small at clue size that a player read ÷ as +. Bars and dots of the same weight;
+ * ÷ is a full-width bar with two dots standing well clear of it, × is the + turned. The cell's
+ * accessibility label still says the sign (`cellLabel`), so nothing is lost to a screen reader.
+ */
+export function OpSign({ op, color }: { op: Exclude<Op, '='>; color: string }) {
+  const bar = { backgroundColor: color, borderRadius: BAR / 2, position: 'absolute' as const };
+  const across = <View style={[bar, { left: 0, right: 0, top: (SIGN - BAR) / 2, height: BAR }]} />;
+  const down = <View style={[bar, { top: 0, bottom: 0, left: (SIGN - BAR) / 2, width: BAR }]} />;
+  const dot = (top: number) => (
+    <View
+      style={{
+        position: 'absolute',
+        top,
+        left: (SIGN - DOT) / 2,
+        width: DOT,
+        height: DOT,
+        borderRadius: DOT / 2,
+        backgroundColor: color,
+      }}
+    />
+  );
+  return (
+    <View
+      testID={`tally-sign-${op === '+' ? 'add' : op === '-' ? 'sub' : op === '*' ? 'mul' : 'div'}`}
+      style={[styles.sign, op === '*' ? styles.turned : null]}>
+      {across}
+      {op === '+' || op === '*' ? down : null}
+      {op === '/' ? (
+        <>
+          {dot(0)}
+          {dot(SIGN - DOT)}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
 interface SquareProps {
   i: number;
   state: TallyState;
@@ -123,11 +168,7 @@ function Square({ i, state, cell, size, tc, onCell }: SquareProps) {
             {cell.clue.t}
           </Text>
           {cell.clue.op !== '=' ? (
-            <Text
-              maxFontSizeMultiplier={1.2}
-              style={[styles.clueOp, { color: clueBase ?? (cell.sel ? ON_YELLOW.sign : tc.sign) }]}>
-              {opSign(cell.clue.op)}
-            </Text>
+            <OpSign op={cell.clue.op} color={clueBase ?? (cell.sel ? ON_YELLOW.sign : tc.sign)} />
           ) : null}
         </View>
       ) : null}
@@ -170,13 +211,12 @@ export const TallyBoard = memo(function TallyBoard({
   side: number;
   onCell: (i: number) => void;
 }) {
-  const pt = usePuzzleTokens();
   const tc = tallyColors(useColorScheme() === 'dark');
   const cells = view(state);
   const size = (side - 6) / state.n;
   return (
     <View
-      style={[styles.grid, { width: side, borderColor: pt.line, backgroundColor: pt.line }]}
+      style={[styles.grid, { width: side, borderColor: tc.wall, backgroundColor: tc.wall }]}
       testID="tally-board">
       {Array.from({ length: state.n }, (_, r) => (
         <View key={r} style={styles.row}>
@@ -196,7 +236,7 @@ export const TallyBoard = memo(function TallyBoard({
           })}
         </View>
       ))}
-      <CageLines cells={cells} n={state.n} size={size} ink={pt.line} soft={tc.lineSoft} />
+      <CageLines cells={cells} n={state.n} size={size} ink={tc.wall} soft={tc.gridSoft} />
     </View>
   );
 });
@@ -251,14 +291,15 @@ const styles = StyleSheet.create({
   cell: { alignItems: 'center', justifyContent: 'center' },
   clue: {
     position: 'absolute',
-    top: 3,
-    left: 5,
+    top: 5,
+    left: 6,
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 1,
+    alignItems: 'center',
+    gap: 4,
   },
-  clueNum: { fontFamily: FONT.display, fontSize: 15 },
-  clueOp: { fontFamily: FONT.display, fontSize: 19, lineHeight: 19 },
+  clueNum: { fontFamily: FONT.display, fontSize: 18, lineHeight: 20, includeFontPadding: false },
+  sign: { width: SIGN, height: SIGN },
+  turned: { transform: [{ rotate: '45deg' }, { scale: 0.9 }] },
   val: { includeFontPadding: false },
   notes: {
     position: 'absolute',
