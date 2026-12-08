@@ -1796,6 +1796,7 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Native:** none. JS only; ships over the air.
 
 ## 8 Dec 2026 — Tally: drawn signs and clearer cage walls (Alec's option B)
+
 - **Why:** a player read a cage's ÷ as + (the typeface's dots are tiny at clue size), and in dark mode the cage walls (#4A5066) were barely brighter than the lines inside cages (#3A3F52). Alec chose option B from four mocks: bold walls, drawn signs.
 - **What:** `TallyBoard.tsx` `OpSign` draws + − × ÷ as bars and dots in a 15pt box (÷ a full-width bar with two 3.8pt dots well clear of it; × the + turned); clue number 18 (was 15). Walls `EDGE` 4 (was 2.5) in Tally's new `wall` colour (#141726 light, #D5D9E6 dark); lines inside cages in the new `gridSoft` (#E2E5EC / #2E3346). `lineSoft` is unchanged (keypad borders). The finish recap is unchanged. Site: dailynoodle#272 (same look in `engines/tally.css`).
 - **Tests:** new `tally/tests/TallyBoard.test.tsx` (sign shapes, colours in both modes, labels still say the sign); `pagePolish.test.tsx`'s wall length now reads `EDGE` (changed with the behaviour). `npm run check` green (2,298 tests).
