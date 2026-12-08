@@ -119,9 +119,10 @@ describe('GIVEN a Link not yet played', () => {
       expect(screen.getByTestId('finish-title')).toHaveTextContent('Linked');
       expect(screen.getAllByTestId(/^guess-(g\d|x)$/)).toHaveLength(5);
       expect(screen.getByTestId('guess-x')).toBeOnTheScreen();
-      expect(
-        screen.getByText('All four groups with one mistake. Weapons caught you out.'),
-      ).toBeOnTheScreen();
+      // The note gives the solve time on a win (Alec, 8 Dec 2026, as the site).
+      expect(screen.getByTestId('finish-note')).toHaveTextContent(
+        /^All four groups in 0:\d\d, with one mistake\. Weapons caught you out\.$/,
+      );
       expect(await sharedLine()).toMatch(/^🔗 Link #78, 25 Oct — 🟩❌🟦🟨⬛ · 0:\d\d$/);
       expect(screen.getByTestId('link-recap')).toBeOnTheScreen();
       expect(screen.queryByText('Play again (not recorded)')).toBeNull();

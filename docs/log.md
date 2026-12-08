@@ -1787,3 +1787,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **PR:** #304. `npm run check` green locally (2,293 tests, 98.5% lines); CI `check` green.
 - **Native:** none. JS only; ships over the air.
 - **Needs Alec:** merge #304 (my merge was blocked in this session), then run Update production when he wants it out.
+
+## 8 Dec 2026 — Link's finish note gives the time (Alec's screenshot of Link 122)
+
+- **Why:** Link's gold star is "no mistakes, under 1:00", but the sheet never showed the time: its result is the guess squares, and the sheet uses only the day-streak stat. Alec picked "in the note line".
+- **What:** `finishNote` takes the shown time; on a win it reads "All four groups, no mistakes, in 0:42." / "All four groups in 1:05, with one mistake. X caught you out." Fresh and reopened (`commitFinish`, `reopenInfo`). A loss is unchanged. Same on the site (dailynoodle #271, merged first, so the Link replay matches).
+- **Tests:** new model test (win with and without mistakes, loss, no time); `play.test.ts` and `LinkScreen.test.tsx` note expectations changed deliberately to the new wording. `npm run check` green locally (2,294 tests, 98.5% lines).
+- **Native:** none. JS only; ships over the air.

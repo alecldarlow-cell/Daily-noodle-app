@@ -572,8 +572,12 @@ export function guessSquares(guesses: unknown[]): number[] {
     .map((x) => (right(x) ? x[0]! : 0));
 }
 
-/** The sheet's one line (finishSheet's note). */
-export function finishNote(p: LinkPuzzle, guesses: unknown[], win: boolean): string {
+/**
+ * The sheet's one line (finishSheet's note). A win gives the time shown ("0:42"), as the
+ * site does from 8 Dec 2026 (Alec): Link's gold is "no mistakes, under 1:00", and the
+ * result is the squares, so nothing else on the sheet says it.
+ */
+export function finishNote(p: LinkPuzzle, guesses: unknown[], win: boolean, time = ''): string {
   const gs = guesses.filter((x): x is number[] => Array.isArray(x) && x.length === 4);
   const wrong = gs.filter((x) => !right(x));
   const found = gs.filter(right).length;
@@ -584,10 +588,11 @@ export function finishNote(p: LinkPuzzle, guesses: unknown[], win: boolean): str
   const caught = worst ? ` ${p.groups.find((g) => g.rank === +worst)!.name} caught you out.` : '';
   const nm = wrong.length;
   const m = nm === 1 ? 'one mistake' : `${nm} mistakes`;
+  const tm = time.trim();
   return win
     ? nm
-      ? `All four groups with ${m}.${caught}`
-      : 'All four groups, no mistakes.'
+      ? `All four groups${tm ? ` in ${tm},` : ''} with ${m}.${caught}`
+      : `All four groups, no mistakes${tm ? `, in ${tm}` : ''}.`
     : `You found ${found === 1 ? 'one group' : `${['no', 'one', 'two', 'three'][found]} groups`} of four.${caught}`;
 }
 
