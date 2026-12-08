@@ -1780,3 +1780,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Proved:** from a fresh `npm ci --ignore-scripts`, `npx expo export --platform android` builds the production bundle (6.6 MB Hermes bytecode), and format, lint, typecheck and the full jest suite pass (242 suites, 2,297 tests).
 - **Needs Alec:** nothing. If a future dependency needs its install script to bundle, the update job will fail at the export step rather than publish something wrong.
 - **Native:** none.
+
+## 8 Dec 2026 — control strip row spacing (Tally 45 screenshot)
+
+- **What:** Alec's phone showed Tally's keys, Notes/Erase/Undo and message flush together. Players set `gap: 10` on `ControlStrip`, but that only reached the strip's one child (the controls box). The gap now sits on the controls box (`STRIP_GAP` = 10), fixing Tally, Doku, Mini, Path and Sweep at once. Mini's board is about 10 shorter as a result.
+- **PR:** #304. `npm run check` green locally (2,293 tests, 98.5% lines); CI `check` green.
+- **Native:** none. JS only; ships over the air.
+- **Needs Alec:** merge #304 (my merge was blocked in this session), then run Update production when he wants it out.
