@@ -11,6 +11,9 @@ import { PRIMARY_H } from '../Button/Button';
  */
 export const STRIP_H = 168;
 
+/** The space between the rows a player puts in the strip (keys, tools, message). */
+export const STRIP_GAP = 10;
+
 /**
  * A player's controls, at the shared height: `children` at the top (a slider, a letter
  * bank, a keyboard) and, when the puzzle has one, its main action as the bottom 52.
@@ -49,7 +52,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  controls: { justifyContent: 'center' },
+  // The gap goes here, between the player's own rows: a gap on the strip itself only
+  // spaces the controls from the action, so keypad, tools and message sat flush (Tally 45).
+  controls: { justifyContent: 'center', gap: STRIP_GAP },
   // Grow to fill the strip, never shrink below the controls (flex: 1 let a tall bank or
   // keyboard spill over the board instead of making the strip taller).
   whole: { flexGrow: 1 },

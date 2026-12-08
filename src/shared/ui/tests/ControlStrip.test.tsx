@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
-import { ControlStrip, PRIMARY_H, STRIP_H } from '@/shared/ui';
+import { ControlStrip, PRIMARY_H, STRIP_GAP, STRIP_H } from '@/shared/ui';
 
 const flat = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style);
 
@@ -35,6 +35,19 @@ describe('GIVEN the shared control strip (#196)', () => {
       expect(flat('s-controls').flexGrow).toBe(1);
       expect(flat('s-controls').flex).toBeUndefined(); // flex: 1 let tall controls spill over the board
       expect(flat('s').minHeight).toBe(STRIP_H);
+    });
+  });
+  describe('WHEN a player puts several rows in it (keys, tools, a message)', () => {
+    it('THEN the rows are spaced apart, not flush', async () => {
+      await render(
+        <ControlStrip testID="s">
+          <Text>keys</Text>
+          <Text>tools</Text>
+          <Text>message</Text>
+        </ControlStrip>,
+      );
+      expect(STRIP_GAP).toBe(10);
+      expect(flat('s-controls').gap).toBe(STRIP_GAP);
     });
   });
 });
