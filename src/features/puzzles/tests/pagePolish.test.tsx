@@ -15,7 +15,7 @@ import { borders15 } from '../borders/tests/fixtures';
 import { PathBoard } from '../path/components/PathBoard';
 import { endMark, init as pathInit } from '../path/model';
 import { path92 } from '../path/tests/fixtures';
-import { cageLines } from '../tally/components/TallyBoard';
+import { cageLines, EDGE } from '../tally/components/TallyBoard';
 import { init as tallyInit, view } from '../tally/model';
 import { tally1 } from '../tally/tests/fixtures';
 
@@ -64,7 +64,8 @@ describe('GIVEN a Tally board’s lines', () => {
     expect(new Set(walls.map((w) => w.key)).size).toBe(walls.length);
     for (const w of walls) {
       const long = Math.max(w.width, w.height);
-      expect(long).toBe(size + 2.5);
+      // EDGE is 4 since 8 Dec 2026 (Alec, option B: clearer cages); 2.5 before
+      expect(long).toBe(size + EDGE);
       // a wall's thick axis is centred on a grid line
       const across = w.width < w.height ? w.left + w.width / 2 : w.top + w.height / 2;
       expect(across % size).toBeCloseTo(0);
