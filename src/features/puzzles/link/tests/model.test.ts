@@ -446,6 +446,26 @@ describe('GIVEN the finish sheet’s words', () => {
     ).toMatch(/^You found two groups/);
   });
 
+  it('THEN a win gives the time shown, as the site (gold is "no mistakes, under 1:00")', () => {
+    const clean = [
+      [1, 1, 1, 1],
+      [2, 2, 2, 2],
+    ];
+    const slip = [
+      [1, 1, 1, 1],
+      [2, 2, 3, 3],
+      [2, 2, 2, 2],
+    ];
+    expect(finishNote(p, clean, true, '0:42')).toBe('All four groups, no mistakes, in 0:42.');
+    expect(finishNote(p, slip, true, '1:05')).toBe(
+      'All four groups in 1:05, with one mistake. Weapons caught you out.',
+    );
+    // WHEN the round was lost THEN the time stays off the note
+    expect(finishNote(p, slip, false, '2:10')).not.toMatch(/2:10/);
+    // WHEN there is no time THEN the line is as before
+    expect(finishNote(p, clean, true, ' ')).toBe('All four groups, no mistakes.');
+  });
+
   it('THEN the squares are one per four-tile guess, the rank or a miss', () => {
     expect(guessSquares([[1, 1, 1, 1], [1, 2, 1, 1], [3, 3], 'x', [4, 4, 4, 4]])).toEqual([
       1, 0, 4,

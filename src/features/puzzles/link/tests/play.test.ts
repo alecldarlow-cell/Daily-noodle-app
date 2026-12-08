@@ -66,7 +66,8 @@ describe('GIVEN a Link just won', () => {
         best: 4,
       });
       expect(f.share).toBe('🔗 Link #78, 25 Oct — 🟩🟦🟨⬛ · 1:05 · 🔥4');
-      expect(f.note).toBe('All four groups, no mistakes.');
+      // The note gives the time on a win (Alec, 8 Dec 2026, as the site): gold is timed.
+      expect(f.note).toBe('All four groups, no mistakes, in 1:05.');
       expect(JSON.parse(kv.getItem(SAVE_KEY)!).done['DP·LINK·0078']).toEqual({
         o: 'win',
         t: '01:05',
