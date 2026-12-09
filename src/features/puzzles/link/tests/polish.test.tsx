@@ -7,6 +7,7 @@ import { puzzleTokensFor } from '@/shared/theme';
 import { mockSite, renderWithProviders } from '@/shared/testing';
 
 import { boardFont, TILE_PAD } from '../components/LinkBoard';
+import { lineWidth, TILE_SPACING } from '../tileFit';
 import { useBoardColors } from '../components/LinkParts';
 import { LinkScreen } from '../components/LinkScreen';
 import { useAnnounce } from '../hooks/announce';
@@ -270,8 +271,10 @@ describe('GIVEN the one tile font size (link.js fitFont)', () => {
   it('THEN a seven-letter word (DENMARK, CLICHED) clears the tile edge by TILE_PAD on a 360 pt phone', () => {
     const tileW = 78; // (360 − 24 screen padding − 3 gaps of 8) / 4
     const f = boardFont(['DENMARK', 'CLICHED', 'GLACIER', 'ICELAND'], tileW);
-    expect(0.72 * 7 * f + 0.3 * 7 + 2 * TILE_PAD).toBeLessThanOrEqual(tileW + 1); // at the 12 pt floor; past it the text shrinks on its own
-    expect(TILE_PAD).toBeGreaterThanOrEqual(8);
+    // Measured, not the old 0.72 em estimate: the semi-condensed face is narrower (9 Dec 2026).
+    for (const w of ['DENMARK', 'CLICHED', 'GLACIER', 'ICELAND'])
+      expect(lineWidth(w, f, TILE_SPACING) + 2 * TILE_PAD).toBeLessThanOrEqual(tileW + 0.01);
+    expect(TILE_PAD).toBeGreaterThanOrEqual(6); // link.js fitFont's room; 8 until 9 Dec 2026
   });
   it('THEN before the board is measured it is 15 pt, and at a large text size it leaves room for it', () => {
     expect(boardFont(['AXE'], 0)).toBe(15);
@@ -279,8 +282,9 @@ describe('GIVEN the one tile font size (link.js fitFont)', () => {
     expect(boardFont(['AXE'], 80, 2)).toBeCloseTo(18);
     // #254 (29 Nov 2026): large text makes a long-word board bigger, never smaller; its
     // 12 pt floor scales with the text size. Until then it was drawn at the same 12 pt.
-    expect(boardFont(['MARROW', 'KOHLRABI'], 80, 1.3) * 1.3).toBeCloseTo(12 * 1.3);
-    expect(boardFont(['MARROW', 'KOHLRABI'], 80)).toBeCloseTo(12);
+    // A 64 pt tile: at its floor (an 80 pt one has sat above it since 9 Dec 2026).
+    expect(boardFont(['MARROW', 'KOHLRABI'], 64, 1.3) * 1.3).toBeCloseTo(12 * 1.3);
+    expect(boardFont(['MARROW', 'KOHLRABI'], 64)).toBeCloseTo(12);
   });
 });
 

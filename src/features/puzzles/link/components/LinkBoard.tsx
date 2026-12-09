@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   },
   lift: { zIndex: 2 },
   bandSlot: { flex: 1, maxHeight: 96, minHeight: 56 },
-  tt: { fontSize: 15, fontFamily: FONT.display, textAlign: 'center', letterSpacing: 0.3 },
+  tt: { fontSize: 15, fontFamily: FONT.tile, textAlign: 'center', letterSpacing: 0 },
   band: {
     flex: 1,
     maxHeight: 96,

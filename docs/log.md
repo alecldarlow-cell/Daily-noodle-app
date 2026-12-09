@@ -1800,3 +1800,26 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Why:** a player read a cage's ÷ as + (the typeface's dots are tiny at clue size), and in dark mode the cage walls (#4A5066) were barely brighter than the lines inside cages (#3A3F52). Alec chose option B from four mocks: bold walls, drawn signs.
 - **What:** `TallyBoard.tsx` `OpSign` draws + − × ÷ as bars and dots in a 15pt box (÷ a full-width bar with two 3.8pt dots well clear of it; × the + turned); clue number 18 (was 15). Walls `EDGE` 4 (was 2.5) in Tally's new `wall` colour (#141726 light, #D5D9E6 dark); lines inside cages in the new `gridSoft` (#E2E5EC / #2E3346). `lineSoft` is unchanged (keypad borders). The finish recap is unchanged. Site: dailynoodle#272 (same look in `engines/tally.css`).
 - **Tests:** new `tally/tests/TallyBoard.test.tsx` (sign shapes, colours in both modes, labels still say the sign); `pagePolish.test.tsx`'s wall length now reads `EDGE` (changed with the behaviour). `npm run check` green (2,298 tests).
+
+## 9 Dec 2026 — Link's tile words bigger: semi-condensed Archivo, tighter tiles (Alec's call)
+
+- **Why:** Alec's screenshot of Link 123 on his phone (411 pt): every tile at the 12 pt floor and
+  MAYFL|OWER, GREYH|OUND broken mid-word. Measured over all 741 Link boards, 58% sat at the floor
+  on his phone. He looked at per-tile sizes and chose to keep one size for the board.
+- **What:** the tile words are Archivo SemiCondensed Bold (`FONT.tile`,
+  `assets/fonts/ArchivoSemiCondensed-Bold.ttf`, the official static from Omnibus-Type/Archivo,
+  OFL as `OFL-Archivo.txt`), no letter spacing (`TILE_SPACING` 0.3 → 0), padding 8 → 6 pt
+  (`TILE_PAD`, link.js `fitFont`'s room). `tileFit.ts`'s advance table is the new face's. One size
+  per board, 12–18 pt, the break ladder and the text-size rules are unchanged. Site:
+  dailynoodle#276 (`font-stretch:87.5%`, no letter spacing).
+- **What it looks like:** Link 123 at 411 pt: 12 → 13.2 pt, every word on one line. All boards at
+  411 pt: typical 12 → 14.4 pt, 1% at the floor (was 58%); at 360 pt, 50% (was 91%); at 320 pt, 84%
+  (was 100%).
+- **Changed tests (for Alec):** they pinned the old face and padding. `longWords.test.tsx`: the
+  advance check reads the new font file; "never smaller at ×2" keeps its 1.2× growth check for
+  boards at their floor and checks never-smaller for the rest; the ×1.3 floor checks (unit and
+  rendered Link 112) run on a 320 pt phone, where Link 112 is still at its floor; WORDSWORTH's
+  three-line case uses a 60 pt tile (was 68). `polish.test.tsx`: the seven-letter check measures
+  the words instead of the 0.72 em estimate, `TILE_PAD ≥ 6` (was 8), and the floor-scaling check
+  uses a 64 pt tile (was 80). No other test changed. `npm run check` green: 2,299 tests, 98.5% lines.
+- **Native:** none. A new font asset and JS; ships over the air.
