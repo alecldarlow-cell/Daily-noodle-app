@@ -6,13 +6,20 @@
  * come as near the tile's edge as the website's tiles do, then breaks onto two lines (three
  * at most), and never shrinks below the floor. Before 3 Dec 2026 it shrank to fit on one
  * line: about 7 pt for PINCUSHION on a 320 pt phone, and at double text every word came
- * out smaller than at normal size.
+ * out smaller than at normal size. Since 9 Dec 2026 (Alec) the words are Archivo
+ * SemiCondensed Bold (FONT.tile) with no letter spacing and 6 pt padding, as the website's
+ * link.css: on his 411 pt phone 58% of boards sat at the 12 pt floor; a typical board is now
+ * about 14.4 pt, with 1% at the floor.
  */
 
 /** The tile text's largest multiple of the phone's text size (as everywhere on the board). */
 export const TILE_SCALE = 1.3;
-/** Room kept clear inside a tile's edge, each side: about a tenth of a phone's tile. */
-export const TILE_PAD = 8;
+/**
+ * Room kept clear inside a tile's edge, each side: the room link.js `fitFont` measures in
+ * (the tile's width less 12 px). Was 8 until 9 Dec 2026, when Alec chose tighter tiles and
+ * the semi-condensed face so long words hold the board bigger.
+ */
+export const TILE_PAD = 6;
 /**
  * The least room kept clear, each side, before a word breaks: the website's tile padding
  * (link.css `.tile{padding:2px 5px}`). Measured words keep it (8 Nov 2026: estimated ones
@@ -22,64 +29,64 @@ export const TILE_EDGE = 5;
 /** The board's smallest and largest tile size at normal text size (link.js searches 12–18). */
 export const TILE_MIN = 12;
 export const TILE_MAX = 18;
-/** A tile word's letter spacing at normal text size. */
-export const TILE_SPACING = 0.3;
+/** A tile word's letter spacing at normal text size: none since 9 Dec 2026 (was 0.3). */
+export const TILE_SPACING = 0;
 /** The most lines a word may take: tiles are at least 56 pt tall. */
 export const MAX_LINES = 3;
 
 /**
- * Archivo Bold's advance widths in em, as assets/fonts/Archivo-Bold.ttf has them (its hmtx
- * table over 1,000 units): the capitals, digits and marks Link's tiles use.
+ * Archivo SemiCondensed Bold's advance widths in em, as assets/fonts/ArchivoSemiCondensed-Bold.ttf
+ * has them (its hmtx table over 1,000 units): the capitals, digits and marks Link's tiles use.
  */
 const ADVANCE: Readonly<Record<string, number>> = {
-  A: 0.724,
-  B: 0.722,
-  C: 0.733,
-  D: 0.739,
-  E: 0.683,
-  F: 0.622,
-  G: 0.802,
-  H: 0.754,
-  I: 0.301,
-  J: 0.603,
-  K: 0.725,
-  L: 0.591,
-  M: 0.872,
-  N: 0.754,
-  O: 0.793,
-  P: 0.681,
-  Q: 0.793,
-  R: 0.73,
-  S: 0.679,
-  T: 0.641,
-  U: 0.748,
-  V: 0.694,
-  W: 0.964,
-  X: 0.706,
-  Y: 0.699,
-  Z: 0.653,
-  ' ': 0.196,
-  "'": 0.253,
-  '’': 0.28,
-  '-': 0.333,
-  '&': 0.764,
-  '.': 0.307,
-  ',': 0.307,
-  '!': 0.301,
-  '?': 0.613,
-  '0': 0.595,
-  '1': 0.596,
-  '2': 0.596,
-  '3': 0.596,
-  '4': 0.597,
-  '5': 0.595,
-  '6': 0.596,
-  '7': 0.596,
-  '8': 0.596,
-  '9': 0.595,
+  A: 0.64,
+  B: 0.637,
+  C: 0.654,
+  D: 0.658,
+  E: 0.603,
+  F: 0.544,
+  G: 0.709,
+  H: 0.667,
+  I: 0.274,
+  J: 0.535,
+  K: 0.645,
+  L: 0.524,
+  M: 0.797,
+  N: 0.668,
+  O: 0.706,
+  P: 0.608,
+  Q: 0.706,
+  R: 0.649,
+  S: 0.599,
+  T: 0.573,
+  U: 0.659,
+  V: 0.614,
+  W: 0.87,
+  X: 0.628,
+  Y: 0.623,
+  Z: 0.585,
+  ' ': 0.172,
+  "'": 0.231,
+  '’': 0.251,
+  '-': 0.302,
+  '&': 0.675,
+  '.': 0.272,
+  ',': 0.272,
+  '!': 0.284,
+  '?': 0.542,
+  '0': 0.532,
+  '1': 0.513,
+  '2': 0.532,
+  '3': 0.533,
+  '4': 0.529,
+  '5': 0.534,
+  '6': 0.533,
+  '7': 0.518,
+  '8': 0.529,
+  '9': 0.532,
 };
-/** Anything else counts as wide as Archivo's widest capital (W), so it is never under-measured. */
-export const WIDEST = 0.964;
+/** Anything else counts as wide as the face's widest capital (W), so it is never under-measured. */
+export const WIDEST = 0.87;
 
 /** A text's width in em, unspaced. */
 export function emWidth(text: string): number {

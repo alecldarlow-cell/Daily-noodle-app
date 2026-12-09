@@ -11,6 +11,8 @@
 export const FONT = {
   /** Headlines, the wordmark, the masthead kicker (Archivo 700). */
   display: 'Archivo-Bold',
+  /** Link's tile words (Archivo SemiCondensed 700; the website's font-stretch 87.5%). */
+  tile: 'ArchivoSemiCondensed-Bold',
   /** The monogram and heaviest display text (Archivo 800). */
   displayHeavy: 'Archivo-ExtraBold',
   /** Body copy, standfirsts (Inter 400). */
@@ -34,6 +36,7 @@ export const FONT = {
 /** For expo-font's `useFonts`, keyed by the family names above. */
 export const FONT_FILES = {
   [FONT.display]: require('../../../assets/fonts/Archivo-Bold.ttf') as number,
+  [FONT.tile]: require('../../../assets/fonts/ArchivoSemiCondensed-Bold.ttf') as number,
   [FONT.displayHeavy]: require('../../../assets/fonts/Archivo-ExtraBold.ttf') as number,
   [FONT.body]: require('../../../assets/fonts/Inter-Regular.ttf') as number,
   [FONT.bodySemi]: require('../../../assets/fonts/Inter-SemiBold.ttf') as number,

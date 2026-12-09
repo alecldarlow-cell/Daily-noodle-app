@@ -97,7 +97,7 @@ function expectFits(word: string, size: number, tileW: number, spacing: number) 
   return f;
 }
 
-/** Archivo Bold's advance widths in em, read from the font file's cmap and hmtx tables. */
+/** The tile face's advance widths in em, read from the font file's cmap and hmtx tables. */
 function fontAdvances(file: string, chars: string): Record<string, number> {
   const b = fs.readFileSync(file);
   const at = new Map<string, number>();
@@ -142,12 +142,12 @@ function fontAdvances(file: string, chars: string): Record<string, number> {
   return out;
 }
 
-describe('GIVEN Archivo Bold as the app ships it (assets/fonts/Archivo-Bold.ttf)', () => {
+describe('GIVEN the tile face as the app ships it (assets/fonts/ArchivoSemiCondensed-Bold.ttf, 9 Dec 2026)', () => {
   describe('WHEN its advance widths are read from the font file', () => {
     it('THEN the tile measure has every capital, digit and mark at the font’s own width', () => {
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '’-&.,!?";
       const font = fontAdvances(
-        path.join(__dirname, '../../../../../assets/fonts/Archivo-Bold.ttf'),
+        path.join(__dirname, '../../../../../assets/fonts/ArchivoSemiCondensed-Bold.ttf'),
         chars,
       );
       for (const c of chars) expect(emWidth(c)).toBeCloseTo(font[c]!, 3);
@@ -210,13 +210,17 @@ describe('GIVEN a board and the phone’s text size', () => {
             expect(size).toBeGreaterThanOrEqual(TILE_MIN * textScale(fs) - 0.5 / density);
             last = size;
           }
-          expect(tileSize(words, tileW, 2, density)).toBeGreaterThan(
-            tileSize(words, tileW, 1, density) * 1.2 - 1,
-          );
+          // A board at its floor grows with the floor (#254); one above it (more of them since
+          // the semi-condensed face, 9 Dec 2026) grows until its widest word fills the tile.
+          const normal = tileSize(words, tileW, 1, density);
+          if (normal <= TILE_MIN + 0.5)
+            expect(tileSize(words, tileW, 2, density)).toBeGreaterThan(normal * 1.2 - 1);
+          else expect(tileSize(words, tileW, 2, density)).toBeGreaterThanOrEqual(normal);
         }
     });
     it('THEN a long-word board at its floor is drawn 1.3 times as big (#254: it was the same size)', () => {
-      const tileW = tileOn(TEXT2.phone);
+      // At its floor on a 320 pt phone (on the Pixel 6 it has sat above it since 9 Dec 2026).
+      const tileW = tileOn(SMALL.phone);
       const normal = tileSize(WORDS_112, tileW, 1);
       expect(normal).toBeCloseTo(12);
       expect(tileSize(WORDS_112, tileW, 2)).toBeCloseTo(normal * 1.3);
@@ -313,7 +317,7 @@ describe('GIVEN a word too wide for its tile at the board’s size', () => {
   });
   describe('WHEN it can’t fit on two lines either', () => {
     it('THEN it takes three', () => {
-      const f = expectFits('WORDSWORTH', 15.6, 68, 0.39);
+      const f = expectFits('WORDSWORTH', 15.6, 60, 0.39); // 68 until the semi-condensed face
       expect(f.lines).toBe(3);
     });
   });
@@ -386,11 +390,13 @@ describe('GIVEN Link 112 on the board (the #254 screenshots)', () => {
   });
   describe('WHEN the phone’s text size is 2.0', () => {
     it('THEN every word is bigger than at normal size, none smaller', async () => {
-      const r = await board(fresh(), TEXT2.phone);
+      // On a 320 pt phone, where Link 112 is at its floor (on the Pixel 6 it has sat above it,
+      // and so grows less, since the semi-condensed face of 9 Dec 2026).
+      const r = await board(fresh(), SMALL.phone);
       const normal = tile('THREAD').style.fontSize;
       await r.unmount();
       fontScale.mockReturnValue(2);
-      await board(fresh(), TEXT2.phone);
+      await board(fresh(), SMALL.phone);
       for (const w of WORDS_112) expect(tile(w).style.fontSize).toBeGreaterThan(normal * 1.25);
       expect(tile('THREAD').style.letterSpacing).toBeCloseTo(TILE_SPACING * 1.3);
     });
