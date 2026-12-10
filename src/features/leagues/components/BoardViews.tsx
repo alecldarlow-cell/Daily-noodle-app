@@ -95,7 +95,7 @@ export function DayView({
       )}
       <NotesLine rows={d.not_yet} />
       {d.ranked.length ? (
-        <ShareBtn onPress={() => share(shareDay(type, headline, date, d.ranked, league))} />
+        <ShareBtn onPress={() => share(shareDay(type, headline, date, d.ranked, league), type)} />
       ) : null}
     </View>
   );
@@ -155,7 +155,9 @@ export function OverallView({
         Each puzzle you finish scores 1 point for every player you beat. Equal points: more puzzles
         finished goes first.
       </Text>
-      {d.day.length ? <ShareBtn onPress={() => share(shareAll(date, d.day, league))} /> : null}
+      {d.day.length ? (
+        <ShareBtn onPress={() => share(shareAll(date, d.day, league), 'all')} />
+      ) : null}
     </View>
   );
 }

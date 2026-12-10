@@ -1,18 +1,11 @@
 import { LAB_LABEL, type LabType } from '@noodle/core';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import {
-  AccessibilityInfo,
-  Pressable,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { LabFeedItem } from '@/shared/feed';
 import { Entrance } from '@/shared/motion';
+import { resultShare, shareSheet } from '@/shared/share';
 import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { relDay, useLondonDay } from '@/shared/time';
 import { Chevron, pressable, PuzzleTile, ShareGlyph, PRIMARY_H } from '@/shared/ui';
@@ -73,7 +66,7 @@ export function LabFinishSheet(props: LabFinishSheetProps) {
     if (sharing) return;
     setSharing(true);
     const done = () => setSharing(false);
-    Share.share({ message: `${share}\ndailynoodle.co.uk/${path}` }).then(done, done);
+    void shareSheet(`${share}\ndailynoodle.co.uk/${path}`, resultShare(type, path)).then(done);
   };
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: pt.paper }]} testID="lab-finish">

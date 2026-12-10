@@ -1823,3 +1823,29 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   the words instead of the 0.72 em estimate, `TILE_PAD ≥ 6` (was 8), and the floor-scaling check
   uses a 64 pt tile (was 80). No other test changed. `npm run check` green: 2,299 tests, 98.5% lines.
 - **Native:** none. A new font asset and JS; ships over the air.
+
+## 10 Dec 2026 — Shares and invites are counted (app review of 10 Dec, not a WP)
+
+- **Why:** the review (project doc `claude/app-review-2026-12-10.md`, finding B) found that none of the app's five
+  share points recorded anything, so there was no telling whether the 4 Dec "Can you beat me?" line or league
+  invites are used. The website records them (`engines/finish.js`, `board.html`, `stats.js`). Alec, 10 Dec: "fix please".
+- **What:** new `shared/share` (`shareSheet(message, log)`): opens the phone's share sheet and records the tap as
+  the same anonymous event the website sends, through `appRecorder.event` (so the opt-out stops it too).
+  - Finish sheet and Lab finish sheet: `share_click` {method: 'native', type} on the puzzle's page
+    (`resultShare`), then `share_done` only on an iPhone that says the message went.
+  - League board Share: `board_share` {type: the puzzle type, or 'all'}; league invite (the menu's Invite people,
+    the new league's card, Start and invite): `board_invite` {}; both on `board.html`.
+  - Year card (Stats, switched off by features.json): `share_click` {type: 'year'} on `stats.html`, as stats.js.
+  - Never the message, the league, a nickname or a player id.
+- **Android counts taps only:** React Native's Share always answers "shared" on Android, even when the sheet is
+  closed with nothing sent (reactnative.dev/docs/share, read 10 Dec), so `share_done` there would be a false count.
+  Compare `share_click` between app and website, not `share_done`.
+- **Tests proved:** `shared/share/tests/shareSheet.test.ts` (the tap is recorded before the sheet answers; Android
+  no `share_done`; iPhone shared and dismissed; events with no partner; a sheet that can't open; a recorder that
+  throws; nothing recorded with no log; no message text in what's recorded) and a new `shareEvents.test.tsx` beside
+  each call site (finish sheet, Lab sheet, Leagues: All board, a puzzle's board, Invite people, Start and invite;
+  the year card). No existing test changed.
+- **Also:** `docs/play-listing.md` screenshot upload order: Today first, the welcome last (Alec's OK, 10 Dec).
+- **Needs Alec:** the privacy page's "What is recorded" list has no line for Share and Invite taps (true of the
+  website's own share counts since October, too). A line was proposed in chat; site change first, then this ships.
+- **Native:** none. JS only; ships by Update production.
