@@ -14,6 +14,10 @@ const icons = require('../make-icons') as {
   TILE_TOP: string;
   TILE_BOTTOM: string;
   MARIGOLD: string;
+  DARK_TOP: string;
+  DARK_BOTTOM: string;
+  TINT_BG: string;
+  TINT_DOT: string;
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -191,6 +195,40 @@ describe('GIVEN the app icon', () => {
         expect(inkBox(p, isColour('#1C46C2')).x1).toBe(-1);
       }
     });
+  });
+});
+
+describe('GIVEN an iPhone home screen set to dark or tinted icons (iOS 18+)', () => {
+  it('THEN app.json gives iOS the light, dark and tinted icons, each an opaque 1024 square', () => {
+    expect(appJson.expo.ios.icon).toEqual({
+      light: './assets/images/icon.png',
+      dark: './assets/images/ios-dark.png',
+      tinted: './assets/images/ios-tinted.png',
+    });
+    for (const f of Object.values(appJson.expo.ios.icon))
+      expect(png(f)).toEqual({ w: 1024, h: 1024, colour: 2 });
+  });
+
+  it('THEN dark is the same white noodle and marigold dot, in the same place, on a near-black glow', () => {
+    const light = pixels('assets/images/icon.png');
+    const p = pixels('assets/images/ios-dark.png');
+    expect(near(hex(p.at(0, 0)), icons.DARK_TOP, 3)).toBe(true);
+    expect(near(hex(p.at(p.w - 1, p.h - 1)), icons.DARK_BOTTOM, 3)).toBe(true);
+    expect(inkBox(p, isWhite)).toEqual(inkBox(light, isWhite));
+    expect(inkBox(p, isColour(icons.MARIGOLD))).toEqual(inkBox(light, isColour(icons.MARIGOLD)));
+    expect(inkBox(p, isColour(icons.TILE_TOP)).x1).toBe(-1);
+  });
+
+  it('THEN tinted is greys only: a white noodle and a light grey dot on black', () => {
+    const light = pixels('assets/images/icon.png');
+    const p = pixels('assets/images/ios-tinted.png');
+    let coloured = 0;
+    for (let i = 0; i < p.out.length; i += 4)
+      if (p.out[i] !== p.out[i + 1] || p.out[i + 1] !== p.out[i + 2]) coloured++;
+    expect(coloured).toBe(0);
+    expect(hex(p.at(0, 0))).toBe(icons.TINT_BG);
+    expect(inkBox(p, isWhite)).toEqual(inkBox(light, isWhite));
+    expect(inkBox(p, isColour(icons.TINT_DOT))).toEqual(inkBox(light, isColour(icons.MARIGOLD)));
   });
 });
 
