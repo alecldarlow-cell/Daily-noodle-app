@@ -46,6 +46,8 @@ describe('GIVEN December and a year of results', () => {
       await render(<YearStory onClose={onClose} today={DEC} />);
       const seen = [card()];
       while (screen.queryByTestId('year-next')) {
+        // Every card carries the noodle mark, so a screenshot of any one is branded.
+        expect(screen.getByTestId('year-logo')).toBeOnTheScreen();
         await fireEvent.press(screen.getByTestId('year-next'));
         seen.push(card());
       }

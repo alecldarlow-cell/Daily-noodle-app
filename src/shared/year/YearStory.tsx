@@ -99,7 +99,7 @@ function Bars({
           tone === 'gold'
             ? i === on
               ? INK
-              : 'rgba(21,23,28,0.28)'
+              : '#FFFFFF'
             : i === on
               ? '#0F7A4E'
               : n
@@ -460,9 +460,18 @@ export function YearStory({
           ))}
         </View>
         <View style={styles.top}>
-          <T style={styles.kicker} color={g.fg}>
-            {title}
-          </T>
+          <View style={styles.kick}>
+            {/* The mark on every card, so a screenshot of any one carries it (Alec, 13 Dec 2026). */}
+            <Image
+              source={MARK}
+              style={[styles.logo, slide.colour === 'green' ? styles.logoRing : null]}
+              accessible={false}
+              testID="year-logo"
+            />
+            <T style={styles.kicker} color={g.fg}>
+              {title}
+            </T>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close"
@@ -569,6 +578,9 @@ const styles = StyleSheet.create({
     letterSpacing: 1.4,
     textTransform: 'uppercase',
   },
+  kick: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  logo: { width: 28, height: 28, borderRadius: 7 },
+  logoRing: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.55)' },
   icon: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.3 },
   xBar: { position: 'absolute', width: 20, height: 2.2, borderRadius: 2 },
