@@ -123,6 +123,15 @@ export interface YearCard {
   favourite: { type: PuzzleType; label: string; n: number } | null;
   busiest: string | null;
   bests: { type: PuzzleType; label: string; secs?: number; score?: number }[];
+  /** For the year's story (13 Dec 2026), as the site's dn-stats.js: each month's count, January first. */
+  months: number[];
+  /** The weekday played most (0 = Monday; a tie goes to the earlier day), with every day's count. */
+  weekday: { day: number; n: number; counts: number[] };
+  /** The longest timed solve of the year; the scored types never are one. */
+  nemesis: { type: PuzzleType; label: string; id: string; secs: number; day: string } | null;
+  /** Sweep losses, and Link mistakes in all. */
+  booms: number;
+  slips: number;
 }
 export interface StatsOptions {
   today?: string;
@@ -444,6 +453,23 @@ export function statsYearCard(
       if (v.length) bests.push({ type: t, label: LABEL[t], secs: Math.min(...v) });
     }
   }
+  const months = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const wd = [0, 0, 0, 0, 0, 0, 0];
+  let nem: StatsRow | null = null;
+  let booms = 0;
+  let slips = 0;
+  for (const r of rows) {
+    const d = (r.played || r.date)!;
+    months[+d.slice(5, 7) - 1]!++;
+    wd[(new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7]!++;
+    if (num(r.secs) && r.secs > 0 && (!nem || r.secs > nem.secs!)) nem = r;
+    if (r.type === 'sweep' && r.won === false) booms++;
+    if (r.type === 'link' && num(r.mistakes) && r.mistakes > 0) slips += r.mistakes;
+  }
+  let top = 0;
+  wd.forEach((n, i) => {
+    if (n > wd[top]!) top = i;
+  });
   return {
     year,
     finished: rows.length,
@@ -452,8 +478,31 @@ export function statsYearCard(
     favourite: fav ? { type: fav, label: LABEL[fav], n: count[fav]! } : null,
     busiest,
     bests,
+    months,
+    weekday: { day: top, n: wd[top]!, counts: wd },
+    nemesis: nem
+      ? {
+          type: nem.type,
+          label: LABEL[nem.type],
+          id: nem.id,
+          secs: nem.secs!,
+          day: (nem.played || nem.date)!,
+        }
+      : null,
+    booms,
+    slips,
   };
 }
+
+export const WEEKDAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 
 const MONTHS = [
   'January',

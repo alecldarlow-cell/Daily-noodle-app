@@ -89,6 +89,10 @@ export default function RootLayout() {
                   options={{ headerShown: true, title: '', headerBackTitle: 'Back' }}
                 />
                 <Stack.Screen
+                  name="year"
+                  options={{ headerShown: false, animation: 'fade', gestureEnabled: false }}
+                />
+                <Stack.Screen
                   name="privacy"
                   options={{ headerShown: true, title: 'Privacy', headerBackTitle: 'Back' }}
                 />

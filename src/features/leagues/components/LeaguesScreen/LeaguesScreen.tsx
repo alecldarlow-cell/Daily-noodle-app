@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { FONT, useTokens } from '@/shared/theme';
 import { Screen } from '@/shared/ui';
+import { YearBanner } from '@/shared/year';
 
 import { asksAnything, useLeaguesFlow, type LeaguesParams } from '../../hooks/useLeaguesFlow';
 import { useBoardState } from '../../hooks/boardStore';
@@ -132,6 +133,8 @@ export function LeaguesScreen({
         ) : undefined
       }
       testID="leagues-screen">
+      {/* Your year in Noodle (13 Dec 2026): 1 Dec to 31 Jan, 10+ results, until dismissed. */}
+      {view.k === 'home' ? <YearBanner onOpen={() => router.push('/year?from=leagues')} /> : null}
       {body}
       {/* On a board the footer is gone (Alec, 7 Nov 2026: the board was crowded). */}
       {onBoard ? null : (
