@@ -19,7 +19,7 @@ iPhone universal links key (#221/#213), each of which moves the native fingerpri
   `expo@58.1.4`'s `bundledNativeModules.json` gives (pinned exactly, as `npx expo install`
   can't reach Expo's version API from Claude's cloud workspace): expo-router 58.1.1,
   react-native 0.88.2, react-native-screens 4.31.0, react-native-safe-area-context 5.11.1,
-  react-native-worklets 0.13.3, expo-updates 58.0.24, jest-expo 58.0.17 and the other expo-*
+  react-native-worklets 0.13.3, expo-updates 58.0.24, jest-expo 58.0.17 and the other expo-\*
   patch releases. `jest` 30.2.0 → 30.5.2 (dev). Then `npm audit fix` (no `--force`).
 - Stay on SDK 58 for 2027 unless Google Play's target-API rule forces a move: SDK 58 targets
   API 36, which keeps the listing available; a store upload after Google's late-August 2027
