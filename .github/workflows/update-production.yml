@@ -40,7 +40,7 @@ jobs:
         run: |
           echo "::error::Run this from main, with the EXPO_TOKEN repository secret set (docs/install.md)."
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Only a commit whose CI is green publishes
         # Hardening G1: stops (red) unless every CI run for this exact commit passed; waits up
         # to 15 minutes if CI is still running (Run workflow pressed just after a merge).
@@ -48,7 +48,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: node scripts/ci-gate.js "$SHA" --wait 900
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
