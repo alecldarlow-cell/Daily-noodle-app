@@ -37,12 +37,12 @@ jobs:
       # No Supabase settings: test runs must never write to the live database (#225). Without
       # them sign-in and leagues are off, which the flows expect.
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -109,7 +109,7 @@ jobs:
           git commit -q -m "Emulator screenshots, run ${{ github.run_id }} of ${{ github.sha }}" || exit 0
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$B"
           echo "Screenshots pushed to branch $B" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: emulator-results

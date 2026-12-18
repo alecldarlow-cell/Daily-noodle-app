@@ -39,11 +39,11 @@ jobs:
       full: ${{ steps.plan.outputs.full }}
       recent: ${{ steps.plan.outputs.recent }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Clone the site with its history
         run: git clone --filter=blob:none https://github.com/alecldarlow-cell/dailynoodle ../dailynoodle
       - name: Last passing engine hashes
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: replay-verified.json
           key: replay-verified-${{ github.run_id }}
@@ -57,7 +57,7 @@ jobs:
           cat plan.json
           echo "full=$(node -e "console.log(JSON.stringify(require('./plan.json').full))")" >> "$GITHUB_OUTPUT"
           echo "recent=$(node -e "console.log(JSON.stringify([...new Set(require('./plan.json').recent.map(r=>r.type))].map(type=>({type,only:require('./plan.json').recent.filter(r=>r.type===type).map(r=>r.only).join(' ')}))))")" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: replay-plan
           path: plan.json
@@ -74,8 +74,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.recent) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -109,8 +109,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.full) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -132,11 +132,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: replay-plan
       - run: node -e "const p=require('./plan.json');require('fs').writeFileSync('replay-verified.json',JSON.stringify(p.hashes))"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: replay-verified.json
           key: replay-verified-${{ github.run_id }}
