@@ -48,8 +48,8 @@ jobs:
           echo "app_run=$APP_RUN" >> "$GITHUB_OUTPUT"
           echo "only=$ONLY" >> "$GITHUB_OUTPUT"
           echo "Reusing the app from run: ${APP_RUN:-no, building this commit}; checks: ${ONLY:-all}"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -86,14 +86,14 @@ jobs:
           ditto -c -k --keepParent "$APP" ios-app.zip
       - name: Keep the app for later runs
         if: steps.plan.outputs.app_run == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-app
           path: ios-app.zip
           retention-days: 7
       - name: Fetch the app from the earlier run
         if: steps.plan.outputs.app_run != ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ios-app
           run-id: ${{ steps.plan.outputs.app_run }}
@@ -115,7 +115,7 @@ jobs:
       - name: Summary
         if: always()
         run: cat ios-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-results
