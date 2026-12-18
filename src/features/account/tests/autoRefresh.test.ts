@@ -91,3 +91,32 @@ describe('GIVEN a build with sign-in on', () => {
     });
   });
 });
+
+describe('GIVEN the app’s sign-in client (5 Dec 2026, security review)', () => {
+  it('THEN it asks for the code flow, keeps the session in the secure store and never reads links itself', () => {
+    const { createClient } = jest.requireMock('@supabase/supabase-js') as {
+      createClient: jest.Mock;
+    };
+    const env = BUILD_ENV as Record<string, string | undefined>;
+    const listen = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation(() => ({ remove: jest.fn() }) as never);
+    env.EXPO_PUBLIC_SYNC = '1';
+    env.EXPO_PUBLIC_SUPABASE_URL = 'https://example.supabase.invalid';
+    env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'anon';
+    try {
+      setAuthClient(undefined);
+      createClient.mockClear();
+      expect(authClient()).not.toBeNull();
+      const opts = createClient.mock.calls[0][2] as { auth: Record<string, unknown> };
+      expect(opts.auth.flowType).toBe('pkce');
+      expect(opts.auth.detectSessionInUrl).toBe(false);
+      expect(opts.auth.persistSession).toBe(true);
+      expect(typeof (opts.auth.storage as { getItem: unknown }).getItem).toBe('function');
+    } finally {
+      env.EXPO_PUBLIC_SYNC = undefined;
+      setAuthClient(undefined);
+      listen.mockRestore();
+    }
+  });
+});

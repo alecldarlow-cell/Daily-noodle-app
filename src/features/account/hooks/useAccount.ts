@@ -5,7 +5,7 @@ import { appStorage, type CachedStorage } from '@/shared/storage';
 
 import { authClient } from '../api/authClient';
 import { missingFunction, syncApi } from '../api/syncApi';
-import { AccountError, AUTH_WORDS, authMessage, codeMessage } from './authErrors';
+import { AccountError, AUTH_WORDS, authMessage, codeMessage, linkMessage } from './authErrors';
 import { readAuthLink } from './authLink';
 import { LAST_SYNC_KEY, runSync } from './syncEngine';
 
@@ -71,9 +71,13 @@ export async function verifyCode(
   if (error) throw new AccountError(codeMessage(error.message));
 }
 
+/** One answer per code: a code works once, and the link can reach the screen more than once. */
+const redeemed = new WeakMap<SupabaseClient, Map<string, Promise<string | null>>>();
+
 /**
- * Finish signing in from the link the email opened. Returns the house's words for what
- * went wrong (never Supabase's own text), or null.
+ * Finish signing in from the link the email opened: trade its one-use code, with the secret
+ * kept on this phone when the link was asked for, for a session. Returns the house's words
+ * for what went wrong (never Supabase's own text), or null.
  */
 export async function completeLink(
   url: string,
@@ -81,13 +85,17 @@ export async function completeLink(
 ): Promise<string | null> {
   const link = readAuthLink(url);
   if (!link) return 'That link isn’t a sign-in link.';
-  if (!link.ok) return authMessage(link.error);
+  if (!link.ok) return 'stale' in link ? AUTH_WORDS.otherPhone : authMessage(link.error);
   if (!client) return 'Sign-in isn’t available in this build.';
-  const { error } = await client.auth.setSession({
-    access_token: link.access_token,
-    refresh_token: link.refresh_token,
-  });
-  return error ? authMessage(error.message) : null;
+  const seen = redeemed.get(client) ?? new Map<string, Promise<string | null>>();
+  redeemed.set(client, seen);
+  const had = seen.get(link.code);
+  if (had) return had;
+  const run = client.auth
+    .exchangeCodeForSession(link.code)
+    .then(({ error }) => (error ? linkMessage(error.message) : null));
+  seen.set(link.code, run);
+  return run;
 }
 
 /** Sync now, when signed in. Resolves false when not signed in or sync is off. */
