@@ -1781,6 +1781,14 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Needs Alec:** nothing. If a future dependency needs its install script to bundle, the update job will fail at the export step rather than publish something wrong.
 - **Native:** none.
 
+## 5 Dec 2026 — Site link rules re-copied; links carry and accept only saves (security review, not a WP)
+
+- **Why:** the site changed what a personal link (`#dnmove=`) may carry and bring (site PRs #259, live 5 Dec 2026): saves, streaks, Lab answers and the tracker id only, never a sign-in session or a setting. The app's copies in `packages/core/vendor` had drifted and `@noodle/core` still packed and merged by the old rule.
+- **What:** vendor files re-copied from site `1247f73`. `handoff.ts`: `packMove` no longer packs `noodle-…` keys other than the Lab answers; new `linkData` (the site's filter) and `importLink` (import a link from outside, filtered). `importMove` is unchanged and still used by sign-in sync with the account's own documents, as on the site. No screen takes a link from a person today; one that does must call `importLink`.
+- **Tests proved:** the differential tests now send links carrying a session, a setting, a board key and a bad tracker id, and the app merges them exactly as the site does (ignored); the packed link is still character for character the site's; a new case shows a session and device notes stay out of a packed link. The two comparisons were changed to follow the site's new contract, not loosened: they failed against the re-copied site until the app matched it. `packages/core` 136 tests, format, lint, typecheck and the vendor `--check` pass.
+- **Needs Alec:** nothing.
+- **Native:** none.
+
 ## 8 Dec 2026 — control strip row spacing (Tally 45 screenshot)
 
 - **What:** Alec's phone showed Tally's keys, Notes/Erase/Undo and message flush together. Players set `gap: 10` on `ControlStrip`, but that only reached the strip's one child (the controls box). The gap now sits on the controls box (`STRIP_GAP` = 10), fixing Tally, Doku, Mini, Path and Sweep at once. Mini's board is about 10 shorter as a result.
@@ -1868,6 +1876,15 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Not proved:** the cards have not been seen on a phone or emulator from this session; the website's version of the same design was checked by screenshot. Alec to look on his phone after the update.
 - **Native:** none. JS and one PNG (`assets/images/year-noodle.png`); ships over the air.
 
+## 17 Dec 2026 — Site link rules brought up to date with main (queue #312, replaces #303)
+
+- **Why:** Site drift had been red since 6 Dec. #303 (the 5 Dec entry above) fixed it but was never merged and had come to conflict with `main`.
+- **What:** #303's commit merged into a branch from `main` (only this log conflicted; both sides kept), and the vendor files re-copied from the site's current `main`, `156341e`. Against #303 the re-copy changed only the commit lines: the site's link rules have not moved since. No app code beyond #303's.
+- **Tests proved:** on `main` with the site re-copied, the same two `board.test.ts` tests fail as in the nightly runs; on this branch `packages/core` passes (136) and the drift check's two commands (`vendor-site.js --check`, `reckon-units-fixture.js --check`) exit 0. Taking the filter out of `importLink`, or the new key rule out of `packMove`, each turns two tests red. Sign-in sync still calls `importMove`, unfiltered; the account tests pass (137). `npm run check` green: 246 suites, 2,322 tests, 98.5% lines.
+- **Test change to look at (from #303):** four calls in `board.test.ts` go from `importMove` to `importLink`, because the site now filters links and not sync. They are still compared with the site's own code.
+- **Needs Alec:** merge the PR (marked careful: it touches the save-import code). Use a merge commit and #303 closes with it. The next nightly Site drift run should then be green.
+- **Native:** none. JS only.
+
 ## 18 Dec 2026 — 0.6.0 for the next store build (not a WP)
 
 - Alec, 18 Dec: do the Play build now, as the one store build that carries the app through 2027 (longevity review in chat that morning). Branch `release/0.6.0`.
@@ -1888,3 +1905,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Native:** none. JS only; ships over the air.
 
 - **18 Dec 2026, shipped (Alec: "merge and publish"):** rebased onto 0.6.0 (one commit, cherry-picked; only docs/log.md conflicted). Published as a production over-the-air update to runtime 774cb227 (0.6.0 phones only). Alec chose this over a preview-build phone test after weighing the risk: 6 email sign-ins in 30 days, the typed code (signInCode on) unchanged as the fallback, and rollback by republishing the previous update. Alec to try the three-step check on his own phone once Play gives it 0.6.0.
+
+## 20 Dec 2026 — #313 brought up to date again, and the Reckon units fixture (queue #312, Alec: "313/312 do the fix please")
+
+- **Why:** #313 (17 Dec entry above) was green but came to conflict with `main` again after 0.6.0 and #317 (18 Dec), only in this log. Site drift was still red each night, 18 to 20 Dec, and for a second reason as well: the site added Reckon facts on 17–18 Dec, so "Reckon units fixture current?" failed too.
+- **What:** `main` merged into the branch (only this log conflicted; both sides kept, the 17 Dec entry first). `src/features/puzzles/reckon/tests/units-fixture.json` regenerated with `node scripts/reckon-units-fixture.js ../dailynoodle` from the site's `main` at `69bd560` (764 facts). No app code changed beyond #303's.
+- **Tests proved:** against the site's current `main`, both commands the drift job runs exit 0: `vendor-site.js --check`, and `reckon-units-fixture.js --check` after regenerating (before: 513 questions new to the fixture). `units.test.ts` converts every one of the 764 facts as the site does. `npx jest src/features/puzzles/reckon packages/core`: 20 suites, 205 tests. `npm run check` green: 246 suites, 2,332 tests, 98.51% lines.
+- **PR:** #313. Merged on Alec's go-ahead once CI `check` was green (merge commit, so #303 closes with it). The next nightly Site drift run should be green.
+- **Native:** none. JS only.
