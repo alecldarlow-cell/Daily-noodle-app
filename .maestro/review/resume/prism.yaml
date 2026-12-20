@@ -1,0 +1,48 @@
+# Resume (#202): a part-played Prism (Lab) comes back exactly as it was, with its time, after
+# half a minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../welcome-skip.yaml
+- runFlow:
+    file: open-archive-lab.yaml
+    env: { ID: 'DP·PRSM·0001' }
+- tapOn: 'Play'
+# The clock starts on Play. Ten seconds in, one beam from the top-left arrow.
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: prism-port-T0
+- assertVisible:
+    id: prism-score
+    text: '1'
+# Back after half a minute: still one beam, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: prism-score
+    text: '1'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-prism-away
+# Closed while away: after the start card the board carries on with its beam and its clock.
+- runFlow: killed.yaml
+- runFlow:
+    file: open-archive-lab.yaml
+    env: { ID: 'DP·PRSM·0001' }
+- takeScreenshot: resume-prism-card
+- tapOn: 'Play|Resume'
+- assertVisible:
+    id: prism-msg
+    text: 'Carrying on where you left off.'
+- assertVisible:
+    id: prism-score
+    text: '1'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-prism-killed
