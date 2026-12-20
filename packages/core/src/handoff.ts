@@ -235,9 +235,33 @@ export function unpackMove(text: string): MovePayload | null {
   return isObj(p) && p.v === 1 && isObj(p.d) ? (p as unknown as MovePayload) : null;
 }
 
+/**
+ * What a link may bring, as dn-track.js `linkData` (5 Dec 2026, security review): a link can
+ * come from anyone, so only puzzle and game saves and streaks (`digi-…`), the Lab answers,
+ * three old game keys and a well-formed tracker id are taken from it. Never a sign-in
+ * session, a setting or the board outside `b`. Sign-in sync passes the account's own
+ * documents to importMove and is not filtered.
+ */
+const PID = /^[0-9a-f-]{36}$/i;
+const LINK_KEY = /^digi-[a-z0-9-]{1,40}$/;
+const LINK_ALSO: Record<string, 1> = {
+  'noodle-lab-votes-v1': 1,
+  lk_meta_v3: 1,
+  lk_run_v3: 1,
+  'campfire-watch-bests-v1': 1,
+};
+export function linkData(d: Record<string, unknown>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of Object.keys(d)) {
+    const v = d[k];
+    if (typeof v !== 'string') continue;
+    if (k === 'digi.aid' ? PID.test(v) : LINK_KEY.test(k) || LINK_ALSO[k] === 1) out[k] = v;
+  }
+  return out;
+}
+
 /** The board state key (also in board.ts; repeated so this file stands alone). */
 const BOARD = 'noodle-board-v1';
-const PID = /^[0-9a-f-]{36}$/i;
 
 /**
  * Take over the link's board id, as dn-track.js `adoptBoard`: if this install is in no
@@ -345,6 +369,16 @@ export function importMove(kv: KV, p: MovePayload, now: () => number = Date.now)
   return true;
 }
 
+/**
+ * Bring in a personal link that arrived from outside (pasted, or opened): importMove on
+ * only what a link may bring (`linkData`), as dn-track.js does for `#dnmove=`. Anything
+ * that takes a link from a person must use this, never importMove directly.
+ */
+export function importLink(kv: KV, p: MovePayload, now: () => number = Date.now): boolean {
+  if (!(isObj(p) && p.v === 1 && isObj(p.d))) return false;
+  return importMove(kv, { ...p, d: linkData(p.d) }, now);
+}
+
 // ---------- packing (dn-board.js moveLink) ----------
 
 const PUZZLE_KEY = /^digi-(mini|doku|sweep|path|link|tangle|borders|reckon|tally)-(v1|streak)$/;
@@ -354,7 +388,7 @@ const APP_ONLY = /^noodle-app-/;
 
 /**
  * This install's personal link, as dn-board.js `moveLink`: puzzle saves and streaks,
- * then other saves while they fit in 40,000 characters, the tracker id if there is
+ * then game saves and the Lab answers while they fit in 40,000 characters, the tracker id if there is
  * one, and the board (`pid`, current league, leagues). The app leaves out its own
  * caches (`noodle-app-*`), which the browser has no use for.
  */
@@ -373,7 +407,14 @@ export function packMove(
     if (v != null) d[k] = v;
   }
   for (const k of sorted) {
-    if (PUZZLE_KEY.test(k) || k === BOARD || !/^(digi|noodle)-/.test(k) || APP_ONLY.test(k))
+    // Game saves and the Lab answers only (5 Dec 2026): never a sign-in session or this
+    // install's own notes, as dn-board.js.
+    if (
+      PUZZLE_KEY.test(k) ||
+      k === BOARD ||
+      !(/^digi-/.test(k) || k === 'noodle-lab-votes-v1') ||
+      APP_ONLY.test(k)
+    )
       continue;
     const v = kv.getItem(k);
     if (v != null && spent + v.length <= GAME_BUDGET) {
