@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { usePuzzleTokens } from '@/shared/theme';
+import { FONT, usePuzzleTokens } from '@/shared/theme';
 
 import {
   beamPts,
@@ -326,7 +326,7 @@ export function PrismBox({
                     color: pt.inkSoft,
                     fontSize: 12 * k * 1.1,
                     lineHeight: 14 * k * 1.1,
-                    fontWeight: '700',
+                    fontFamily: FONT.display,
                   }}>
                   {({ T: '↓', B: '↑', L: '→', R: '←' } as const)[side as 'T']}
                 </Text>
@@ -347,7 +347,7 @@ export function PrismBox({
                     color: mark === 'R' ? pt.ink : onPair(mark - 1),
                     fontSize: 14 * k,
                     lineHeight: 17 * k,
-                    fontWeight: '700',
+                    fontFamily: FONT.display,
                   }}>
                   {mark}
                 </Text>
@@ -412,7 +412,7 @@ export function PrismDemos({ colors, side }: { colors: PrismColors; side: number
           <View key={d.label} style={[styles.demo, { width: side }]}>
             <PrismBox paint={paint} n={4} side={side} colors={colors} thin />
             <Text style={{ color: pt.inkSoft, fontSize: 13, lineHeight: 17 }}>
-              <Text style={{ color: pt.ink, fontWeight: '700' }}>{d.label}</Text> {d.text}
+              <Text style={{ color: pt.ink, fontFamily: FONT.display }}>{d.label}</Text> {d.text}
             </Text>
           </View>
         );
