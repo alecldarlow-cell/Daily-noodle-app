@@ -1963,3 +1963,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   - The Lab specs now use Cryptic and Redact where they used Tumbler.
 - **Native:** none. JS only, so it ships by Update production, which stays Alec's call. Until then the installed app still shows Tumbler under From the Lab (nothing breaks), and Tilt's row goes on 22 Dec by its own rule.
 - **Needs Alec:** publish the over-the-air update after the site PR is live.
+
+## 2026-12-20 — Prism board shrank to nothing and crashed (Alec: "Merge and publish the fix for prism")
+
+- **Why:** Alec played Prism in the app after #319: the board "zoomed out" and the app crashed.
+- **Cause:** Prism is the only player whose board slot sits inside a ScrollView, so the slot is only as tall as the board. `useBoardFit` sizes the board from the slot's height less its 6 pt frame, so every layout shrank it 6 pt until it was gone, and the teaching boards (`(side − 40) / 2`) went negative. Queue and Rule don't use `useBoardFit`.
+- **What:** PrismScreen sizes its board from the slot's width alone, capped by the window height (`prismSide`: 200–520 pt); the teaching boards are never under 100 pt.
+- **Tests proved:** `PrismFit.test.tsx` lays the slot out ten times as tall as the board it holds: it failed before the fix (320 → 314) and passes after. `npm run check` green locally (2,437 tests).
+- **Native:** none. JS only; ships by Update production (Alec said publish, 20 Dec).
