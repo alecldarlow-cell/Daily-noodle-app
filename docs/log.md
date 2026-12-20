@@ -1923,6 +1923,7 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Native:** none. JS only; ships by Update production, which stays Alec's call.
 
 ## 2026-12-20 — Tangle: the board on the finish sheet
+
 - **Why:** Alec: at the end of the daily Tangle people want to be able to see the board.
 - **What:** `recap()` (model.ts) now carries `board` (the day's tiles, `Qu` as shown) and each word's `path` (the engine's trace). `TangleRecap` shows a small board under the key; every word chip is a button, and a tap opens that word's trace (tiles tinted in order, numbered, first solid, caption "WORD, n points, found/missed. Tap again to close.") on a board under its group, since the app's sheet can't pin the top board as the website does. Site twin: dailynoodle PR #294.
 - **Tests proved:** model.test.ts "GIVEN the recap's board" (tiles, Qu, every word's path spells it); TangleScreen.test.tsx finish flow taps ORIGINAL, checks the trace tiles and caption, taps again to close. The existing recap expectation gained the new `path` field. `npm run check` green locally (2,359 tests).
