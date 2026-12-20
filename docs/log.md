@@ -1879,3 +1879,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Native:** none. JS only; ships over the air.
 
 - **18 Dec 2026, shipped (Alec: "merge and publish"):** rebased onto 0.6.0 (one commit, cherry-picked; only docs/log.md conflicted). Published as a production over-the-air update to runtime 774cb227 (0.6.0 phones only). Alec chose this over a preview-build phone test after weighing the risk: 6 email sign-ins in 30 days, the typed code (signInCode on) unchanged as the fallback, and rollback by republishing the previous update. Alec to try the three-step check on his own phone once Play gives it 0.6.0.
+
+## 20 Dec 2026 — #313 brought up to date again, and the Reckon units fixture (queue #312, Alec: "313/312 do the fix please")
+
+- **Why:** #313 (17 Dec entry above) was green but came to conflict with `main` again after 0.6.0 and #317 (18 Dec), only in this log. Site drift was still red each night, 18 to 20 Dec, and for a second reason as well: the site added Reckon facts on 17–18 Dec, so "Reckon units fixture current?" failed too.
+- **What:** `main` merged into the branch (only this log conflicted; both sides kept, the 17 Dec entry first). `src/features/puzzles/reckon/tests/units-fixture.json` regenerated with `node scripts/reckon-units-fixture.js ../dailynoodle` from the site's `main` at `69bd560` (764 facts). No app code changed beyond #303's.
+- **Tests proved:** against the site's current `main`, both commands the drift job runs exit 0: `vendor-site.js --check`, and `reckon-units-fixture.js --check` after regenerating (before: 513 questions new to the fixture). `units.test.ts` converts every one of the 764 facts as the site does. `npx jest src/features/puzzles/reckon packages/core`: 20 suites, 205 tests. `npm run check` green: 246 suites, 2,332 tests, 98.51% lines.
+- **PR:** #313. Merged on Alec's go-ahead once CI `check` was green (merge commit, so #303 closes with it). The next nightly Site drift run should be green.
+- **Native:** none. JS only.
