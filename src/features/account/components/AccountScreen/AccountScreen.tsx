@@ -8,6 +8,7 @@ import { appStorage, type CachedStorage } from '@/shared/storage';
 import { FONT, useTokens } from '@/shared/theme';
 import { appRecorder } from '@/shared/track';
 import { Button, Screen } from '@/shared/ui';
+import { useYear } from '@/shared/year';
 
 import { authClient } from '../../api/authClient';
 import { sayAccountError } from '../../hooks/authErrors';
@@ -96,6 +97,8 @@ export function AccountScreen({
 }) {
   const t = useTokens();
   const account = useAccount(client);
+  // Your year in Noodle (13 Dec 2026): a row here for the whole window, 1 Dec to 31 Jan.
+  const year = useYear(store);
   const [view, setView] = useState<'home' | 'delete' | 'delete-account'>('home');
   const [notice, setNotice] = useState<string | null>(null);
   const [mailFailed, setMailFailed] = useState(false);
@@ -171,8 +174,17 @@ export function AccountScreen({
           </Text>
         ) : null}
         <Card testID="account-help-card">
+          {year ? (
+            <Row
+              first
+              role="link"
+              label={`Your ${year.year} in Noodle`}
+              testID="account-year"
+              onPress={() => router.navigate('/year?from=account')}
+            />
+          ) : null}
           <Row
-            first
+            first={!year}
             role="link"
             label="How to play"
             testID="account-how-to-play"

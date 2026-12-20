@@ -9,9 +9,11 @@
  *   Archive  a calendar page; the dot is a day you played
  *   Account  the n's arch as shoulders; the dot is the head
  *
- * Drawn white on clear: the tab bar tints them (grey, or the accent when selected). The marigold
- * dot of Option A needs untinted icons, which waits for expo-router 58.0.33's `renderingMode` on
- * Android and so the next store build.
+ * Each icon comes in three variants (#206, 0.6.0, Option A of 27 Nov 2026):
+ *   name.png          white on clear; the tab bar tints it grey when the tab isn't chosen
+ *   name-on-light.png the chosen tab in light mode: accent line, marigold dot, drawn as is
+ *   name-on-dark.png  the same for dark mode
+ * The chosen ones are shown untinted (renderingMode 'original', expo-router 58.1).
  *
  *   node scripts/make-tab-icons.js          writes the PNGs
  *   node scripts/make-tab-icons.js --check  fails if any PNG differs from what this draws
@@ -26,6 +28,12 @@ const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'assets/images/tabs');
 const LINE = 2;
 const WHITE = '#FFFFFF';
+/** Line and dot colours per variant. The accents are tokens.ts's; marigold is the logo's dot. */
+const VARIANTS = {
+  '': { line: WHITE, dot: WHITE },
+  '-on-light': { line: '#0E7A4B', dot: '#E8A800' },
+  '-on-dark': { line: '#4CC793', dot: '#FFD54A' },
+};
 const SCALES = [1, 2, 3];
 const BASE = 24;
 
@@ -106,10 +114,11 @@ const ICONS = {
 };
 
 /** One icon at `px` pixels: every segment its own round-ended stroke, so joins come out round. */
-function draw(name, px) {
+function draw(name, px, variant = '') {
   const k = px / BASE;
   const at = ([x, y]) => [x * k, y * k];
   const polys = [];
+  const dots = [];
   for (const line of ICONS[name].lines)
     for (let i = 0; i < line.length - 1; i++) {
       const a = line[i];
@@ -117,18 +126,25 @@ function draw(name, px) {
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) continue;
       polys.push(clockwise(stroke([at(a), at(b)], LINE * k, 12)));
     }
-  for (const [x, y, r] of ICONS[name].dots) polys.push(clockwise(circle(x * k, y * k, r * k)));
-  return paint(px, [{ polys, colour: WHITE }]);
+  for (const [x, y, r] of ICONS[name].dots) dots.push(clockwise(circle(x * k, y * k, r * k)));
+  const { line, dot } = VARIANTS[variant];
+  // The dot is painted after the line, so where they meet (Today's end) the dot sits on top.
+  return paint(px, [
+    { polys, colour: line },
+    { polys: dots, colour: dot },
+  ]);
 }
 
 /** Every file: { file, size, px }. */
 function render() {
   const out = [];
   for (const name of Object.keys(ICONS))
-    for (const s of SCALES) {
-      const size = BASE * s;
-      out.push({ file: `${name}${s === 1 ? '' : `@${s}x`}.png`, size, px: draw(name, size) });
-    }
+    for (const variant of Object.keys(VARIANTS))
+      for (const s of SCALES) {
+        const size = BASE * s;
+        const file = `${name}${variant}${s === 1 ? '' : `@${s}x`}.png`;
+        out.push({ file, size, variant, px: draw(name, size, variant) });
+      }
   return out;
 }
 
@@ -156,8 +172,8 @@ if (require.main === module) {
     fs.mkdirSync(DIR, { recursive: true });
     for (const { file, size, px } of render())
       fs.writeFileSync(path.join(DIR, file), encodePng(px, size, true));
-    console.log(`wrote ${Object.keys(ICONS).length * SCALES.length} tab icons`);
+    console.log(`wrote ${render().length} tab icons`);
   }
 }
 
-module.exports = { ICONS, render, stale, TAB_ICONS: Object.keys(ICONS) };
+module.exports = { ICONS, VARIANTS, render, stale, TAB_ICONS: Object.keys(ICONS) };

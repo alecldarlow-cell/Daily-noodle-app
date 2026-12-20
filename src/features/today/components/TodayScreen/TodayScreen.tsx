@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useFeedLite, type FeedItem } from '@/shared/feed';
 import { fileOf, keepToday, openPuzzle, useKept, usePlayed } from '@/shared/played';
 import { useLabTrials } from '@/shared/lab';
 import { appStorage } from '@/shared/storage';
@@ -12,6 +11,7 @@ import { shortDate, useLondonDay } from '@/shared/time';
 import { Note, PuzzleRow, PuzzleRowSkeleton, Screen } from '@/shared/ui';
 
 import { useToday } from '../../hooks/useToday';
+import { useTodayCards } from '../../hooks/useTodayCards';
 import { LabPanel } from '../LabPanel/LabPanel';
 
 const NO_ITEMS: never[] = [];
@@ -42,18 +42,13 @@ export function TodayScreen({ open, onOpened }: { open?: PuzzleType; onOpened?: 
   const t = useTokens();
   const day = useLondonDay();
   const status = useToday();
-  const feed = useFeedLite();
   const items = status.kind === 'ready' ? status.list.items : NO_ITEMS;
   // The Lab panel shows only while a trial runs; then it, not a rule, ends the dailies.
   const trials = useLabTrials();
   const labShown = status.kind === 'ready' && trials.current.length > 0;
   const { byId, run, rounds } = usePlayed(items, day);
   const refresh = status.refresh;
-  const cards = useMemo(() => {
-    const m: Record<string, FeedItem> = {};
-    for (const it of feed.data?.items ?? []) m[it.id] = it;
-    return m;
-  }, [feed.data]);
+  const cards = useTodayCards(items);
   const played = items.filter((it) => byId[it.id]?.done).length;
   const offline = status.kind === 'ready' && status.offline;
   const paths = useMemo(() => items.map((it) => it.path), [items]);

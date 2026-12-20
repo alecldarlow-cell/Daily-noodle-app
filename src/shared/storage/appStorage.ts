@@ -23,6 +23,7 @@ export function isDisposableKey(key: string): boolean {
     key === 'noodle-board-medal-shine' ||
     key === 'noodle-app-review' ||
     key === 'noodle-leagueoffer-v1' ||
+    key === 'noodle-year-banner' ||
     key === 'digi.sid' ||
     key === 'digi.last'
   );

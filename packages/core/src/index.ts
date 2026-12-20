@@ -144,6 +144,7 @@ export {
   statsYearCard,
   monthName,
   yearShare,
+  WEEKDAYS,
   type Saved as StatsSaved,
   type StatsMode,
   type StatsRow,
