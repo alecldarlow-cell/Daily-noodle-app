@@ -10,15 +10,8 @@ import { TYPE_LABEL, type PuzzleType } from './ids';
 import { clock, type PlayedState } from './played';
 import type { SaveDoc } from './types';
 
-export const LAB_TYPES = [
-  'tilt',
-  'redact',
-  'tumbler',
-  'cryptic',
-  'prism',
-  'queue',
-  'rule',
-] as const;
+/** Tumbler left the Lab on 21 Dec 2026, the tenth daily (Alec, 20 Dec): it is in PUZZLE_TYPES now. */
+export const LAB_TYPES = ['tilt', 'redact', 'cryptic', 'prism', 'queue', 'rule'] as const;
 
 export type LabType = (typeof LAB_TYPES)[number];
 
@@ -28,7 +21,6 @@ export type AnyType = PuzzleType | LabType;
 export const LAB_LABEL: Record<LabType, string> = {
   tilt: 'Tilt',
   redact: 'Redact',
-  tumbler: 'Tumbler',
   cryptic: 'Cryptic',
   prism: 'Prism',
   queue: 'Queue',
@@ -39,7 +31,6 @@ export const LAB_LABEL: Record<LabType, string> = {
 const LAB_OF_ID: Record<string, LabType> = {
   TILT: 'tilt',
   REDA: 'redact',
-  TUMB: 'tumbler',
   CRYP: 'cryptic',
   PRSM: 'prism',
   QUEU: 'queue',
@@ -64,9 +55,13 @@ export function labTypeOfId(id: string): LabType | null {
 /**
  * Trials taken off early, by Alec: type → the first London day it is no longer listed, before
  * its last puzzle's date would retire it (the website's front.js LAB_RETIRED). Redact: 20 Nov
- * 2026, after the day-6 read-out; Cryptic took its slot from 21 Nov.
+ * 2026, after the day-6 read-out; Cryptic took its slot from 21 Nov. Tilt: 20 Dec 2026 (Alec: not promoted,
+ * its games go into the Archive).
  */
-export const LAB_RETIRED: Partial<Record<LabType, string>> = { redact: '2026-11-21' };
+export const LAB_RETIRED: Partial<Record<LabType, string>> = {
+  redact: '2026-11-21',
+  tilt: '2026-12-21',
+};
 
 /**
  * A trial is running while its newest released puzzle is today's or yesterday's (one a

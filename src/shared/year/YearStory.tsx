@@ -152,7 +152,7 @@ function Card({ slide, y, fg, short }: { slide: Slide; y: YearCard; fg: string; 
             testID="year-noodle"
           />
           <T style={styles.body} color={fg}>
-            Nine puzzles a day, one noodle-shaped year. Here’s how yours went.
+            Puzzles every day, one noodle-shaped year. Here’s how yours went.
           </T>
         </>
       );

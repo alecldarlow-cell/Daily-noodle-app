@@ -23,6 +23,9 @@ const CASES: [string, Record<string, unknown>, boolean][] = [
   ['tally', { t: '1:00', s: 60 }, true],
   ['tally', { t: '1:01', s: 61 }, false],
   ['tally', { t: '0:59' }, true],
+  ['tumbler', { t: '0:20', s: 20, n: 2 }, true],
+  ['tumbler', { t: '0:21', s: 21, n: 2 }, false],
+  ['tumbler', { t: '0:15' }, true],
   ['link', { o: 'win', m: 0, t: '00:59' }, true],
   ['link', { o: 'win', m: 0, t: '01:01' }, false],
   ['link', { o: 'win', m: 1, t: '00:30' }, false],
@@ -63,7 +66,7 @@ describe('GIVEN the gold star rules (GOLD-01..03, as the site)', () => {
   });
   describe('WHEN the type is a Lab trial, unknown, or the record is broken', () => {
     it('THEN there is never gold, and nothing throws', () => {
-      for (const t of ['tilt', 'redact', 'tumbler', 'cryptic', 'nope', 'constructor', 'toString'])
+      for (const t of ['tilt', 'redact', 'cryptic', 'nope', 'constructor', 'toString'])
         expect(gold(t, { s: 1, t: '0:01', p: 9999 })).toBe('');
       for (const r of [null, undefined, 'x', 5, [], {}, { s: 'fast' }, { t: 'soon' }])
         for (const t of ['mini', 'path', 'link', 'borders', 'reckon', 'tangle'])
@@ -89,11 +92,22 @@ describe('GIVEN the gold star rules (GOLD-01..03, as the site)', () => {
 });
 
 describe('GIVEN the start card’s gold targets (4 Dec 2026, Alec: option C, the rule only)', () => {
-  const TYPES = ['mini', 'doku', 'sweep', 'path', 'link', 'tangle', 'borders', 'reckon', 'tally'];
+  const TYPES = [
+    'mini',
+    'doku',
+    'sweep',
+    'path',
+    'link',
+    'tangle',
+    'borders',
+    'reckon',
+    'tally',
+    'tumbler',
+  ];
   describe('WHEN each type’s target is read here and from the site’s own dn-core.js', () => {
     it('THEN they match word for word, and the Lab and unknown types have none', () => {
       const site = loadDnCore() as unknown as { goldTarget: (t: string) => string };
-      for (const t of [...TYPES, 'tilt', 'redact', 'tumbler', 'cryptic', 'nope', '__proto__'])
+      for (const t of [...TYPES, 'tilt', 'redact', 'cryptic', 'nope', '__proto__'])
         expect([t, goldTarget(t)]).toEqual([t, site.goldTarget(t)]);
       for (const t of TYPES) expect(goldTarget(t)).not.toBe('');
       expect(goldTarget('tilt')).toBe('');

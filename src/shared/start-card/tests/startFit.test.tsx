@@ -79,7 +79,7 @@ describe('GIVEN a short phone (320 × 568, #253)', () => {
     it('THEN it is compact too (every card shares the layout)', async () => {
       await render(
         <LabStartCard
-          type="tumbler"
+          type="cryptic"
           n={35}
           date="2026-11-21"
           line="Spin the wheels."

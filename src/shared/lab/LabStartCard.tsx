@@ -8,7 +8,6 @@ import { PuzzleTile } from '@/shared/ui';
 const PLAYED_LABEL: Record<LabType, string> = {
   tilt: 'mazes played',
   redact: 'boards played',
-  tumbler: 'words found',
   cryptic: 'clues solved',
   prism: 'boards played',
   queue: 'queues sorted',

@@ -22,6 +22,8 @@ describe('GIVEN each type’s house line', () => {
       borders: 'Name the country from its outline. Size, sea and shape are your clues.',
       reckon: 'Guesstimate your way to winning. What do you reckon?',
       tally: 'Sudoku with a maths twist. Can you make every cage hit its number?',
+      tumbler:
+        "Today's word is hidden in four wheels of letters. Give them a spin and close in on it.",
     });
     expect(houseLine('doku', { traps: [{}] })).toBe(HOUSE_LINE.doku);
   });

@@ -12,6 +12,7 @@ describe('GIVEN puzzle ids', () => {
       ['DP·BORD·0020', 'borders'],
       ['DP·RECK·0005', 'reckon'],
       ['DP·TALLY·0012', 'tally'],
+      ['DP·TUMB·0065', 'tumbler'],
     ])('THEN %s is %s', (id, type) => {
       expect(typeOfId(id)).toBe(type);
     });
@@ -50,6 +51,7 @@ describe('GIVEN puzzle ids', () => {
         'borders',
         'reckon',
         'tally',
+        'tumbler',
       ]);
       expect(isPuzzleType('reckon')).toBe(true);
       expect(isPuzzleType('lexi')).toBe(false);

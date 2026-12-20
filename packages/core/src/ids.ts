@@ -9,6 +9,7 @@ export const PUZZLE_TYPES = [
   'borders',
   'reckon',
   'tally',
+  'tumbler',
 ] as const;
 
 export type PuzzleType = (typeof PUZZLE_TYPES)[number];
@@ -23,6 +24,7 @@ export const TYPE_LABEL: Record<PuzzleType, string> = {
   borders: 'Borders',
   reckon: 'Reckon',
   tally: 'Tally',
+  tumbler: 'Tumbler',
 };
 
 /** The id prefix after "DP·" for each type (tools/build-feed.js TYPE_OF_ID). */
@@ -36,6 +38,7 @@ const TYPE_OF_ID: Record<string, PuzzleType> = {
   BORD: 'borders',
   RECK: 'reckon',
   TALLY: 'tally',
+  TUMB: 'tumbler',
 };
 
 export function isPuzzleType(x: unknown): x is PuzzleType {
@@ -66,7 +69,15 @@ export function saveKey(type: PuzzleType): string {
   return `digi-${type}-v1`;
 }
 
-export const GRID_STREAK_TYPES = ['mini', 'doku', 'sweep', 'path', 'link', 'tally'] as const;
+export const GRID_STREAK_TYPES = [
+  'mini',
+  'doku',
+  'sweep',
+  'path',
+  'link',
+  'tally',
+  'tumbler',
+] as const;
 export type GridStreakType = (typeof GRID_STREAK_TYPES)[number];
 
 export function streakKey(type: GridStreakType): string {

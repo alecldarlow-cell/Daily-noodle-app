@@ -56,7 +56,8 @@ const LAB_KEYS = LAB_TYPES.map(labSaveKey);
  * Cryptics should be easy to catch up on); the other trials join All only once played. The
  * website's archive.js LAB_IN_ALL keeps the same list.
  */
-export const LAB_IN_ALL: readonly LabType[] = ['cryptic'];
+// Tilt (20 Dec 2026, Alec: retired, its games go into the archives): every Tilt too, played or not.
+export const LAB_IN_ALL: readonly LabType[] = ['cryptic', 'tilt'];
 
 /** The picker's choice: a daily type, the Lab's trials (11 Nov 2026), or All (null). */
 type Pick_ = PuzzleType | 'lab' | null;

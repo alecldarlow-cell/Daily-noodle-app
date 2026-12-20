@@ -50,6 +50,8 @@ export function ruleFor(type: GridStreakType, data: RuleData): string {
       return 'Sixteen words, four hidden groups of four. Four mistakes and it’s over.';
     case 'tally':
       return 'Fill the grid with 1 to 4, no repeats in a row or column, so every cage makes its number.';
+    case 'tumbler':
+      return 'A four-letter word is hidden in the wheels. Make words on the outlined line and submit them for clues until you find it.';
   }
 }
 
@@ -69,6 +71,7 @@ export const HOUSE_LINE = {
   borders: 'Name the country from its outline. Size, sea and shape are your clues.',
   reckon: 'Guesstimate your way to winning. What do you reckon?',
   tally: 'Sudoku with a maths twist. Can you make every cage hit its number?',
+  tumbler: "Today's word is hidden in four wheels of letters. Give them a spin and close in on it.",
 } as const;
 const LINK_LINE = 'Four hidden groups. Can you find the links?';
 const TRAP_WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
@@ -120,6 +123,11 @@ export const HOW: Record<GridStreakType, readonly string[]> = {
   tally: [
     'Tap a square, then a number. The number in a cage is the answer and the sign is how you get there: 12× multiplies to 12, 9+ adds to 9, 3÷ is the larger over the smaller, 2− the larger minus the smaller. A lone number is that digit.',
     'Notes puts small candidates in a square; Undo takes back a move. Every board is solved by logic alone, so no guessing is ever needed. The clock starts when you tap Play.',
+  ],
+  // Tumbler, a daily from 21 Dec 2026 (engines/house.js HOW.tumbler)
+  tumbler: [
+    'Each wheel holds one letter of the hidden word and six others. Tap a letter to bring it to the outlined line in the middle, or turn a wheel down with its arrow or by dragging it; the wheels wrap round. Only the outlined line counts.',
+    'Make any real word on the outlined line and Submit it. Green: right letter on the right wheel. Amber: the letter is in the word but belongs to another wheel. Grey: not in the word. The clues stay marked on the wheels and your submits are listed below. Submit the hidden word to solve it; the clock is the score.',
   ],
 };
 

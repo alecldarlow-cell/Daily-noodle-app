@@ -170,6 +170,7 @@ function randomSaves(g: Rng): Record<string, unknown> {
         },
         reckon: { p: g.int(0, 1000), b: g.int(0, 10), secs: s, d },
         tally: g.chance(0.5) ? { t: clockText, s, d } : { t: clockText, d },
+        tumbler: { t: clockText, s, n: g.int(1, 5), w: [], d },
       }[t];
       done[`DP·${t.toUpperCase()}·${String(i).padStart(4, '0')}`] = JSON.parse(JSON.stringify(rec));
     }

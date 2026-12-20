@@ -88,9 +88,9 @@ export function weekLabel(from: string, to: string): string {
   return `${dm(from)} – ${dm(to)}`;
 }
 
-/** Puzzles on a day: Tally joined the leagues on 5 Nov 2026 (board.html dayCount). */
+/** Puzzles on a day: Tally joined the leagues on 5 Nov 2026, Tumbler on 21 Dec 2026 (board.html dayCount). */
 export function dayCount(day: string): number {
-  return day >= '2026-11-05' ? 9 : 8;
+  return day >= '2026-12-21' ? 10 : day >= '2026-11-05' ? 9 : 8;
 }
 
 /** Puzzles so far this week, up to the chosen day. */

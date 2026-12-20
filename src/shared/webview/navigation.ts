@@ -23,6 +23,7 @@ const SLUG: [RegExp, PuzzleType][] = [
   [/geo-borders/, 'borders'],
   [/quiz-reckon/, 'reckon'],
   [/logic-tally/, 'tally'],
+  [/word-tumbler/, 'tumbler'],
 ];
 
 /** A puzzle page's type from its file name ("2026-10-24-crossword-mini-0105" → mini). */

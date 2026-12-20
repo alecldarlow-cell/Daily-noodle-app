@@ -155,6 +155,7 @@ describe('GIVEN a player in two leagues (AF-017)', () => {
         'pill-borders',
         'pill-reckon',
         'pill-tally',
+        'pill-tumbler',
         'pill-records',
       ]);
       expect(screen.getByRole('button', { name: 'All puzzles' })).toBeSelected();
@@ -176,7 +177,7 @@ describe('GIVEN a player in two leagues (AF-017)', () => {
       expect(screen.getByTestId('pager-tile-mini')).toBeOnTheScreen();
       await fireEvent.press(screen.getByRole('button', { name: 'Next puzzle' }));
       expect(screen.getByRole('button', { name: 'Doku' })).toBeSelected();
-      await fireEvent.press(screen.getByTestId('pill-tally'));
+      await fireEvent.press(screen.getByTestId('pill-tumbler')); // the last puzzle from 21 Dec 2026
       // Records is the last stop (Alec, 7 Nov 2026).
       expect(screen.getByRole('button', { name: 'Next puzzle' }).props.accessibilityHint).toBe(
         'Records',
@@ -185,7 +186,7 @@ describe('GIVEN a player in two leagues (AF-017)', () => {
       await waitFor(() => expect(screen.getByTestId('records-board')).toBeOnTheScreen());
       expect(screen.getByRole('button', { name: 'Next puzzle' })).toBeDisabled();
       await fireEvent.press(screen.getByRole('button', { name: 'Previous puzzle' }));
-      expect(screen.getByRole('button', { name: 'Tally' })).toBeSelected();
+      expect(screen.getByRole('button', { name: 'Tumbler' })).toBeSelected();
     });
 
     it('THEN a sideways swipe on the board steps too; a mostly-vertical drag doesn’t', async () => {

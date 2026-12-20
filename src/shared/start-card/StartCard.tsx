@@ -49,7 +49,14 @@ export function StartCard(props: StartCardProps) {
       stats={[
         [stats.streak, `${name} streak`],
         [stats.best, 'best streak'],
-        [stats.played, type === 'tally' ? 'boards played' : `${name}s played`],
+        [
+          stats.played,
+          type === 'tally'
+            ? 'boards played'
+            : type === 'tumbler'
+              ? 'words found'
+              : `${name}s played`,
+        ],
       ]}
       how={[rule, ...HOW[type]]}
       gold={goldTarget(type)}

@@ -19,6 +19,7 @@ export const STATS_TYPES: readonly PuzzleType[] = [
   'borders',
   'reckon',
   'tally',
+  'tumbler',
 ];
 const LABEL: Record<PuzzleType, string> = {
   mini: 'Mini',
@@ -30,9 +31,18 @@ const LABEL: Record<PuzzleType, string> = {
   borders: 'Borders',
   reckon: 'Reckon',
   tally: 'Tally',
+  tumbler: 'Tumbler',
 };
 const SCORED: Partial<Record<PuzzleType, 1>> = { tangle: 1, borders: 1, reckon: 1 };
-const STREAK_TYPES: readonly PuzzleType[] = ['mini', 'doku', 'sweep', 'path', 'link', 'tally'];
+const STREAK_TYPES: readonly PuzzleType[] = [
+  'mini',
+  'doku',
+  'sweep',
+  'path',
+  'link',
+  'tally',
+  'tumbler',
+];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const STATS_MIN_SHOW = 3;
 const STATS_MIN_TREND = 5;
@@ -193,6 +203,7 @@ function one(
       out.won = true;
       break;
     case 'tally':
+    case 'tumbler':
       out.secs = num(r.s) ? r.s : clockSecs(r.t);
       out.won = true;
       break;

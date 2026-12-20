@@ -1,16 +1,10 @@
-import { LAB_LABEL, LAB_TYPES, labSaveKey } from '@noodle/core';
-import { router } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { LabFeedItem } from '@/shared/feed';
-import { useFreshFinish } from '@/shared/finish-sheet';
-import { LabFinishSheet, LabStartCard, nextTrial, useLabTrials } from '@/shared/lab';
-import { openPuzzle, type Opener } from '@/shared/played';
+import { FinishSheet, useFreshFinish } from '@/shared/finish-sheet';
 import { usePlayerExit } from '@/shared/shell';
-import { PuzzleBar } from '@/shared/start-card';
-import { useStoredDocs } from '@/shared/storage';
+import { houseLine, PuzzleBar, ruleFor, StartCard, useStartStats } from '@/shared/start-card';
 import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { pressable } from '@/shared/ui';
 
@@ -20,58 +14,36 @@ import { tumblerNumber, type TumblerData } from '../model';
 import { TryRow, TumblerBoard, TumblerRecap } from './TumblerBoard';
 
 /** The open page's line (the site's tools/standfirst.js). */
-export const HOUSE_LINE =
-  "Today's word is hidden in four wheels of letters. Give them a spin and close in on it.";
-/** How to play: the rule sentence, then the guide's paragraphs (engines/house.js). */
-const HOW = [
-  'A four-letter word is hidden in the wheels. Make words on the outlined line and submit them for clues until you find it.',
-  'Each wheel holds one letter of the hidden word and six others. Tap a letter to bring it to the outlined line in the middle, or turn a wheel down with its arrow or by dragging it; the wheels wrap round. Only the outlined line counts.',
-  'Make any real word on the outlined line and Submit it. Green: right letter on the right wheel. Amber: the letter is in the word but belongs to another wheel. Grey: not in the word. The clues stay marked on the wheels and your submits are listed below. Submit the hidden word to solve it; the clock is the score.',
-];
+export const HOUSE_LINE = houseLine('tumbler');
 
-const LAB_KEYS = LAB_TYPES.map(labSaveKey);
-
-/** Tumbler, played natively: a Lab trial, with the Lab's start card and finish. */
+/**
+ * Tumbler, played natively: a daily from 21 Dec 2026 (Alec, 20 Dec: promoted from the Lab), so the
+ * house start card and finish sheet, its streak and its league, as Tally.
+ */
 export function TumblerScreen({ file }: { file: PuzzleFile<TumblerData> }) {
-  const { back } = usePlayerExit();
+  const { back, next: openNext } = usePlayerExit();
   const pt = usePuzzleTokens();
   const t = useTokens();
   const win = useWindowDimensions();
   const game = useTumblerGame(file);
   const fresh = useFreshFinish(game.phase === 'finished');
-  const { current } = useLabTrials();
-  const docs = useStoredDocs(LAB_KEYS);
+  const stats = useStartStats('tumbler');
   const n = tumblerNumber(file.data.id);
   const { state, dispatch } = game;
-  const leaving = useRef(false);
   const onTurn = useCallback((k: number) => dispatch({ t: 'turn', k }), [dispatch]);
   const onPick = useCallback((k: number, i: number) => dispatch({ t: 'pick', k, i }), [dispatch]);
   /** The body's height, measured, so the tiles shrink until the latest submit is in view. */
   const [bodyH, setBodyH] = useState<number | undefined>(undefined);
 
-  const isDone = (it: LabFeedItem) => {
-    const d = docs[`digi-${it.type}-v1`] as { done?: Record<string, unknown> } | null;
-    return !!d?.done?.[it.id];
-  };
-  /** The next trial swaps in for this one, as a daily's Play next does. */
-  const onNext = (it: LabFeedItem) => {
-    const go: Opener = (href) => {
-      if (leaving.current) return;
-      leaving.current = true;
-      router.replace(href);
-    };
-    openPuzzle({ type: it.type, name: LAB_LABEL[it.type], path: it.path }, go);
-  };
-
   if (game.phase === 'start')
     return (
-      <LabStartCard
+      <StartCard
         type="tumbler"
         n={n}
         date={file.date}
         line={HOUSE_LINE}
-        how={HOW}
-        played={game.played}
+        rule={ruleFor('tumbler', {})}
+        stats={stats}
         resume={
           game.resumed
             ? { head: 'Part-played', status: 'Carrying on where you left off.' }
@@ -84,24 +56,29 @@ export function TumblerScreen({ file }: { file: PuzzleFile<TumblerData> }) {
 
   if (game.phase === 'finished' && game.info)
     return (
-      <LabFinishSheet
+      <FinishSheet
+        celebrate={fresh}
         type="tumbler"
+        path={file.path}
+        id={file.id}
         n={n}
         date={file.date}
-        path={file.path}
         title="Solved"
         hero={game.info.hero}
         note={game.info.note}
         share={game.info.share}
+        stats={[
+          { value: game.info.streak, label: 'day streak' },
+          { value: game.info.best, label: 'best streak' },
+          { value: game.info.played, label: 'words found' },
+        ]}
         recap={{
           title: 'The word',
           sub: 'And the submits that found it.',
           node: <TumblerRecap secret={file.data.secret} tries={game.info.tries} />,
         }}
-        next={nextTrial(current, 'tumbler', isDone)}
-        celebrate={fresh}
         onBack={back}
-        onNext={onNext}
+        onNext={openNext}
       />
     );
 
@@ -111,7 +88,13 @@ export function TumblerScreen({ file }: { file: PuzzleFile<TumblerData> }) {
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: pt.paper }]} testID="tumbler-screen">
       <View style={styles.in}>
-        <PuzzleBar name={`Tumbler ${n}`} sub="Lab" streak={0} clock={game.clock} onBack={back} />
+        <PuzzleBar
+          name={`Tumbler ${n}`}
+          sub="Medium"
+          streak={stats.streak}
+          clock={game.clock}
+          onBack={back}
+        />
         <ScrollView
           contentContainerStyle={styles.body}
           onLayout={(e) => setBodyH(Math.round(e.nativeEvent.layout.height))}>

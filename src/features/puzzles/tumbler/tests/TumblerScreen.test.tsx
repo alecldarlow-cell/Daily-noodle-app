@@ -1,5 +1,4 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
 import { AccessibilityInfo, AppState } from 'react-native';
 
 import { forgetReduceMotion } from '@/shared/motion';
@@ -66,21 +65,23 @@ afterEach(async () => {
 });
 
 describe('GIVEN a Tumbler not yet played', () => {
-  it('THEN its Lab start card shows, and Play counts one start with Tumbler’s slug', async () => {
+  it('THEN the house start card shows (a daily from 21 Dec 2026), and Play counts one start as Tumbler', async () => {
     await renderWithProviders(<TumblerScreen file={file25} />);
-    expect(screen.getByTestId('lab-start')).toBeOnTheScreen();
+    expect(screen.getByTestId('start-card')).toBeOnTheScreen();
+    expect(screen.queryByTestId('lab-start')).toBeNull();
+    expect(screen.getByText('words found')).toBeOnTheScreen();
     expect(screen.getByText(HOUSE_LINE)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
     expect(screen.getByTestId('tumbler-screen')).toBeOnTheScreen();
     expect(screen.getByText('Tumbler 25')).toBeOnTheScreen();
-    expect(visits.map((v) => [v.ev, v.slug, v.type])).toEqual([
-      ['open', 'word-tumbler', null],
-      ['start', 'word-tumbler', null],
+    expect(visits.map((v) => [v.ev, v.type])).toEqual([
+      ['open', 'tumbler'],
+      ['start', 'tumbler'],
     ]);
     expect(line()).toHaveLength(4);
   });
 
-  it('WHEN words are tried and the hidden one found THEN the page’s messages, a saved round, the beat and the Lab finish follow', async () => {
+  it('WHEN words are tried and the hidden one found THEN the page’s messages, a saved round, the beat and the house finish follow', async () => {
     await renderWithProviders(<TumblerScreen file={file25} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
     await submit();
@@ -102,14 +103,15 @@ describe('GIVEN a Tumbler not yet played', () => {
     expect(screen.getByTestId('tumbler-msg')).toHaveTextContent(/Solved in/);
     expect(finishes).toHaveLength(1);
     expect(finishes[0]!.detail.type).toBe('word-tumbler');
-    expect(finishes[0]!.type).toBeNull();
+    expect(finishes[0]!.type).toBe('tumbler'); // so it reaches the leagues
     await act(async () => {
       jest.advanceTimersByTime(beatMs(4) + 50);
     });
     jest.useRealTimers();
-    expect(await screen.findByTestId('lab-finish')).toBeOnTheScreen();
-    expect(screen.getByText('Should Tumbler go daily?')).toBeOnTheScreen();
-    expect(screen.getByTestId('lab-note')).toHaveTextContent(/^2 submits, \d+ turns\.$/);
+    expect(await screen.findByTestId('finish-sheet')).toBeOnTheScreen();
+    expect(screen.queryByText('Should Tumbler go daily?')).toBeNull();
+    // the submits are in the recap and the share line; the house sheet keeps no note that repeats them (NOTE_TYPES)
+    expect(screen.queryByTestId('finish-note')).toBeNull();
     expect(screen.getByTestId('tumbler-recap')).toBeOnTheScreen();
   });
 
@@ -157,7 +159,7 @@ describe('GIVEN a Tumbler part-played on the website', () => {
 });
 
 describe('GIVEN a Tumbler already solved', () => {
-  it('THEN it opens on the Lab finish with its time and submits, and the next trial swaps in', async () => {
+  it('THEN it opens on the house finish with its time and submits', async () => {
     appStorage.setItem(
       SAVE_KEY,
       JSON.stringify({
@@ -166,21 +168,11 @@ describe('GIVEN a Tumbler already solved', () => {
       }),
     );
     await renderWithProviders(<TumblerScreen file={file25} />);
-    expect(screen.getByTestId('lab-finish')).toBeOnTheScreen();
-    expect(screen.getByTestId('lab-hero')).toHaveTextContent('1:05');
-    expect(screen.getByTestId('lab-note')).toHaveTextContent('1 submit.');
+    expect(screen.getByTestId('finish-sheet')).toBeOnTheScreen();
+    expect(screen.getByTestId('finish-hero')).toHaveTextContent('1:05');
+    expect(screen.getByTestId('tumbler-recap')).toBeOnTheScreen();
     expect(visits.map((v) => v.ev)).toEqual(['open']);
-    // the feed may arrive after the first render
-    const next = await screen.findByTestId('lab-next', {}, { timeout: 3000 }).catch(() => null);
-    if (next) {
-      await fireEvent.press(next);
-      await fireEvent.press(next);
-      expect(router.replace).toHaveBeenCalledTimes(1);
-      expect(router.replace).toHaveBeenCalledWith({
-        pathname: '/play/[type]/[file]',
-        params: { type: 'redact', file: '2026-11-11-word-redact-0035' },
-      });
-    }
+    expect(screen.queryByTestId('lab-next')).toBeNull();
   });
 });
 

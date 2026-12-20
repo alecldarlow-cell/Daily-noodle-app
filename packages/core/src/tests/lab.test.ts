@@ -21,7 +21,7 @@ describe('GIVEN the Lab types', () => {
   it.each([
     ['DP·TILT·0024', 'tilt'],
     ['DP·REDA·0024', 'redact'],
-    ['DP·TUMB·0024', 'tumbler'],
+    // DP·TUMB is Tumbler's, a daily since 21 Dec 2026 (ids.test.ts)
     ['DP·CRYP·0001', 'cryptic'],
     // Prism, Queue and Rule (Lab, Dec 2026): the website's TYPE_OF_ID prefixes
     ['DP·PRSM·0001', 'prism'],
@@ -47,8 +47,8 @@ describe('GIVEN the Lab types', () => {
 });
 
 describe('GIVEN a trial whose newest puzzle has a date', () => {
-  it('THEN only Redact is retired early', () => {
-    expect(LAB_RETIRED).toEqual({ redact: '2026-11-21' });
+  it('THEN Redact and Tilt are retired early', () => {
+    expect(LAB_RETIRED).toEqual({ redact: '2026-11-21', tilt: '2026-12-21' });
   });
   it('WHEN it is today or yesterday THEN it is running', () => {
     expect(labRunning('2026-11-11', '2026-11-11')).toBe(true);
@@ -66,7 +66,11 @@ describe('GIVEN a trial whose newest puzzle has a date', () => {
     expect(labRunning('2026-11-20', '2026-11-20', 'redact')).toBe(true);
     expect(labRunning('2026-11-20', '2026-11-21', 'redact')).toBe(false);
     expect(labRunning('2026-12-19', '2026-11-22', 'redact')).toBe(false);
-    expect(labRunning('2026-11-20', '2026-11-21', 'tumbler')).toBe(true);
+    expect(labRunning('2026-11-20', '2026-11-21', 'cryptic')).toBe(true);
+  });
+  it('WHEN Tilt was retired (20 Dec 2026) THEN it stops on 21 Dec, though its last puzzle was the 20th', () => {
+    expect(labRunning('2026-12-20', '2026-12-20', 'tilt')).toBe(true);
+    expect(labRunning('2026-12-20', '2026-12-21', 'tilt')).toBe(false);
   });
 });
 
@@ -75,10 +79,11 @@ describe('GIVEN the kept votes', () => {
     const raw = JSON.stringify({
       redact: { v: 'yes', at: 5 },
       tilt: { v: 'maybe', at: 1 },
-      tumbler: { v: 'no' },
+      cryptic: { v: 'no' },
+      tumbler: { v: 'yes', at: 2 }, // a daily since 21 Dec 2026: not a Lab vote any more
       mini: { v: 'yes', at: 1 },
     });
-    expect(readLabVotes(raw)).toEqual({ redact: { v: 'yes', at: 5 }, tumbler: { v: 'no', at: 0 } });
+    expect(readLabVotes(raw)).toEqual({ redact: { v: 'yes', at: 5 }, cryptic: { v: 'no', at: 0 } });
   });
   it('WHEN missing, broken or not an object THEN there are none', () => {
     expect(readLabVotes(null)).toEqual({});
@@ -128,7 +133,7 @@ describe('GIVEN a Lab type’s save', () => {
     expect(labPlayed(ID, null)).toBeNull();
   });
   it('THEN its key is the one it would keep as a daily', () => {
-    expect(labSaveKey('tumbler')).toBe('digi-tumbler-v1');
+    expect(labSaveKey('cryptic')).toBe('digi-cryptic-v1');
   });
 });
 

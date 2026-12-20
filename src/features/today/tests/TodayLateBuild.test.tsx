@@ -20,7 +20,8 @@ const today = londonDay();
 const yesterday = dayBefore(today);
 const MIN = 60_000;
 
-/** Yesterday's Mini and Tilt: what feed-lite holds before the build. */
+/** Yesterday's Mini and Cryptic: what feed-lite holds before the build (Cryptic, the trial still running
+ * after 21 Dec 2026, when Tumbler went daily and Tilt was retired). */
 const before = [
   {
     path: `reports/${yesterday}-crossword-mini-0104.html`,
@@ -31,16 +32,16 @@ const before = [
     standfirst: 'Yesterday’s Mini',
   },
   {
-    path: `reports/${yesterday}-logic-tilt-0024.html`,
-    type: 'tilt',
-    id: 'DP·TILT·0024',
+    path: `reports/${yesterday}-word-cryptic-0024.html`,
+    type: 'cryptic',
+    id: 'DP·CRYP·0024',
     date: yesterday,
-    headline: 'Tilt 24',
-    standfirst: 'Yesterday’s Tilt',
+    headline: 'Cryptic 24',
+    standfirst: 'Yesterday’s Cryptic',
   },
 ];
 
-/** After the build: today's eight cards and two Lab trials as well. */
+/** After the build: today's cards and today's Cryptic as well. */
 const after = [
   ...todayList().items.map((it) => ({
     path: it.path,
@@ -52,20 +53,12 @@ const after = [
   })),
   ...before,
   {
-    path: `reports/${today}-logic-tilt-0025.html`,
-    type: 'tilt',
-    id: 'DP·TILT·0025',
+    path: `reports/${today}-word-cryptic-0025.html`,
+    type: 'cryptic',
+    id: 'DP·CRYP·0025',
     date: today,
-    headline: 'Tilt 25',
-    standfirst: 'Today’s Tilt',
-  },
-  {
-    path: `reports/${today}-word-tumbler-0036.html`,
-    type: 'tumbler',
-    id: 'DP·TUMB·0036',
-    date: today,
-    headline: 'Tumbler 36',
-    standfirst: 'Today’s Tumbler',
+    headline: 'Cryptic 25',
+    standfirst: 'Today’s Cryptic',
   },
 ];
 
@@ -132,11 +125,10 @@ describe('GIVEN the app open with yesterday’s lists (the build hasn’t run)',
 
       s.built = true;
       await run(MIN);
-      await waitFor(() => expect(screen.getByText('Today’s Tilt')).toBeOnTheScreen());
+      await waitFor(() => expect(screen.getByText('Today’s Cryptic')).toBeOnTheScreen());
       const panel = screen.getByTestId('lab-panel');
-      expect(within(panel).getByTestId('lab-row-tumbler')).toBeOnTheScreen();
-      expect(within(panel).getByText('Today’s Tumbler')).toBeOnTheScreen();
-      expect(within(panel).queryByText('Yesterday’s Tilt')).toBeNull();
+      expect(within(panel).getByTestId('lab-row-cryptic')).toBeOnTheScreen();
+      expect(within(panel).queryByText('Yesterday’s Cryptic')).toBeNull();
     });
   });
 
