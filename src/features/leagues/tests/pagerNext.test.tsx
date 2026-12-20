@@ -77,17 +77,17 @@ describe('GIVEN the puzzle pager (#200)', () => {
   describe('WHEN it shows', () => {
     it('THEN a line under the dots says where you are, and follows the arrows', async () => {
       await open();
-      expect(screen.getByTestId('pager-count')).toHaveTextContent('All puzzles · 1 of 11');
+      expect(screen.getByTestId('pager-count')).toHaveTextContent('All puzzles · 1 of 12');
       await fireEvent.press(screen.getByRole('button', { name: 'Next puzzle' }));
       await waitFor(() =>
-        expect(screen.getByTestId('pager-count')).toHaveTextContent('Mini · 2 of 11'),
+        expect(screen.getByTestId('pager-count')).toHaveTextContent('Mini · 2 of 12'),
       );
     });
 
     it('THEN every dot is at least 32 pt wide and 44 pt tall to the touch', async () => {
       await open();
       const dots = within(screen.getByTestId('puzzle-chips')).getAllByTestId(/^pill-/);
-      expect(dots).toHaveLength(11);
+      expect(dots).toHaveLength(12); // All, the ten dailies (Tumbler from 21 Dec 2026), Records
       for (const d of dots) {
         const s = flat(d);
         const slop = d.props.hitSlop as { top: number; bottom: number };

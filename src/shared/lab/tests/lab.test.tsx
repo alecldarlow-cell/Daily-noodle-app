@@ -30,7 +30,7 @@ const kv = (init: Record<string, string> = {}) => {
 const item = (type: LabFeedItem['type'], date: string, n: number): LabFeedItem => ({
   path: `reports/${date}-${type}-${n}.html`,
   type,
-  id: `DP·${type === 'tilt' ? 'TILT' : type === 'redact' ? 'REDA' : 'TUMB'}·${String(n).padStart(4, '0')}`,
+  id: `DP·${type === 'tilt' ? 'TILT' : type === 'redact' ? 'REDA' : 'CRYP'}·${String(n).padStart(4, '0')}`,
   date,
   headline: `${type} ${n}`,
   standfirst: '',
@@ -96,9 +96,9 @@ describe('GIVEN an answer', () => {
   it('WHEN it is cast THEN it is kept and sent once; the same answer again does nothing', () => {
     const store = kv();
     const sender = { send: jest.fn().mockResolvedValue(true) };
-    expect(castVote('tumbler', 'yes', store, sender, 5)).toBe(true);
-    expect(JSON.parse(store.m.get(LAB_VOTES_KEY)!)).toEqual({ tumbler: { v: 'yes', at: 5 } });
-    expect(castVote('tumbler', 'yes', store, sender, 6)).toBe(false);
+    expect(castVote('cryptic', 'yes', store, sender, 5)).toBe(true);
+    expect(JSON.parse(store.m.get(LAB_VOTES_KEY)!)).toEqual({ cryptic: { v: 'yes', at: 5 } });
+    expect(castVote('cryptic', 'yes', store, sender, 6)).toBe(false);
     expect(sender.send).toHaveBeenCalledTimes(1);
   });
 });
@@ -108,26 +108,26 @@ describe('GIVEN the Lab’s puzzles', () => {
   const list = [
     item('redact', '2026-11-21', 36), // tomorrow: not yet
     item('redact', today, 35),
-    item('tumbler', '2026-11-19', 34),
+    item('cryptic', '2026-11-19', 34),
     item('tilt', '2026-11-10', 20),
     item('redact', '2026-11-19', 34),
   ];
   it('THEN running trials are listed in the Lab’s order with their newest, retired ones apart', () => {
     const tr = labTrials(list, today);
-    expect(tr.current.map((it) => it.id)).toEqual(['DP·REDA·0035', 'DP·TUMB·0034']);
+    expect(tr.current.map((it) => it.id)).toEqual(['DP·REDA·0035', 'DP·CRYP·0034']);
     expect([...tr.retired]).toEqual(['tilt']);
     expect(tr.all.map((it) => it.id)).toEqual([
       'DP·REDA·0035',
+      'DP·CRYP·0034', // the same day as Redact 34: the list's own order (Cryptic replaced Tumbler here, 20 Dec 2026)
       'DP·REDA·0034',
-      'DP·TUMB·0034',
       'DP·TILT·0020',
     ]);
   });
   it('THEN the next trial is the next running one not yet played, wrapping, never itself', () => {
-    const cur = [item('tilt', today, 1), item('redact', today, 2), item('tumbler', today, 3)];
-    expect(nextTrial(cur, 'redact', () => false)?.type).toBe('tumbler');
-    expect(nextTrial(cur, 'tumbler', () => false)?.type).toBe('tilt');
-    expect(nextTrial(cur, 'tumbler', (it) => it.type === 'tilt')?.type).toBe('redact');
+    const cur = [item('tilt', today, 1), item('redact', today, 2), item('cryptic', today, 3)];
+    expect(nextTrial(cur, 'redact', () => false)?.type).toBe('cryptic');
+    expect(nextTrial(cur, 'cryptic', () => false)?.type).toBe('tilt');
+    expect(nextTrial(cur, 'cryptic', (it) => it.type === 'tilt')?.type).toBe('redact');
     expect(nextTrial(cur, 'tilt', () => true)).toBeNull();
     expect(nextTrial([], 'tilt', () => false)).toBeNull();
   });
@@ -148,7 +148,7 @@ describe('GIVEN a Lab puzzle finished', () => {
     onNext: jest.fn(),
   };
   it('WHEN the sheet shows THEN it asks the one question and says it is a trial', async () => {
-    const next = item('tumbler', londonDay(), 3);
+    const next = item('cryptic', londonDay(), 3);
     await renderWithProviders(<LabFinishSheet {...props} next={next} celebrate />);
     expect(screen.getByText('Should Redact go daily?')).toBeOnTheScreen();
     expect(screen.getByTestId('lab-vote-note')).toHaveTextContent(VOTE_ASK);
@@ -202,7 +202,7 @@ describe('GIVEN a Lab puzzle not yet played', () => {
     const onPlay = jest.fn();
     await renderWithProviders(
       <LabStartCard
-        type="tumbler"
+        type="cryptic"
         n={35}
         date={londonDay()}
         line="Spin the wheels."
@@ -212,10 +212,10 @@ describe('GIVEN a Lab puzzle not yet played', () => {
         onBack={jest.fn()}
       />,
     );
-    expect(screen.getByText('Tumbler')).toBeOnTheScreen();
+    expect(screen.getByText('Cryptic')).toBeOnTheScreen();
     expect(screen.getByText('Spin the wheels.')).toBeOnTheScreen();
     expect(screen.getByText(/Lab trial No\. 35/)).toBeOnTheScreen();
-    expect(screen.getByText('words found')).toBeOnTheScreen(); // the website's wording (house.js)
+    expect(screen.getByText('clues solved')).toBeOnTheScreen(); // the website's wording (house.js); Tumbler, a daily from 21 Dec 2026, has the house start card
     await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
     expect(onPlay).toHaveBeenCalled();
   });

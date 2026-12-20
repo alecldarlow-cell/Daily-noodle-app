@@ -33,7 +33,6 @@ import { tumblerFeel } from './feel';
 export type Phase = 'start' | 'play' | 'finished';
 
 /** The site's slug for a Tumbler's events (dn-track.js PTYPE). */
-const SLUG = 'word-tumbler';
 
 /** The win beat (engines/tumbler.js winBeat): the line's letters pop left to right, a hold. */
 export const beatMs = (n: number) => 160 * (n - 1) + 600 + 350;
@@ -49,7 +48,7 @@ interface Deps {
  * The clock starts on Play and stops while the app is away. A board is kept in
  * `digi-tumbler-v1.cur` as the page keeps it, so it carries across the website and the app.
  * The solving submit saves the result at once, the line's beat plays, then the sheet.
- * A Lab trial: its plays are recorded (open, start, end) but it has no league.
+ * A daily from 21 Dec 2026: its finish reaches the leagues, as the other dailies' do.
  */
 export function useTumblerGame(file: PuzzleFile<TumblerData>, deps: Deps = {}) {
   const store = deps.store ?? appStorage;
@@ -89,7 +88,7 @@ export function useTumblerGame(file: PuzzleFile<TumblerData>, deps: Deps = {}) {
   const [endSecs, setEndSecs] = useState<number | null>(null);
 
   useEffect(() => {
-    announceVisit({ ev: 'open', path: file.path, type: null, slug: SLUG });
+    announceVisit({ ev: 'open', path: file.path, type: 'tumbler' });
   }, [file.path]);
 
   const finished = useRef(!!opened.done);
@@ -99,7 +98,7 @@ export function useTumblerGame(file: PuzzleFile<TumblerData>, deps: Deps = {}) {
     const clock = read();
     setEndSecs(clock);
     const f = commitFinish(state, clock, !!resumed, saves, store, now());
-    if (f.first) announceFinish({ path: file.path, type: null, detail: f.detail });
+    if (f.first) announceFinish({ path: file.path, type: 'tumbler', detail: f.detail });
     setInfo(f);
   }, [state, read, saves, store, now, file.path, resumed]);
 
@@ -140,7 +139,7 @@ export function useTumblerGame(file: PuzzleFile<TumblerData>, deps: Deps = {}) {
   const play = useCallback(() => {
     if (!started.current && !opened.done) {
       started.current = true;
-      announceVisit({ ev: 'start', path: file.path, type: null, slug: SLUG });
+      announceVisit({ ev: 'start', path: file.path, type: 'tumbler' });
     }
     setBegun(true);
     setPhase('play');

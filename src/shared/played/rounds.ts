@@ -73,8 +73,9 @@ export function roundOf(
     return time ? { time: `${time} left` } : {};
   }
   if (type === 'borders' || type === 'reckon') return roundFor(site, id) ? {} : null;
-  if (type === 'link' || type === 'tally') {
-    // engines/link.js round: {id, f, m, g, tr, l, s: seconds played, at}; tally.js: {id, g, notes, s, at}
+  if (type === 'link' || type === 'tally' || type === 'tumbler') {
+    // engines/link.js round: {id, f, m, g, tr, l, s: seconds played, at}; tally.js: {id, g, notes, s, at};
+    // tumbler.js (a daily from 21 Dec 2026): {id, o, w, t, s, at}
     const cur = roundFor(site, id);
     if (!cur) return null;
     const time = typeof cur.s === 'number' ? clock(Math.floor(cur.s)) : '';

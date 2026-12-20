@@ -29,6 +29,7 @@ const GOLD: Record<string, (r: Rec) => string> = {
   sweep: (r) => (r.o === 'win' && under(r, 30) ? 'Swept in under 0:30' : ''),
   path: (r) => (under(r, 20) ? 'Under 0:20' : ''),
   tally: (r) => (under(r, 60) ? 'Under 1:00' : ''),
+  tumbler: (r) => (under(r, 20) ? 'Under 0:20' : ''), // a daily from 21 Dec 2026
   link: (r) => (r.o === 'win' && r.m === 0 && under(r, 60) ? 'No mistakes, under 1:00' : ''),
   tangle: (r) => (num(r.s) && r.s >= 40 ? '40 points or more' : ''),
   borders: (r) => (r.c === 10 && (!num(r.p) || r.p >= 1000) ? 'A perfect ten' : ''),
@@ -53,6 +54,7 @@ const GOLD_TARGET: Record<string, string> = {
   sweep: 'under 0:30',
   path: 'under 0:20',
   tally: 'under 1:00',
+  tumbler: 'under 0:20',
   link: 'no mistakes, under 1:00',
   tangle: '40 points or more',
   borders: 'all ten, without Show on map',

@@ -62,6 +62,9 @@ export function resultText(type: PuzzleType, r: Obj): string {
       return num(r.c) ? `Scored ${r.c}/10` : '';
     case 'reckon':
       return num(r.p) ? `${r.p} points` : '';
+    case 'tumbler':
+      t = shownClock(r.t) || clock(r.s);
+      return t ? `Found in ${t}` : '';
   }
   return '';
 }
@@ -92,7 +95,7 @@ export function playedState(type: PuzzleType, id: string, doc: SaveDoc | null): 
   // A round kept for this puzzle: in `rounds` (one per puzzle, 22 Nov 2026) or the old `cur`.
   const rounds = (doc as { rounds?: unknown }).rounds as Obj | undefined;
   if (
-    (type === 'borders' || type === 'reckon' || type === 'tally') &&
+    (type === 'borders' || type === 'reckon' || type === 'tally' || type === 'tumbler') &&
     ((doc.cur && doc.cur.id === id) || (rounds && typeof rounds === 'object' && rounds[id]))
   )
     return { done: false };
@@ -109,6 +112,7 @@ export const RUN_RESULT_KEYS = [
   'digi-borders-v1',
   'digi-reckon-v1',
   'digi-tally-v1',
+  'digi-tumbler-v1',
 ] as const;
 export const RUN_STREAK_KEYS = [
   'digi-mini-streak',
@@ -117,6 +121,7 @@ export const RUN_STREAK_KEYS = [
   'digi-sweep-streak',
   'digi-path-streak',
   'digi-tally-streak',
+  'digi-tumbler-streak',
 ] as const;
 
 /**

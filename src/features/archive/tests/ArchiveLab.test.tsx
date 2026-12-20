@@ -53,10 +53,11 @@ afterEach(async () => {
 });
 
 describe('GIVEN Lab puzzles in the list', () => {
-  it('WHEN All is shown and no Lab puzzle was played THEN none is among the dailies', async () => {
+  it('WHEN All is shown and no Lab puzzle was played THEN none is among the dailies but the Tilts', async () => {
     await renderWithProviders(<ArchiveScreen />);
     await waitFor(() => expect(screen.getByTestId('archive-DP·MINI·0105')).toBeOnTheScreen());
     expect(screen.queryByTestId('archive-DP·REDA·0034')).toBeNull();
+    expect(screen.getByTestId('archive-DP·TILT·0002')).toBeOnTheScreen(); // LAB_IN_ALL from 20 Dec 2026
   });
 
   it('WHEN Lab is picked THEN its puzzles before today show, played ones say so, retired ones are marked', async () => {
@@ -151,9 +152,11 @@ describe('GIVEN Lab puzzles in the list', () => {
     expect(within(done).getByText(/Solved in 0:48/)).toBeOnTheScreen();
     expect(screen.getByTestId('archive-DP·CRYP·0002')).toBeOnTheScreen();
     expect(screen.getByTestId('archive-DP·CRYP·0002-lab')).toHaveTextContent('LAB TRIAL');
-    // today's is on Today; other trials still join All only once played
+    // today's is on Today; every Tilt is in All too (retired 20 Dec 2026, its games kept for the Archive);
+    // other trials still join All only once played
     expect(screen.queryByTestId('archive-DP·CRYP·0003')).toBeNull();
-    expect(screen.queryByTestId('archive-DP·TILT·0002')).toBeNull();
+    expect(screen.getByTestId('archive-DP·TILT·0002')).toBeOnTheScreen();
+    expect(screen.queryByTestId('archive-DP·REDA·0034')).toBeNull();
     await fireEvent.press(screen.getByTestId('archive-hide-done'));
     expect(screen.queryByTestId('archive-DP·CRYP·0001')).toBeNull();
     expect(screen.getByTestId('archive-DP·CRYP·0002')).toBeOnTheScreen();

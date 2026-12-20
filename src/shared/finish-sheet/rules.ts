@@ -114,6 +114,7 @@ export const JINGLE_TYPES: readonly PuzzleType[] = [
   'path',
   'link',
   'tally',
+  'tumbler',
 ];
 
 /** Whether a finish plays the jingle: a fresh (not reopened) solve of one of the five. */
@@ -169,6 +170,7 @@ const PB: Partial<Record<PuzzleType, { kind: 'time' | 'points'; of: (r: Rec) => 
     },
     path: { kind: 'time', of: (r) => clockSecs(r.t) ?? (num(r.s) ? r.s : null) },
     tally: { kind: 'time', of: (r) => clockSecs(r.t) ?? (num(r.s) ? r.s : null) },
+    tumbler: { kind: 'time', of: (r) => clockSecs(r.t) ?? (num(r.s) ? r.s : null) },
     tangle: { kind: 'points', of: (r) => (num(r.s) ? r.s : null) },
     borders: { kind: 'points', of: (r) => (num(r.p) ? r.p : null) },
     reckon: { kind: 'points', of: (r) => (num(r.p) ? r.p : null) },
@@ -258,6 +260,7 @@ const RECAP_LABEL: Record<PuzzleType, string> = {
   sweep: 'YOUR BOARD',
   path: 'YOUR PATH',
   tally: 'YOUR BOARD',
+  tumbler: 'THE WORD',
   link: 'THE GROUPS',
   tangle: 'YOUR WORDS',
   borders: 'THE TEN',

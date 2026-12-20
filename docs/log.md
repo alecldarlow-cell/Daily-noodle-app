@@ -1939,3 +1939,27 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** each type's model, oracle, finishing and screen tests (GIVEN/WHEN/THEN; 150 across the three and the resume-flow test); `lab.test.ts` (the three ids map to their types, names and save keys), `feedLite.test.tsx` (their cards land under `lab`, not the dailies), `ArchiveLab.test.tsx` (Lab lists Prism 1, Queue 1, Rule 1; a played Prism says "Solved in 1:30"; a tap opens `/play/queue/…`).
 - **PRs:** site alecldarlow-cell/dailynoodle#295 (merged, live 21:21) and #297 (the Rule fix); app #319.
 - **Native:** none. JS and images only; ships over the air. Alec said yes to Update production once this is merged (20 Dec).
+
+## 2026-12-20 — Tumbler goes daily, Tilt retired (Alec: "Tumbler is being promoted… Tilt isn't being promoted but please allow its games to go into the archives")
+
+- **Why:** Alec's Lab decision of 20 Dec 2026. Tumbler is the tenth daily from Mon 21 Dec (Tumbler 65), with leagues by fastest time. Tilt leaves the Lab from 21 Dec, and every Tilt is listed in the Archive. Cryptic stays in the Lab. Site PR dailynoodle#296 goes first; checklist in the site's `toolchain/lab-promotion.md`.
+- **What:**
+  - `@noodle/core`: Tumbler moves from `LAB_TYPES` to `PUZZLE_TYPES` (ids `TUMB`, label, grid streak), so Today lists it with the dailies and the Archive picker gets its tile.
+    - Gold: under 0:20, as dn-core.js.
+    - `played` ("Found in 0:42", a kept round is "Continue"), the run keys, stats, board types and backfill reader, and the handoff key.
+    - `LAB_RETIRED.tilt = '2026-12-21'`.
+    - Vendored site files regenerated from the site branch.
+  - Archive: `LAB_IN_ALL` gains Tilt.
+  - TumblerScreen: the house `StartCard` and `FinishSheet` (streak, best and words found, the short link, gold, jingle, no Lab vote), with the Medium band and streak in the bar.
+    - Its finishes and visits now carry type `tumbler`, so they reach the leagues. The board refuses rounds dated before 21 Dec.
+  - Start-card copy (rule, house line, How to play); finish-sheet recap label, personal best and jingle; WebView slug; part-played rounds; `boardText.dayCount` (10 from 21 Dec).
+  - The year story no longer counts the puzzles.
+- **Tests proved:** `npm run check` green locally (2,361 tests).
+  - Tumbler opens on the house start card and finishes on the house sheet, with type `tumbler` on visits and finishes.
+  - Its gold cases match the site's.
+  - The pager has twelve stops.
+  - Tilt stops being a running trial on 21 Dec.
+  - Every Tilt is in All.
+  - The Lab specs now use Cryptic and Redact where they used Tumbler.
+- **Native:** none. JS only, so it ships by Update production, which stays Alec's call. Until then the installed app still shows Tumbler under From the Lab (nothing breaks), and Tilt's row goes on 22 Dec by its own rule.
+- **Needs Alec:** publish the over-the-air update after the site PR is live.
