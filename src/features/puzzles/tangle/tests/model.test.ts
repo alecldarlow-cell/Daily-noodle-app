@@ -454,9 +454,31 @@ describe('GIVEN the sheet’s recap', () => {
       label: '8 letters, 6 points each',
       count: '1 of 1',
     });
-    expect(r.lists.at(-1)!.words[0]).toEqual({ w: 'ago', got: true, star: false, pts: 1 });
+    expect(r.lists.at(-1)!.words[0]).toEqual({
+      w: 'ago',
+      got: true,
+      star: false,
+      pts: 1,
+      path: findPath(tangle19, 'ago'),
+    });
     expect(r.rare).toBe(`Rarer words: 1 of ${tangle19.bonus.length} found`);
     expect(r.rareList).toContain('agio ✓');
+  });
+});
+
+describe('GIVEN the recap’s board (20 Dec 2026)', () => {
+  it('THEN it carries the day’s tiles, Qu as the board shows it, and every word’s trace', () => {
+    const r = recap({ ...tangle19, tiles: tangle19.tiles.map((t, i) => (i === 0 ? 'QU' : t)) }, []);
+    expect(r.board).toHaveLength(16);
+    expect(r.board[0]).toBe('Qu');
+    expect(recap(tangle19, []).board).toEqual(tangle19.tiles);
+    for (const g of recap(tangle19, []).lists)
+      for (const w of g.words) {
+        expect(w.path).toHaveLength(
+          w.w.length - (w.path.some((i) => tangle19.tiles[i] === 'QU') ? 1 : 0),
+        );
+        expect(w.path.map((i) => tangle19.tiles[i]!.toLowerCase()).join('')).toBe(w.w);
+      }
   });
 });
 
