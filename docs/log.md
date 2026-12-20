@@ -1939,6 +1939,7 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** each type's model, oracle, finishing and screen tests (GIVEN/WHEN/THEN; 150 across the three and the resume-flow test); `lab.test.ts` (the three ids map to their types, names and save keys), `feedLite.test.tsx` (their cards land under `lab`, not the dailies), `ArchiveLab.test.tsx` (Lab lists Prism 1, Queue 1, Rule 1; a played Prism says "Solved in 1:30"; a tap opens `/play/queue/…`).
 - **PRs:** site alecldarlow-cell/dailynoodle#295 (merged, live 21:21) and #297 (the Rule fix); app #319.
 - **Native:** none. JS and images only; ships over the air. Alec said yes to Update production once this is merged (20 Dec).
+
 ## 2026-12-20 — Tumbler goes daily, Tilt retired (Alec: "Tumbler is being promoted… Tilt isn't being promoted but please allow its games to go into the archives")
 
 - **Why:** Alec's Lab decision of 20 Dec 2026. Tumbler is the tenth daily from Mon 21 Dec (Tumbler 65), with leagues by fastest time. Tilt leaves the Lab from 21 Dec, and every Tilt is listed in the Archive. Cryptic stays in the Lab. Site PR dailynoodle#296 goes first; checklist in the site's `toolchain/lab-promotion.md`.
