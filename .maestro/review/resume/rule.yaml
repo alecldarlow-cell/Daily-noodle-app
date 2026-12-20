@@ -1,0 +1,48 @@
+# Resume (#202): a part-played Rule (Lab) comes back exactly as it was, with its time, after
+# half a minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../welcome-skip.yaml
+- runFlow:
+    file: open-archive-lab.yaml
+    env: { ID: 'DP·RULE·0001' }
+- tapOn: 'Play'
+# The clock starts on Play. Ten seconds in, one tile tested.
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: rule-tile-0
+- assertVisible:
+    id: rule-tests
+    text: '1'
+# Back after half a minute: still one test, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: rule-tests
+    text: '1'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-rule-away
+# Closed while away: after the start card the board carries on with its test and its clock.
+- runFlow: killed.yaml
+- runFlow:
+    file: open-archive-lab.yaml
+    env: { ID: 'DP·RULE·0001' }
+- takeScreenshot: resume-rule-card
+- tapOn: 'Play|Resume'
+- assertVisible:
+    id: rule-msg
+    text: 'Carrying on where you left off.'
+- assertVisible:
+    id: rule-tests
+    text: '1'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-rule-killed

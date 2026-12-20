@@ -53,6 +53,9 @@ const TYPES = {
   tumbler: () => require('./replay/tumbler'),
   tilt: () => require('./replay/tilt'),
   cryptic: () => require('./replay/cryptic'),
+  prism: () => require('./replay/prism'),
+  queue: () => require('./replay/queue'),
+  rule: () => require('./replay/rule'),
 };
 
 const args = process.argv.slice(2);

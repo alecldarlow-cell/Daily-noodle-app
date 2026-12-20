@@ -26,6 +26,9 @@ import { file2 } from '../reckon/tests/fixtures';
 import { enabled as tangleEnabled } from '../tangle';
 import { clone as cloneTangle, file19 } from '../tangle/tests/fixtures';
 import { enabled as tumblerEnabled } from '../tumbler';
+import { enabled as prismEnabled } from '../prism';
+import { enabled as queueEnabled } from '../queue';
+import { enabled as ruleEnabled } from '../rule';
 
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('expo-router', () => ({
@@ -59,6 +62,10 @@ describe('GIVEN the play route asks which types play natively', () => {
     expect(hasNativePlayer('borders')).toBe(bordersEnabled);
     expect(hasNativePlayer('redact')).toBe(redactEnabled);
     expect(hasNativePlayer('cryptic')).toBe(crypticEnabled);
+    // Prism, Queue and Rule (Lab, 20 Dec 2026), each on once its replay was identical
+    expect(hasNativePlayer('prism')).toBe(prismEnabled);
+    expect(hasNativePlayer('queue')).toBe(queueEnabled);
+    expect(hasNativePlayer('rule')).toBe(ruleEnabled);
     expect(NATIVE).toEqual({
       mini: enabled,
       link: linkEnabled,
@@ -73,6 +80,9 @@ describe('GIVEN the play route asks which types play natively', () => {
       tumbler: tumblerEnabled,
       tilt: tiltEnabled,
       cryptic: crypticEnabled,
+      prism: prismEnabled,
+      queue: queueEnabled,
+      rule: ruleEnabled,
     });
     expect(hasNativePlayer('toString')).toBe(false);
     expect(hasNativePlayer(undefined)).toBe(false);

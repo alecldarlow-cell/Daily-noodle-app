@@ -10,6 +10,9 @@ const PLAYED_LABEL: Record<LabType, string> = {
   redact: 'boards played',
   tumbler: 'words found',
   cryptic: 'clues solved',
+  prism: 'boards played',
+  queue: 'queues sorted',
+  rule: 'rules found',
 };
 
 interface LabStartCardProps {

@@ -23,6 +23,15 @@ import { MiniScreen } from '../mini/components/MiniScreen';
 import { enabled as miniEnabled } from '../mini';
 import { validate as validateMini, type MiniData } from '../mini/model';
 import { enabled as pathEnabled } from '../path';
+import { enabled as prismEnabled } from '../prism';
+import { enabled as queueEnabled } from '../queue';
+import { enabled as ruleEnabled } from '../rule';
+import { RuleScreen } from '../rule/components/RuleScreen';
+import { validate as validateRule, type RuleData } from '../rule/model';
+import { QueueScreen } from '../queue/components/QueueScreen';
+import { validate as validateQueue, type QueueData } from '../queue/model';
+import { PrismScreen } from '../prism/components/PrismScreen';
+import { validate as validatePrism, type PrismData } from '../prism/model';
 import { PathScreen } from '../path/components/PathScreen';
 import { validate as validatePath, type PathData } from '../path/model';
 import { enabled as sweepEnabled } from '../sweep';
@@ -64,6 +73,9 @@ export const NATIVE: Record<string, boolean> = {
   tumbler: tumblerEnabled,
   tilt: tiltEnabled,
   cryptic: crypticEnabled,
+  prism: prismEnabled,
+  queue: queueEnabled,
+  rule: ruleEnabled,
 };
 
 /**
@@ -84,6 +96,9 @@ const VALIDATE: Record<string, (f: PuzzleFile) => boolean> = {
   tumbler: (f) => validateTumbler(f.data).ok,
   tilt: (f) => validateTilt(f.data).ok,
   cryptic: (f) => validateCryptic(f.data).ok,
+  prism: (f) => validatePrism(f.data).ok,
+  queue: (f) => validateQueue(f.data).ok,
+  rule: (f) => validateRule(f.data).ok,
 };
 
 /** Puzzle types with a native player, each on once its replay has passed on every puzzle. */
@@ -160,6 +175,12 @@ export function NativePlay({ type, file, fallback }: NativePlayProps) {
       <TiltScreen key={file} file={data as PuzzleFile<TiltData>} />
     ) : type === 'cryptic' ? (
       <CrypticScreen key={file} file={data as PuzzleFile<CrypticData>} />
+    ) : type === 'prism' ? (
+      <PrismScreen key={file} file={data as PuzzleFile<PrismData>} />
+    ) : type === 'queue' ? (
+      <QueueScreen key={file} file={data as PuzzleFile<QueueData>} />
+    ) : type === 'rule' ? (
+      <RuleScreen key={file} file={data as PuzzleFile<RuleData>} />
     ) : (
       <BordersScreen key={file} file={data as PuzzleFile<BordersData>} />
     );

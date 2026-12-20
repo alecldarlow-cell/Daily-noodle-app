@@ -95,6 +95,23 @@ describe('GIVEN the site’s card list', () => {
       expect(lite.count).toBe(1);
       expect(lite.lab).toEqual([{ ...redact, read: '', mask: '' }]);
     });
+    it('THEN a Prism, Queue or Rule card (Lab, Dec 2026) is a Lab card too', () => {
+      const cards = [
+        ['prism', 'PRSM'],
+        ['queue', 'QUEU'],
+        ['rule', 'RULE'],
+      ].map(([type, id]) => ({
+        path: `reports/2026-12-16-logic-${type}-0001.html`,
+        type,
+        id: `DP·${id}·0001`,
+        date: '2026-12-16',
+        headline: `${type} 0001`,
+        json: null,
+      }));
+      const lite = parseFeedLite({ items: [good, ...cards] });
+      expect(lite.items).toEqual([good]);
+      expect(lite.lab.map((c) => c.type)).toEqual(['prism', 'queue', 'rule']);
+    });
     it('THEN a kept copy (Lab under `lab`) reads back the same', () => {
       const lite = parseFeedLite({ items: [good, redact] });
       expect(parseFeedLite(JSON.parse(JSON.stringify(lite)))).toEqual(lite);

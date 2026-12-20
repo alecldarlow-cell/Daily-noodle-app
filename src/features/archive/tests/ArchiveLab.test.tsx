@@ -185,3 +185,47 @@ describe('GIVEN Lab puzzles in the list', () => {
     expect(labWhen('Yesterday', false)).toBe('Yesterday');
   });
 });
+
+describe('GIVEN Prism, Queue and Rule boards back-dated into the Lab (Alec, 20 Dec 2026)', () => {
+  const day = '2026-12-16';
+  const trio = (
+    [
+      ['prism', 'PRSM'],
+      ['queue', 'QUEU'],
+      ['rule', 'RULE'],
+    ] as const
+  ).map(([type, id]) => ({
+    path: `reports/${day}-logic-${type}-0001.html`,
+    type,
+    id: `DP·${id}·0001`,
+    date: day,
+    headline: `${type[0]!.toUpperCase()}${type.slice(1)} 0001`,
+    standfirst: type,
+  }));
+
+  it('WHEN Lab is picked THEN each is listed under its own name, a played one says so, and a tap opens it', async () => {
+    mockSite({ 'feed-lite.json': { ...FEED_LITE, items: [...FEED_LITE.items, ...lab, ...trio] } });
+    appStorage.setItem(
+      'digi-prism-v1',
+      JSON.stringify({ v: 1, done: { 'DP·PRSM·0001': { t: '1:30', s: 90, sc: 9 } } }),
+    );
+    await renderWithProviders(<ArchiveScreen />);
+    await waitFor(() => expect(screen.getByTestId('archive-DP·MINI·0105')).toBeOnTheScreen());
+    await fireEvent.press(screen.getByTestId('archive-type'));
+    await fireEvent.press(screen.getByTestId('chip-lab'));
+    const prism = screen.getByTestId('archive-DP·PRSM·0001');
+    expect(within(prism).getByText('Prism 1')).toBeOnTheScreen();
+    expect(within(prism).getByText(/Solved in 1:30/)).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId('archive-DP·QUEU·0001')).getByText('Queue 1'),
+    ).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId('archive-DP·RULE·0001')).getByText('Rule 1'),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('archive-DP·QUEU·0001'));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/play/[type]/[file]',
+      params: { type: 'queue', file: `${day}-logic-queue-0001` },
+    });
+  });
+});

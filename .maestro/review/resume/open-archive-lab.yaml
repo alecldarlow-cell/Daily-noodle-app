@@ -1,0 +1,32 @@
+# Resume (#202): open a Lab puzzle ${ID} from the Archive's Lab list (Prism, Queue and Rule's
+# boards are back-dated into the Archive, 20 Dec 2026, not running trials on Today). Ends on
+# its start card.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- tapOn: Archive
+- extendedWaitUntil:
+    visible:
+      id: archive-screen
+    timeout: 20000
+- tapOn:
+    id: archive-type
+- tapOn:
+    id: chip-lab
+- scrollUntilVisible:
+    element:
+      id: archive-${ID}
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: archive-${ID}
+- extendedWaitUntil:
+    visible:
+      id: lab-start
+    timeout: 15000
+- waitForAnimationToEnd
