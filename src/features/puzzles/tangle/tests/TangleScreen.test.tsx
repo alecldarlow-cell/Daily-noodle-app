@@ -122,6 +122,16 @@ describe('GIVEN a Tangle not yet played', () => {
       screen.getByText('2 words, including the longest, ORIGINAL, for 12 points.'),
     ).toBeOnTheScreen();
     expect(screen.getByTestId('tangle-recap')).toBeOnTheScreen();
+    // the day's board, then a word traced on a board under its group, and closed again
+    expect(screen.getByTestId('tangle-recap-board')).toBeOnTheScreen();
+    expect(screen.queryByTestId('tangle-recap-trace')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tangle-recap-word-original'));
+    expect(screen.getByTestId('tangle-recap-trace')).toBeOnTheScreen();
+    expect(screen.getByText('ORIGINAL, 12 points, found. Tap again to close.')).toBeOnTheScreen();
+    for (const i of findPath(tangle19, 'original')!)
+      expect(screen.getByTestId(`tangle-recap-on-${i}`)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('tangle-recap-word-original'));
+    expect(screen.queryByTestId('tangle-recap-trace')).toBeNull();
     await fireEvent.press(screen.getAllByText(/^Show \d+ more$/)[0]!);
     await fireEvent.press(screen.getByText(/^Rarer words: /));
   });

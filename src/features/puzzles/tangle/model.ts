@@ -917,7 +917,8 @@ export interface RecapGroup {
   len: number;
   label: string;
   count: string;
-  words: { w: string; got: boolean; star: boolean; pts: number }[];
+  /** `path`: the tiles that spell the word, in order (the engine's findPath), for the recap's board. */
+  words: { w: string; got: boolean; star: boolean; pts: number; path: number[] }[];
 }
 
 /** The sheet's recap (recapNode): the meter and every common word, found ones first. */
@@ -925,6 +926,7 @@ export function recap(P: TangleData, found: string[]) {
   const MAIN = new Set(P.main);
   const BONUS = new Set(P.bonus);
   const pts = (w: string) => (w.length - 2) * (w === P.star ? 2 : 1);
+  const low = P.tiles.map((t) => t.toLowerCase());
   const g = groups(P.main);
   const all = P.main.reduce((n, w) => n + pts(w), 0);
   const got = found.filter((w) => MAIN.has(w));
@@ -940,11 +942,19 @@ export function recap(P: TangleData, found: string[]) {
         len: L,
         label: `${L} letters, ${plural(L - 2, 'point', 'points')} each`,
         count: `${ws.filter((w) => found.includes(w)).length} of ${ws.length}`,
-        words: ws.map((w) => ({ w, got: found.includes(w), star: w === P.star, pts: pts(w) })),
+        words: ws.map((w) => ({
+          w,
+          got: found.includes(w),
+          star: w === P.star,
+          pts: pts(w),
+          path: traceOver(low, w) ?? [],
+        })),
       };
     });
   const bf = found.filter((w) => BONUS.has(w));
   return {
+    /** The day's tiles as the board shows them (20 Dec 2026, Alec: players want to see it at the end). */
+    board: P.tiles.map((t) => (t === 'QU' ? 'Qu' : t)),
     meter: `You found ${got.length} of ${P.main.length}`,
     points: `${score} of ${all} points`,
     pct: Math.round((100 * got.length) / P.main.length),
