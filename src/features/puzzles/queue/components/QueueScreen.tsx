@@ -23,7 +23,7 @@ import { clueText, COAT, queueNumber, SAVE_KEY, type QueueData } from '../model'
 export const QUEUE_LINE =
   'Six people at a bus stop, and a handful of clues. Put the queue in order.';
 export const QUEUE_HOW = [
-  'Six people are waiting at a bus stop. Put them in order, front to back, from the clues.',
+  'Six people are waiting at a bus stop. Use the clues to put the queue in order, front to back.',
   'Tap two people to swap them. Tap a clue to tick it off as you use it.',
   'Check the queue when every clue fits. A wrong check is counted but costs nothing else. Every queue can be worked out from the clues alone, so there is nothing to guess. The clock is the score.',
 ];

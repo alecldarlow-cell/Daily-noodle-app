@@ -55,6 +55,7 @@ const TYPES = {
   cryptic: () => require('./replay/cryptic'),
   prism: () => require('./replay/prism'),
   queue: () => require('./replay/queue'),
+  rule: () => require('./replay/rule'),
 };
 
 const args = process.argv.slice(2);

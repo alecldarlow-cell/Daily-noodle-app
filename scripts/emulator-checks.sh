@@ -92,7 +92,7 @@ flow borders-round .maestro/review/borders-round.yaml
 # Leave mid-puzzle in every player (#202): half a minute away, then closed by Android while
 # away. Each must come back as it was, its clock neither reset nor counting the time away.
 # One check per player: resume-mini and so on (`only` takes them by name).
-RESUME_TYPES="mini doku sweep path link tangle borders reckon tally cryptic tilt tumbler redact prism queue"
+RESUME_TYPES="mini doku sweep path link tangle borders reckon tally cryptic tilt tumbler redact prism queue rule"
 for t in $RESUME_TYPES; do
   flow "resume-$t" ".maestro/review/resume/$t.yaml"
 done
