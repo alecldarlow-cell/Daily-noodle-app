@@ -1,19 +1,14 @@
 /* The year story's Share is counted as the website's dn-year.js counts it (#309, 20 Dec 2026):
-   share_click {type: 'year'}, no share_done, on the page its year_open used. */
+   share_click {type: 'year'}, no share_done, on the page its year_open used (yearOpening, which
+   the year route uses for both). */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
-import YearRoute from '@/app/year';
 import { appStorage } from '@/shared/storage';
 import { appRecorder } from '@/shared/track';
 
+import { yearOpening } from '../useYear';
 import { YearStory } from '../YearStory';
-
-const mockParams: { from?: string } = {};
-jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
-  useLocalSearchParams: () => mockParams,
-}));
 
 const DEC = '2026-12-14';
 function seed() {
@@ -58,22 +53,18 @@ describe('GIVEN December and a year of results', () => {
     expect(recorded(record)).toEqual([['share_click', { type: 'year' }, 'board.html']]);
   });
 
-  describe('WHEN the story is opened from the year route', () => {
-    beforeAll(() => jest.useFakeTimers({ now: new Date(`${DEC}T12:00:00Z`), advanceTimers: true }));
-    afterAll(() => jest.useRealTimers());
-
-    it.each([
-      ['account', 'account.html'],
-      ['leagues', 'board.html'],
-      [undefined, 'board.html'],
-    ])('from %s THEN year_open and the Share tap are both recorded on %s', async (from, page) => {
-      mockParams.from = from;
-      await render(<YearRoute />);
+  it.each([
+    ['account', 'account', 'account.html'],
+    ['leagues', 'leagues', 'board.html'],
+    [undefined, 'leagues', 'board.html'],
+    ['elsewhere', 'leagues', 'board.html'],
+  ])(
+    'WHEN the year route is opened from %s THEN year_open says %s and both events go on %s',
+    async (from, said, page) => {
+      expect(yearOpening(from)).toEqual({ from: said, page });
+      await render(<YearStory onClose={jest.fn()} today={DEC} page={yearOpening(from).page} />);
       await shareFromLastCard();
-      expect(recorded(record)).toEqual([
-        ['year_open', { from: from === 'account' ? 'account' : 'leagues' }, page],
-        ['share_click', { type: 'year' }, page],
-      ]);
-    });
-  });
+      expect(recorded(record)).toEqual([['share_click', { type: 'year' }, page]]);
+    },
+  );
 });

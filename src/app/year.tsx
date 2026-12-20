@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
 import { appRecorder } from '@/shared/track';
-import { YearStory } from '@/shared/year';
+import { yearOpening, YearStory } from '@/shared/year';
 
 /**
  * Your year in Noodle, card by card (13 Dec 2026): opened from the Leagues banner or the
@@ -11,8 +11,7 @@ import { YearStory } from '@/shared/year';
  */
 export default function YearRoute() {
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const where = from === 'account' ? 'account' : 'leagues';
-  const page = where === 'account' ? 'account.html' : 'board.html';
+  const { from: where, page } = yearOpening(from);
   useEffect(() => {
     appRecorder.event('year_open', { from: where }, page);
   }, [where, page]);
