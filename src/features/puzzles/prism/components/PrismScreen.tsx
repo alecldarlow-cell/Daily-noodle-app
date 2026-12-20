@@ -1,6 +1,7 @@
 import { LAB_TYPES, labPlayed, labSaveKey } from '@noodle/core';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 import {
   Pressable,
   ScrollView,
@@ -21,7 +22,7 @@ import { usePlayerExit } from '@/shared/shell';
 import { PuzzleBar } from '@/shared/start-card';
 import { useStoredDocs } from '@/shared/storage';
 import { FONT, usePuzzleTokens } from '@/shared/theme';
-import { BOARD_SLOT, fitBoard, pressable, useBoardFit } from '@/shared/ui';
+import { pressable } from '@/shared/ui';
 
 import type { PuzzleFile } from '../../types';
 import { usePrismGame } from '../hooks/usePrismGame';
@@ -46,6 +47,17 @@ export const PRISM_HOW = [
 ];
 
 type Save = { done?: Record<string, unknown> } | null;
+
+/**
+ * The board's side. Prism's page scrolls (the teaching boards open under the box), so its
+ * slot is only as tall as the board: useBoardFit, which reads the slot's height, shrank the
+ * board 6 points on every layout until it was gone and the app fell over (Alec, 20 Dec 2026).
+ * Here the side comes from the slot's width alone, capped by the window's height so the box
+ * and its buttons still fit on a short phone, and never under 200 or over 520.
+ */
+export function prismSide(slotWidth: number, win: { width: number; height: number }) {
+  return Math.floor(Math.min(520, slotWidth - 6, Math.max(200, win.height - 300)));
+}
 const LAB_KEYS = LAB_TYPES.map(labSaveKey);
 
 /** Opens another Lab trial in this screen's place (it isn't a daily: no kept round to ask about). */
@@ -62,7 +74,12 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
   const win = useWindowDimensions();
   const game = usePrismGame(file);
   const fresh = useFreshFinish(game.phase === 'finished');
-  const fit = useBoardFit(fitBoard(win, 300, 520), 520);
+  const [slotW, setSlotW] = useState<number | null>(null);
+  const onSlot = useCallback((e: LayoutChangeEvent) => {
+    const w = Math.round(e.nativeEvent.layout.width);
+    setSlotW((o) => (o === w ? o : w));
+  }, []);
+  const side = Math.max(0, prismSide(slotW ?? win.width - 24, win));
   const n = prismNumber(file.data.id);
   const { state, dispatch } = game;
   const [howOpen, setHowOpen] = useState(game.firstEver);
@@ -159,11 +176,11 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
               ),
             )}
           </View>
-          <View style={styles.board} onLayout={fit.onLayout} testID="board-slot">
+          <View style={styles.board} onLayout={onSlot} testID="board-slot">
             <PrismBox
               paint={painted}
               n={file.data.n}
-              side={fit.side}
+              side={side}
               colors={colors}
               onPort={(port) => dispatch({ t: 'port', port })}
               onCell={(cell) => dispatch({ t: 'cell', cell })}
@@ -209,7 +226,7 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
             </Pressable>
             {howOpen && (
               <View style={styles.howBody}>
-                <PrismDemos colors={colors} side={Math.min(150, (fit.side - 40) / 2)} />
+                <PrismDemos colors={colors} side={Math.max(100, Math.min(150, (side - 40) / 2))} />
                 <Text style={{ color: pt.inkSoft, fontSize: 14, lineHeight: 19 }}>{DEMO_TEXT}</Text>
               </View>
             )}
@@ -237,7 +254,7 @@ const styles = StyleSheet.create({
   scroll: { gap: 10, paddingBottom: 24, alignItems: 'center' },
   spectrum: { flexDirection: 'row', height: 4, width: '100%', borderRadius: 2, overflow: 'hidden' },
   band: { flex: 1 },
-  board: { ...BOARD_SLOT, alignItems: 'center', width: '100%' },
+  board: { alignItems: 'center', width: '100%' },
   counts: { flexDirection: 'row', gap: 36, justifyContent: 'center' },
   count: { alignItems: 'center' },
   countN: { fontSize: 24, fontFamily: FONT.display, fontVariant: ['tabular-nums'] },
