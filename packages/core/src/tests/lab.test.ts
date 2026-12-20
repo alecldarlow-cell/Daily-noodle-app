@@ -23,6 +23,10 @@ describe('GIVEN the Lab types', () => {
     ['DP·REDA·0024', 'redact'],
     ['DP·TUMB·0024', 'tumbler'],
     ['DP·CRYP·0001', 'cryptic'],
+    // Prism, Queue and Rule (Lab, Dec 2026): the website's TYPE_OF_ID prefixes
+    ['DP·PRSM·0001', 'prism'],
+    ['DP·QUEU·0002', 'queue'],
+    ['DP·RULE·0003', 'rule'],
   ])('THEN %s is the Lab type %s', (id, type) => {
     expect(labTypeOfId(id)).toBe(type);
     expect(isLabType(type)).toBe(true);
@@ -31,6 +35,14 @@ describe('GIVEN the Lab types', () => {
     expect(isLabType('mini')).toBe(false);
     expect(isLabType(3)).toBe(false);
     expect(labTypeOfId('REDA 24')).toBeNull();
+  });
+  it('WHEN a Prism, Queue or Rule is named THEN it has its name and its save key', () => {
+    expect(['prism', 'queue', 'rule'].map((t) => labelOf(t as never))).toEqual([
+      'Prism',
+      'Queue',
+      'Rule',
+    ]);
+    expect(labSaveKey('queue')).toBe('digi-queue-v1');
   });
 });
 

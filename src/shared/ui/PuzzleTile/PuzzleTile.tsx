@@ -78,6 +78,18 @@ const PICTURES: Partial<Record<AnyType, { light: number; dark: number }>> = {
     light: require('../../../../assets/images/tiles/cryptic-light.png') as number,
     dark: require('../../../../assets/images/tiles/cryptic-dark.png') as number,
   },
+  prism: {
+    light: require('../../../../assets/images/tiles/prism-light.png') as number,
+    dark: require('../../../../assets/images/tiles/prism-dark.png') as number,
+  },
+  queue: {
+    light: require('../../../../assets/images/tiles/queue-light.png') as number,
+    dark: require('../../../../assets/images/tiles/queue-dark.png') as number,
+  },
+  rule: {
+    light: require('../../../../assets/images/tiles/rule-light.png') as number,
+    dark: require('../../../../assets/images/tiles/rule-dark.png') as number,
+  },
 };
 
 const SIZE = 96;

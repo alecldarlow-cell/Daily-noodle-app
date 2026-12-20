@@ -10,7 +10,15 @@ import { TYPE_LABEL, type PuzzleType } from './ids';
 import { clock, type PlayedState } from './played';
 import type { SaveDoc } from './types';
 
-export const LAB_TYPES = ['tilt', 'redact', 'tumbler', 'cryptic'] as const;
+export const LAB_TYPES = [
+  'tilt',
+  'redact',
+  'tumbler',
+  'cryptic',
+  'prism',
+  'queue',
+  'rule',
+] as const;
 
 export type LabType = (typeof LAB_TYPES)[number];
 
@@ -22,6 +30,9 @@ export const LAB_LABEL: Record<LabType, string> = {
   redact: 'Redact',
   tumbler: 'Tumbler',
   cryptic: 'Cryptic',
+  prism: 'Prism',
+  queue: 'Queue',
+  rule: 'Rule',
 };
 
 /** The id prefix after "DP·" for each Lab type (tools/build-feed.js TYPE_OF_ID). */
@@ -30,6 +41,9 @@ const LAB_OF_ID: Record<string, LabType> = {
   REDA: 'redact',
   TUMB: 'tumbler',
   CRYP: 'cryptic',
+  PRSM: 'prism',
+  QUEU: 'queue',
+  RULE: 'rule',
 };
 
 /** A daily or Lab type's name: "Mini", "Redact". */
