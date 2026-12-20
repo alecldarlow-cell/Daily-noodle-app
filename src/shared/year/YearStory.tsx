@@ -12,7 +12,6 @@ import {
   Image,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -21,6 +20,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { shareSheet } from '@/shared/share';
 import { appStorage, type CachedStorage } from '@/shared/storage';
 import { FONT } from '@/shared/theme';
 import { PuzzleTile, TAP } from '@/shared/ui';
@@ -405,16 +405,20 @@ function Arrow({ dir, color }: { dir: 'left' | 'right'; color: string }) {
  * Your year in Noodle as a story (13 Dec 2026, Alec's pick from the mocks): full-screen cards
  * in the house colours, the same in light and dark. Tap the right two thirds (or the arrow)
  * to go on, the left third to go back; X and Done close. From this phone's saves only, as the
- * website's dn-year.js; Share sends the year card's one line, with no link.
+ * website's dn-year.js; Share sends the year card's one line, with no link, and records the
+ * tap as dn-year.js does (`share_click` {type: 'year'}, no `share_done`) on `page`, the site
+ * page this opening stands for (the year route passes the one its year_open used).
  */
 export function YearStory({
   onClose,
   store = appStorage,
   today,
+  page = 'board.html',
 }: {
   onClose: () => void;
   store?: CachedStorage;
   today?: string;
+  page?: string;
 }) {
   const y = useYear(store, today);
   const [at, setAt] = useState(0);
@@ -508,7 +512,11 @@ export function YearStory({
               accessibilityRole="button"
               accessibilityLabel="Share my year"
               onPress={() => {
-                Share.share({ message: yearShare(y) }).catch(() => undefined);
+                void shareSheet(yearShare(y), {
+                  ev: 'share_click',
+                  props: { type: 'year' },
+                  path: page,
+                });
               }}
               style={({ pressed }) => [styles.share, pressed ? styles.pressed : null]}
               testID="year-share">

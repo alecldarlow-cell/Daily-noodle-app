@@ -1832,6 +1832,32 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   uses a 64 pt tile (was 80). No other test changed. `npm run check` green: 2,299 tests, 98.5% lines.
 - **Native:** none. A new font asset and JS; ships over the air.
 
+## 10 Dec 2026 — Shares and invites are counted (app review of 10 Dec, not a WP)
+
+- **Why:** the review (project doc `claude/app-review-2026-12-10.md`, finding B) found that none of the app's five
+  share points recorded anything, so there was no telling whether the 4 Dec "Can you beat me?" line or league
+  invites are used. The website records them (`engines/finish.js`, `board.html`, `stats.js`). Alec, 10 Dec: "fix please".
+- **What:** new `shared/share` (`shareSheet(message, log)`): opens the phone's share sheet and records the tap as
+  the same anonymous event the website sends, through `appRecorder.event` (so the opt-out stops it too).
+  - Finish sheet and Lab finish sheet: `share_click` {method: 'native', type} on the puzzle's page
+    (`resultShare`), then `share_done` only on an iPhone that says the message went.
+  - League board Share: `board_share` {type: the puzzle type, or 'all'}; league invite (the menu's Invite people,
+    the new league's card, Start and invite): `board_invite` {}; both on `board.html`.
+  - Year card (Stats, switched off by features.json): `share_click` {type: 'year'} on `stats.html`, as stats.js.
+  - Never the message, the league, a nickname or a player id.
+- **Android counts taps only:** React Native's Share always answers "shared" on Android, even when the sheet is
+  closed with nothing sent (reactnative.dev/docs/share, read 10 Dec), so `share_done` there would be a false count.
+  Compare `share_click` between app and website, not `share_done`.
+- **Tests proved:** `shared/share/tests/shareSheet.test.ts` (the tap is recorded before the sheet answers; Android
+  no `share_done`; iPhone shared and dismissed; events with no partner; a sheet that can't open; a recorder that
+  throws; nothing recorded with no log; no message text in what's recorded) and a new `shareEvents.test.tsx` beside
+  each call site (finish sheet, Lab sheet, Leagues: All board, a puzzle's board, Invite people, Start and invite;
+  the year card). No existing test changed.
+- **Also:** `docs/play-listing.md` screenshot upload order: Today first, the welcome last (Alec's OK, 10 Dec).
+- **Needs Alec:** the privacy page's "What is recorded" list has no line for Share and Invite taps (true of the
+  website's own share counts since October, too). A line was proposed in chat; site change first, then this ships.
+- **Native:** none. JS only; ships by Update production.
+
 ## 11 Dec 2026 — Today's cards fill in when the build runs after the app opens (queue #308)
 
 - **Why:** Alec's phone at 06:30 on 10 Dec: the app was open before the site's build, so Today later showed today's names (puzzles-today.json retries after 1, 5 and 15 minutes) but no standfirsts until a restart. The cards come from feed-lite (`['feed-lite']`, 30-minute `staleTime`, not tied to the day), and nothing refetched it when today's list arrived. The Lab panel reads the same copy, so it showed yesterday's trials.
@@ -1887,3 +1913,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** against the site's current `main`, both commands the drift job runs exit 0: `vendor-site.js --check`, and `reckon-units-fixture.js --check` after regenerating (before: 513 questions new to the fixture). `units.test.ts` converts every one of the 764 facts as the site does. `npx jest src/features/puzzles/reckon packages/core`: 20 suites, 205 tests. `npm run check` green: 246 suites, 2,332 tests, 98.51% lines.
 - **PR:** #313. Merged on Alec's go-ahead once CI `check` was green (merge commit, so #303 closes with it). The next nightly Site drift run should be green.
 - **Native:** none. JS only.
+
+## 20 Dec 2026 — #309 brought up to date and finished: the year story's Share is counted too (Alec: "you can do 309 but check what's live")
+
+- **Checked live first:** the website records exactly the events #309 sends: `share_click`/`share_done` {method, type} from `engines/finish.js`, `board_share` {type} and `board_invite` {} from `board.html`, and `share_click` {type: 'year'} from `dn-year.js` and `stats.js`. The live privacy page had no line for them. Site PR dailynoodle#292 adds one under What is recorded, plus a sentence in the app section, with tests that every share event sends only the fields the line describes. That PR merges before this one.
+- **What:** `main` merged in twice (only this log conflicted the first time; both sides kept). The year story (13 Dec, after #309 was drafted) shared without recording anything. Its Share now goes through `shareSheet`: `share_click` {type: 'year'}, no `share_done`, recorded on the page its `year_open` used. That page comes from the new `yearOpening(from)` in `@/shared/year` (Account's row is `account.html`; the Leagues banner and anything else is `board.html`), which the year route uses for both events. `docs/play-listing.md`: share taps are App interactions, so the Play answers don't change.
+- **Tests proved:** new `src/shared/year/tests/shareEvents.test.tsx` (GIVEN/WHEN/THEN): Share records `share_click` {type: 'year'} on the given page, with no `share_done` even when the iPhone reports "shared" and never the message; with no page it uses `board.html`; `yearOpening` for account, leagues, none and anything else. Against the year story before this change all five tests fail. #309's own tests are unchanged and pass. Lint caught a test importing the route (boundaries), so the rule moved into the shared module.
+- **PR:** #309, out of draft. Merged on Alec's go-ahead once CI `check` was green and the site line was live.
+- **Native:** none. JS only; ships by Update production, which stays Alec's call.

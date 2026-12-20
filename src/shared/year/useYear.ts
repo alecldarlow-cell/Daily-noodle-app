@@ -51,3 +51,15 @@ export function useYearBanner(
     },
   };
 }
+
+/**
+ * Where an opening of the story came from (`?from=` on the year route) and the site page its
+ * events stand for: Account's row is account.html; the Leagues banner, or anything else, is
+ * board.html. year_open and the story's Share both use it (#309), as dn-year.js records both
+ * on the page it was opened from.
+ */
+export function yearOpening(from?: string): { from: 'account' | 'leagues'; page: string } {
+  return from === 'account'
+    ? { from: 'account', page: 'account.html' }
+    : { from: 'leagues', page: 'board.html' };
+}

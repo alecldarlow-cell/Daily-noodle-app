@@ -9,7 +9,6 @@ import { FieldLabel } from '@/shared/ui';
 
 import { BoardError, isOffline, SaidError } from '../api/errors';
 import { useBoardState } from '../hooks/boardStore';
-import { inviteLink, inviteText } from '../hooks/boardText';
 import { useForm } from '../hooks/useForm';
 import type { Flow } from '../hooks/useLeaguesFlow';
 import {
@@ -22,7 +21,7 @@ import {
 } from '../hooks/useLeagues';
 import { claimSchema, codeSchema, nicknameSchema, startSchema } from '../schemas';
 import { object } from 'yup';
-import { share } from './boardShared';
+import { invite as sendInvite } from './boardShared';
 import { Acts, Btn, Card, Field, Msg, P, PinField, RULES_NEEDED, RulesTick, TextLink } from './ui';
 
 export function Intro({ flow }: { flow: Flow }) {
@@ -102,7 +101,7 @@ export function StartForm({
                   record('board_create', { from: from || 'intro' }, 'board.html');
                   flow.setNotice({ k: 'created', code: l.code });
                   flow.home();
-                  if (invite) void share(`${inviteText(v.name)}\n${inviteLink(l.code)}`);
+                  if (invite) void sendInvite({ name: v.name, code: l.code });
                 })
           }
         />

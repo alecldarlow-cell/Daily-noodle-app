@@ -13,8 +13,9 @@ import {
 } from '@noodle/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
+import { shareSheet } from '@/shared/share';
 import { FONT, useTokens, type Tokens } from '@/shared/theme';
 import { useLondonDay } from '@/shared/time';
 import { Button, Screen } from '@/shared/ui';
@@ -172,7 +173,12 @@ function YearBlock({ y, t }: { y: YearCard; t: Tokens }) {
           variant="tonal"
           testID="stats-share"
           onPress={() => {
-            Share.share({ message: yearShare(y) }).catch(() => undefined);
+            // As stats.html: share_click {type: 'year'}, and no share_done.
+            void shareSheet(yearShare(y), {
+              ev: 'share_click',
+              props: { type: 'year' },
+              path: 'stats.html',
+            });
           }}
         />
       </View>

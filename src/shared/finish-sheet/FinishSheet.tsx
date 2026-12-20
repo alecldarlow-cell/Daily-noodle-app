@@ -14,7 +14,6 @@ import {
   Image,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   View,
@@ -23,6 +22,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Entrance, ENTRANCE_MS } from '@/shared/motion';
 import { askForReview, REVIEW_DELAY_MS } from '@/shared/review';
+import { resultShare, shareSheet } from '@/shared/share';
 import { play } from '@/shared/sound';
 import { FONT, usePuzzleTokens, useTokens } from '@/shared/theme';
 import { relDay } from '@/shared/time';
@@ -236,7 +236,10 @@ export function FinishSheet(props: FinishSheetProps) {
       solved,
       help: !!(doneRec && typeof doneRec === 'object' && (doneRec as { h?: unknown }).h),
     });
-    Share.share({ message: shareMessage(type, shareText, invite) }).then(done, done);
+    // Counted as the website's finish sheet counts it (share_click, share_done).
+    void shareSheet(shareMessage(type, shareText, invite), resultShare(type, path ?? '')).then(
+      done,
+    );
   };
   const slot =
     boardSlot ??
