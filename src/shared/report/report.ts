@@ -18,7 +18,7 @@ export function scrub(text: string): string {
     .replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, '[email]')
     .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '[id]')
     .replace(/\b[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\b/g, '[token]')
-    .replace(/(access_token|refresh_token)=[^&\s]+/g, '$1=[token]');
+    .replace(/(access_token|refresh_token|code)=[^&\s]+/g, '$1=[token]');
 }
 
 export interface ReporterDeps {

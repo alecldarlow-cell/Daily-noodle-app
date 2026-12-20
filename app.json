@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daily Noodle",
     "slug": "daily-noodle",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "dailynoodle",
@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "uk.co.dailynoodle.app",
+      "associatedDomains": ["applinks:dailynoodle.co.uk"],
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -79,7 +80,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FCFCFB",
+          "backgroundColor": "#F4F3EF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {

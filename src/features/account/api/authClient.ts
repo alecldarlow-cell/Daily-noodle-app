@@ -1,6 +1,6 @@
 /**
- * Sign-in for sync (WP7): Supabase Auth email links, with the session kept in the
- * phone's secure store. Separate from the leagues client, which stays anonymous as
+ * Sign-in for sync (WP7): Supabase Auth email links (PKCE: the link carries a code only
+ * this phone can redeem), with the session kept in the phone's secure store. Separate from the leagues client, which stays anonymous as
  * the website's is. Off unless the build sets EXPO_PUBLIC_SYNC=1 (the sync schema must
  * be live and Supabase Auth must allow the app's link first; see the site's SITE.md).
  */
@@ -56,6 +56,11 @@ export function authClient(): SupabaseClient | null {
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: false,
+            // 5 Dec 2026 (security review): the email link comes back with a one-use code,
+            // not the session itself. Only this phone holds the secret that turns the code
+            // into a session, so another app that catches the link gets nothing it can use,
+            // and a link made elsewhere can't sign this phone in.
+            flowType: 'pkce',
           },
         },
       )
