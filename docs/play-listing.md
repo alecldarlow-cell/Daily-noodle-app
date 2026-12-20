@@ -143,3 +143,8 @@ Every puzzle counts the same since 25 Oct 2026 (Alec's call): the app records na
 exactly as the website's pages (page view, start, finish), with one random visitor code shared by
 native puzzles and the pages the app opens. The privacy page's switch, opened from Account ›
 Privacy, stops it. So the "App interactions" row applies to every puzzle.
+
+Share and league-invite taps (#309, 20 Dec 2026) are App interactions too: the same anonymous
+events as the website's (privacy.html › What is recorded lists them from 20 Dec), for analytics,
+stopped by the same switch. The Play answers don't change: App interactions is already Yes,
+for Analytics, optional.
