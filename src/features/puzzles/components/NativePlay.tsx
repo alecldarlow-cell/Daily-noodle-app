@@ -24,6 +24,9 @@ import { enabled as miniEnabled } from '../mini';
 import { validate as validateMini, type MiniData } from '../mini/model';
 import { enabled as pathEnabled } from '../path';
 import { enabled as prismEnabled } from '../prism';
+import { enabled as queueEnabled } from '../queue';
+import { QueueScreen } from '../queue/components/QueueScreen';
+import { validate as validateQueue, type QueueData } from '../queue/model';
 import { PrismScreen } from '../prism/components/PrismScreen';
 import { validate as validatePrism, type PrismData } from '../prism/model';
 import { PathScreen } from '../path/components/PathScreen';
@@ -68,6 +71,7 @@ export const NATIVE: Record<string, boolean> = {
   tilt: tiltEnabled,
   cryptic: crypticEnabled,
   prism: prismEnabled,
+  queue: queueEnabled,
 };
 
 /**
@@ -89,6 +93,7 @@ const VALIDATE: Record<string, (f: PuzzleFile) => boolean> = {
   tilt: (f) => validateTilt(f.data).ok,
   cryptic: (f) => validateCryptic(f.data).ok,
   prism: (f) => validatePrism(f.data).ok,
+  queue: (f) => validateQueue(f.data).ok,
 };
 
 /** Puzzle types with a native player, each on once its replay has passed on every puzzle. */
@@ -167,6 +172,8 @@ export function NativePlay({ type, file, fallback }: NativePlayProps) {
       <CrypticScreen key={file} file={data as PuzzleFile<CrypticData>} />
     ) : type === 'prism' ? (
       <PrismScreen key={file} file={data as PuzzleFile<PrismData>} />
+    ) : type === 'queue' ? (
+      <QueueScreen key={file} file={data as PuzzleFile<QueueData>} />
     ) : (
       <BordersScreen key={file} file={data as PuzzleFile<BordersData>} />
     );

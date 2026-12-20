@@ -90,12 +90,13 @@ describe('GIVEN a board left part-played', () => {
   it('WHEN kept and reopened THEN its beams, prisms, shown prism, wrong checks and time come back', () => {
     const kv = memoryKV();
     const saves = createSaveStore(kv, { now: () => DAY });
-    const s = [
+    const ms: Move[] = [
       { t: 'port', port: 'T0' },
       { t: 'port', port: 'L2' },
       ...place(7, 1),
       { t: 'hint' },
-    ].reduce(apply, init(prism1));
+    ];
+    const s = ms.reduce(apply, init(prism1));
     saveCur(kv, s, 42.4, saves, DAY);
     const back = restoreCur(kv, prism1)!;
     expect(back.secs).toBe(42);

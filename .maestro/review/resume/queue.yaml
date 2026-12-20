@@ -1,0 +1,50 @@
+# Resume (#202): a part-played Queue (Lab) comes back exactly as it was, with its time, after
+# half a minute away and after Android closes the app while it's away.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: ../../welcome-skip.yaml
+- runFlow:
+    file: open-archive-lab.yaml
+    env: { ID: 'DP·QUEU·0001' }
+- tapOn: 'Play'
+# The clock starts on Play. Ten seconds in, one person picked and swapped.
+- extendedWaitUntil:
+    visible:
+      id: puzzle-clock
+      text: '0:1[0-9]'
+    timeout: 20000
+- tapOn:
+    id: queue-slot-0
+- tapOn:
+    id: queue-slot-1
+- assertVisible:
+    id: queue-slot-0
+    text: '1: Aisha.*'
+# Back after half a minute: still the swap, the clock not counting the time away.
+- runFlow: away.yaml
+- assertVisible:
+    id: queue-slot-0
+    text: '1: Aisha.*'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-queue-away
+# Closed while away: after the start card the board carries on with its swap and its clock.
+- runFlow: killed.yaml
+- runFlow:
+    file: open-archive-lab.yaml
+    env: { ID: 'DP·QUEU·0001' }
+- takeScreenshot: resume-queue-card
+- tapOn: 'Play|Resume'
+- assertVisible:
+    id: queue-msg
+    text: 'Carrying on where you left off.'
+- assertVisible:
+    id: queue-slot-0
+    text: '1: Aisha.*'
+- assertVisible:
+    id: puzzle-clock
+    text: '0:[1-3][0-9]'
+- takeScreenshot: resume-queue-killed
