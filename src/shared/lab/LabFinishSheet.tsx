@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 11, lineHeight: 15, letterSpacing: 1.2, fontFamily: FONT.sansSemi },
   recap: { marginTop: 30, gap: 8 },
   recapSub: { fontSize: 14, lineHeight: 20, fontFamily: FONT.sans },
-  recapNode: { marginTop: 4 },
+  recapNode: { marginTop: 4, alignItems: 'center' },
   foot: { marginTop: 24, paddingTop: 12, borderTopWidth: 1 },
   footText: { fontSize: 14, lineHeight: 21, fontFamily: FONT.sans },
 });

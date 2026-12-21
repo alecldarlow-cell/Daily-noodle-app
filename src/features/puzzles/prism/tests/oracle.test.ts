@@ -15,9 +15,10 @@ describe('GIVEN the replay’s scripted plays', () => {
   it('THEN the same board always gets the same moves', () => {
     expect(moves(prism1, 'detour')).toEqual(moves(prism1, 'detour'));
   });
-  it('THEN the detour uses every control: a refused Check, a wrong one, a hint and a refused fourth prism', () => {
+  it('THEN the detour uses every control the page has: a refused Check, a wrong one and a refused fourth prism, and no hint (Show a prism went on 21 Dec 2026)', () => {
     const kinds = moves(prism1, 'detour').map((s) => s.move.t);
-    for (const t of ['port', 'cell', 'hint', 'check']) expect(kinds).toContain(t);
+    for (const t of ['port', 'cell', 'check']) expect(kinds).toContain(t);
+    expect(kinds).not.toContain('hint');
     expect(kinds.filter((t) => t === 'check').length).toBeGreaterThanOrEqual(3);
   });
 });

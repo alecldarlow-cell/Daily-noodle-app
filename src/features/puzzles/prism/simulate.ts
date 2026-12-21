@@ -16,6 +16,7 @@ import {
   done,
   init,
   paint,
+  PR,
   prismNumber,
   prismPts,
   ptsAttr,
@@ -62,7 +63,7 @@ export function snapshot(s: PrismState, timer: string, streak: number, sheet: bo
     prisms: pt.prisms
       .map(
         (z) =>
-          `${z.cls} ${ptsAttr(prismPts(CS + (z.cell % n) * CS, CS + Math.floor(z.cell / n) * CS, CS, z.o))}`,
+          `${z.cls} ${ptsAttr(prismPts(PR + (z.cell % n) * CS, PR + Math.floor(z.cell / n) * CS, CS, z.o))}`,
       )
       .join('|'),
     beams: pt.beams.map((b) => `${b.colour} ${b.pts.map((q) => q.join(',')).join(' ')}`).join('|'),

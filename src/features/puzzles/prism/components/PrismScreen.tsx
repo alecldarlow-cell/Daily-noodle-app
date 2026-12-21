@@ -43,7 +43,7 @@ export const PRISM_LINE =
 export const PRISM_HOW = [
   'Three prisms are hidden in the box. Shine beams in from the edge, see where they come out, and place the prisms.',
   'Tap an arrow on the edge to shine a beam in. It comes out somewhere else (both ends get the same number and colour), or comes straight back (R).',
-  'A prism’s long, slanted face turns a beam 90°; a flat face sends it straight back; a beam can turn off several prisms. Tap a square to place a prism and tap again to turn it, then Check. Score: beams shone, plus 5 for each wrong check or prism shown. Lowest wins.',
+  'A prism’s long, slanted face turns a beam 90°; a flat face sends it straight back; a beam can turn off several prisms. Tap a square to place a prism and tap again to turn it, then Check. Score: beams shone, plus 5 for each wrong check. Lowest wins.',
 ];
 
 type Save = { done?: Record<string, unknown> } | null;
@@ -131,7 +131,7 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
             <PrismBox
               paint={recapPaint(state)}
               n={file.data.n}
-              side={Math.min(320, win.width - 64)}
+              side={Math.min(360, win.width - 48)}
               colors={colors}
             />
           ),
@@ -169,13 +169,6 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
       <View style={styles.in}>
         <PuzzleBar name={`Prism ${n}`} sub="Lab" streak={0} clock={game.clock} onBack={back} />
         <ScrollView contentContainerStyle={styles.scroll}>
-          <View style={styles.spectrum} accessibilityElementsHidden importantForAccessibility="no">
-            {['#E53935', '#FB8C00', '#FDD835', '#43A047', '#1E88E5', '#3949AB', '#8E24AA'].map(
-              (c) => (
-                <View key={c} style={[styles.band, { backgroundColor: c }]} />
-              ),
-            )}
-          </View>
           <View style={styles.board} onLayout={onSlot} testID="board-slot">
             <PrismBox
               paint={painted}
@@ -203,8 +196,8 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
               <Text style={[styles.countL, { color: pt.inkSoft }]}>prisms placed</Text>
             </View>
           </View>
+          {/* Show a prism went on 21 Dec 2026 (Alec: it gave a third of the answer away for +5) */}
           <View style={styles.tools}>
-            {btn('Show a prism', '+5', () => dispatch({ t: 'hint' }), false, 'prism-hint')}
             {btn('Check', '', () => dispatch({ t: 'check' }), true, 'prism-check')}
           </View>
           <Text
@@ -252,8 +245,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   in: { flex: 1, paddingHorizontal: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   scroll: { gap: 10, paddingBottom: 24, alignItems: 'center' },
-  spectrum: { flexDirection: 'row', height: 4, width: '100%', borderRadius: 2, overflow: 'hidden' },
-  band: { flex: 1 },
   board: { alignItems: 'center', width: '100%' },
   counts: { flexDirection: 'row', gap: 36, justifyContent: 'center' },
   count: { alignItems: 'center' },
