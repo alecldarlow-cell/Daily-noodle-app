@@ -1971,3 +1971,9 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **What:** PrismScreen sizes its board from the slot's width alone, capped by the window height (`prismSide`: 200–520 pt); the teaching boards are never under 100 pt.
 - **Tests proved:** `PrismFit.test.tsx` lays the slot out ten times as tall as the board it holds: it failed before the fix (320 → 314) and passes after. `npm run check` green locally (2,437 tests).
 - **Native:** none. JS only; ships by Update production (Alec said publish, 20 Dec).
+
+## 2026-12-21 — League tests read the day's puzzle count (Alec: "Yes, fix them")
+
+- **Why:** from 21 Dec 2026 Tumbler is the tenth daily, so `dayCount(today)` is 10 and two league tests that hard-coded "of 9" failed on main (red outside any change).
+- **What:** `LeaguesScreen.test.tsx` and `controls.test.tsx` take the count from `dayCount(today)`, so they hold whatever the line-up on the day they run. No app code changed.
+- **Tests proved:** both files green (66 tests) on 21 Dec.
