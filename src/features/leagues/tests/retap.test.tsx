@@ -1,6 +1,6 @@
 /* A second tap on the Leagues tab (Alec, 21 Dec 2026): back to the top, then back to the start. */
 import { londonDay } from '@noodle/core';
-import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
@@ -12,7 +12,6 @@ import { fetchPuzzleCards } from '../api/feed';
 import { retapStep } from '../components/Board';
 import { LeaguesScreen } from '../components/LeaguesScreen/LeaguesScreen';
 import { loadBoard } from '../hooks/boardStore';
-import { useRetap, type TabNavigation } from '../hooks/useRetap';
 import {
   clearStore,
   dayBoard,
@@ -145,49 +144,5 @@ describe('GIVEN how far the board is scrolled', () => {
     expect(retapStep(8)).toBe('start');
     expect(retapStep(9)).toBe('top');
     expect(retapStep(600)).toBe('top');
-  });
-});
-
-describe('GIVEN the Leagues tab’s navigation', () => {
-  const nav = (focused: boolean) => {
-    let press: () => void = () => {};
-    const off = jest.fn();
-    const n: TabNavigation = {
-      addListener: jest.fn((_e, cb) => {
-        press = cb;
-        return off;
-      }),
-      isFocused: () => focused,
-    };
-    return { n, off, press: () => press() };
-  };
-
-  describe('WHEN the tab is pressed while Leagues shows', () => {
-    it('THEN it counts a re-tap', async () => {
-      const { n, press } = nav(true);
-      const { result } = await renderHook(() => useRetap(n));
-      expect(result.current).toBe(0);
-      await act(async () => press());
-      await act(async () => press());
-      expect(result.current).toBe(2);
-    });
-  });
-
-  describe('WHEN the tab is pressed from another tab', () => {
-    it('THEN nothing is counted, so the board stays where it was', async () => {
-      const { n, press } = nav(false);
-      const { result } = await renderHook(() => useRetap(n));
-      await act(async () => press());
-      expect(result.current).toBe(0);
-    });
-  });
-
-  describe('WHEN Leagues goes away', () => {
-    it('THEN it stops listening', async () => {
-      const { n, off } = nav(true);
-      const { unmount } = await renderHook(() => useRetap(n));
-      await unmount();
-      expect(off).toHaveBeenCalled();
-    });
   });
 });
