@@ -16,10 +16,11 @@ const { readFileSync, readdirSync } = require('fs') as {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { CUES, RATE, renderAll } = require('../make-sounds.js') as {
-  CUES: Record<string, unknown[]>;
+const { CUES, RATE, renderAll, loudness } = require('../make-sounds.js') as {
+  CUES: Record<string, unknown>;
   RATE: number;
   renderAll: () => Record<string, Buf>;
+  loudness: (samples: number[]) => number;
 };
 
 const dir = `${__dirname}/../../assets/sounds`;
@@ -62,6 +63,24 @@ describe('GIVEN the sounds in assets/sounds (AF-013)', () => {
         expect(secs).toBeLessThan(1.1);
         expect(Math.max(...samples(b).map(Math.abs))).toBeLessThan(32767);
       }
+    });
+  });
+
+  describe('WHEN a puzzle is won and the jingle plays (the Marimba hop, 21 Dec 2026)', () => {
+    const level = (name: string) =>
+      loudness(samples(readFileSync(`${dir}/${name}.wav`)).map((v) => v / 32767));
+
+    it('THEN on a phone speaker it is as loud as the other finish sounds (within 2 dB of their median)', () => {
+      const others = ['tangle-star', 'tangle-done', 'borders-pass', 'reckon-done']
+        .map(level)
+        .sort((a, b) => a - b);
+      const median = (others[1]! + others[2]!) / 2;
+      expect(Math.abs(level('jingle') - median)).toBeLessThan(2);
+    });
+
+    it('THEN it has died away to silence by its last sample', () => {
+      const s = samples(readFileSync(`${dir}/jingle.wav`));
+      expect(Math.max(...s.slice(-Math.round(RATE * 0.01)).map(Math.abs))).toBeLessThanOrEqual(1);
     });
   });
 });
