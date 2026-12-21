@@ -10,7 +10,7 @@ import {
   type PuzzleType,
 } from '@noodle/core';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Image,
   Modal,
@@ -22,6 +22,7 @@ import {
   Text,
   useColorScheme,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 
 import type { LabFeedItem } from '@/shared/feed';
@@ -30,6 +31,7 @@ import { useLabTrials } from '@/shared/lab';
 import { isConnectionError } from '@/shared/net';
 import { openPuzzle, useKept, usePlayed } from '@/shared/played';
 import { useManualRefresh } from '@/shared/query';
+import { useOnRetap } from '@/shared/retap';
 import { useStoredDocs } from '@/shared/storage';
 import { FONT, useTokens } from '@/shared/theme';
 import { relDay, useLondonDay } from '@/shared/time';
@@ -83,6 +85,14 @@ const LAB_ICON = {
  */
 export function ArchiveScreen() {
   const t = useTokens();
+  // A tap on the Archive tab while it shows scrolls the list or calendar back to the top; the
+  // filters stay, as the player chose them (Alec, 21 Dec 2026).
+  const list = useRef<SectionList<ArchiveItem | LabFeedItem>>(null);
+  const calendar = useRef<ScrollViewInstance>(null);
+  useOnRetap(() => {
+    calendar.current?.scrollTo({ y: 0, animated: true });
+    list.current?.getScrollResponder()?.scrollTo({ y: 0, animated: true });
+  });
   const day = useLondonDay();
   const q = useArchive();
   const [pick, setType] = useState<Pick_>(null);
@@ -293,6 +303,7 @@ export function ArchiveScreen() {
       ) : null}
       {view === 'calendar' ? (
         <ScrollView
+          ref={calendar}
           testID="archive-calendar-scroll"
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={refresh} {...refreshColors(t)} />
@@ -310,6 +321,7 @@ export function ArchiveScreen() {
         </ScrollView>
       ) : (
         <SectionList
+          ref={list}
           sections={shown}
           keyExtractor={(it) => it.path}
           // Sticky months (#191): a long scroll never loses its place. The header carries the

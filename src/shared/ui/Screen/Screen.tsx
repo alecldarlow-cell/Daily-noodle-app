@@ -1,7 +1,16 @@
-import type { ReactNode } from 'react';
-import { Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import {
+  Image,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useOnRetap } from '@/shared/retap';
 import { FONT, useTokens, type Tokens } from '@/shared/theme';
 
 interface ScreenProps {
@@ -108,6 +117,9 @@ export function Screen({
   testID,
 }: ScreenProps) {
   const t = useTokens();
+  // A tap on the page's tab while it shows takes the page back to the top (Alec, 21 Dec 2026).
+  const page = useRef<ScrollViewInstance>(null);
+  useOnRetap(() => page.current?.scrollTo({ y: 0, animated: true }));
   return (
     <SafeAreaView
       style={[styles.safe, { backgroundColor: t.canvas }]}
@@ -119,6 +131,7 @@ export function Screen({
       </View>
       {scroll ? (
         <ScrollView
+          ref={page}
           style={styles.fill}
           contentContainerStyle={styles.content}
           // A tap on a button while the keyboard is up acts at once, rather than only

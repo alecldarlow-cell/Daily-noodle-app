@@ -3,6 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 
 import { TodayScreen } from '@/features/today';
+import { RetapContext, useTabRetap } from '@/shared/retap';
 import { appRecorder } from '@/shared/track';
 
 /**
@@ -13,10 +14,14 @@ import { appRecorder } from '@/shared/track';
 export default function Today() {
   useFocusEffect(useCallback(() => appRecorder.screen('puzzles.html'), []));
   const { open } = useLocalSearchParams<{ open?: string }>();
+  // A tap on the tab while it shows scrolls back to the top (Alec, 21 Dec 2026).
+  const retap = useTabRetap();
   return (
-    <TodayScreen
-      open={open && isPuzzleType(open) ? open : undefined}
-      onOpened={() => router.setParams({ open: undefined })}
-    />
+    <RetapContext value={retap}>
+      <TodayScreen
+        open={open && isPuzzleType(open) ? open : undefined}
+        onOpened={() => router.setParams({ open: undefined })}
+      />
+    </RetapContext>
   );
 }

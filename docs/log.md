@@ -2016,3 +2016,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** `retap.test.tsx` (7): a re-tap from Mini yesterday lands on All puzzles today in the same league (`ptype` 'all'); scrolled down, the first tap leaves Mini showing and the next starts over; the menu closes; `useRetap` counts only while focused and unsubscribes. `npm run check` green (2,458 tests).
 - **Not proved on a device:** the emulator checks run without Supabase, so leagues are off there and no board shows. If the native event didn't arrive, the tab would just behave as before.
 - **Native:** none. JS only; ships by Update production (Alec said publish).
+
+## 2026-12-21 — Every tab scrolls back to the top on a second tap (Alec tested Leagues; asked for the rest)
+
+- **Why:** Alec confirmed the Leagues re-tap (#326) works on his phone. Today and Archive didn't scroll up on a second tap: the native effect doesn't find the page's scroll view under the masthead.
+- **What:**
+  - New `@/shared/retap`: `useRetap` moved here from the leagues feature, plus `useTabRetap` (the route's own navigation), `RetapContext` and `useOnRetap`.
+  - Each tab route (Today, Leagues, Archive, Stats, Account) provides its re-tap count. `Screen` scrolls its page to the top on a re-tap. Archive scrolls its list or calendar to the top and keeps the filters. Leagues' board works as before.
+- **Tests proved:** `shared/retap` tests (hook counting only while focused, `useOnRetap` not firing on first render or outside a tab, `Screen` scrolling to the top; that test fails with the scroll removed). `ArchiveRetap.test.tsx`: the list scrolls up and keeps the Mini filter; the calendar scrolls up and stays a calendar. `npm run check` green (2,464 tests).
+- **Native:** none. JS only; ships by Update production.
