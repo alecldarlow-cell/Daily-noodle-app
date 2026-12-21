@@ -183,6 +183,13 @@ describe('GIVEN Lab puzzles in the list', () => {
     expect(screen.getByTestId('archive-DP·TILT·0002-lab')).toBeOnTheScreen();
   });
 
+  it("GIVEN the picker WHEN it opens THEN the Lab chip shows the flask, not a retired trial's tile (21 Dec 2026)", async () => {
+    await renderWithProviders(<ArchiveScreen />);
+    await waitFor(() => expect(screen.getByTestId('archive-DP·MINI·0105')).toBeOnTheScreen());
+    await fireEvent.press(screen.getByTestId('archive-type'));
+    expect(within(screen.getByTestId('chip-lab')).getByTestId('lab-icon')).toBeOnTheScreen();
+  });
+
   it('THEN the left side reads when, then Retired', () => {
     expect(labWhen('3 Nov', true)).toBe('3 Nov · Retired');
     expect(labWhen('Yesterday', false)).toBe('Yesterday');

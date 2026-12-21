@@ -1997,3 +1997,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   - Replay against the site branch: Prism 12/12, Queue 9/9, Rule 9/9 runs identical.
   - `npm run check` green apart from the two league tests, which #322 fixed.
 - **Native:** none. JS and images only, so it ships by Update production (Alec's call).
+
+## 2026-12-21 — Lab icon: the flask (Alec chose A1)
+
+- The Archive picker's Lab chip shows a flask (assets/images/tiles/lab-light.png / lab-dark.png, drawn from the site's
+  new assets/lab-thumb.svg, site PR dailynoodle#308) in place of Redact's tile, retired from the Lab on 20 Nov.
+  Drawn the way the other tiles were: a Redact re-render matched redact-\*.png pixel for pixel.
+- Test: ArchiveLab "the Lab chip shows the flask" (fails without the change). npm run check green on main after the 08:09 league-count fix (2,438 tests).
+- JS and images only: ships by Update production, when Alec chooses.
