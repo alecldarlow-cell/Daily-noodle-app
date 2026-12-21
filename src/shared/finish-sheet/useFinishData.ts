@@ -1,4 +1,4 @@
-import { PUZZLE_TYPES, saveKey, type PuzzleType } from '@noodle/core';
+import { PUZZLE_TYPES, readToday, saveKey, type PuzzleType } from '@noodle/core';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -27,7 +27,7 @@ export function useFinishData(type: PuzzleType): {
   const q = useQuery({
     queryKey: ['finish-today', day],
     queryFn: async () => {
-      const list = await fetchToday();
+      const list = readToday(await fetchToday());
       if (!list || list.today !== day) return null;
       appStorage.setItem(TODAY_CACHE_KEY, JSON.stringify(list));
       return list;

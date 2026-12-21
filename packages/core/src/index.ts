@@ -136,7 +136,7 @@ export {
   shareInvite,
   dnDay,
 } from './share';
-export { acceptToday, type TodayItem, type TodayList } from './today';
+export { acceptToday, readToday, type TodayItem, type TodayList } from './today';
 export {
   STATS_TYPES,
   STATS_MIN_SHOW,
