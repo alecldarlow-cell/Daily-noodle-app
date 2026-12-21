@@ -14,7 +14,7 @@ import * as api from '../api/board';
 import { BoardError } from '../api/errors';
 import { fetchPuzzleCards } from '../api/feed';
 import { LeaguesScreen } from '../components/LeaguesScreen/LeaguesScreen';
-import { addDays } from '../hooks/boardText';
+import { addDays, dayCount } from '../hooks/boardText';
 import {
   board,
   clearStore,
@@ -527,12 +527,16 @@ describe('GIVEN a player in a league', () => {
       await waitFor(() => expect(screen.getByTestId('overall-board')).toBeOnTheScreen());
       expect(m.boardMine).toHaveBeenCalledWith(PID);
       expect(m.boardOverall).toHaveBeenCalledWith(PID, 'ABCD2345', today);
-      expect(screen.getByLabelText('🥇 Ma, 9 pts, 4 of 9 done')).toBeOnTheScreen();
-      expect(screen.getByLabelText('🥈 Alec (you), 1 pt, 1 of 9 done')).toBeOnTheScreen();
+      // the day's puzzle count comes from the line-up on the day the test runs (ten from 21 Dec 2026)
+      const of = dayCount(today);
+      expect(screen.getByLabelText(`🥇 Ma, 9 pts, 4 of ${of} done`)).toBeOnTheScreen();
+      expect(screen.getByLabelText(`🥈 Alec (you), 1 pt, 1 of ${of} done`)).toBeOnTheScreen();
       expect(screen.getByText(/This week · 19 Oct – 25 Oct/)).toBeOnTheScreen();
       await press('Share leaderboard');
       expect(shared[0]).toMatch(
-        /^🏆 All puzzles · .*\n🥇 Ma 9 pts \(4\/9\)\n🥈 Alec 1 pt \(1\/9\)\nFamily leaderboard:\nhttps:\/\/dailynoodle.co.uk\/join.html\?c=ABCD2345&p=all&d=/,
+        new RegExp(
+          `^🏆 All puzzles · .*\\n🥇 Ma 9 pts \\(4/${of}\\)\\n🥈 Alec 1 pt \\(1/${of}\\)\\nFamily leaderboard:\\nhttps://dailynoodle\\.co\\.uk/join\\.html\\?c=ABCD2345&p=all&d=`,
+        ),
       );
     });
 

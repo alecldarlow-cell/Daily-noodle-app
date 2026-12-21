@@ -10,6 +10,7 @@ import { shortDate } from '@/shared/time';
 import * as api from '../api/board';
 import { fetchPuzzleCards } from '../api/feed';
 import { GUTTER } from '../components/BoardControls';
+import { dayCount } from '../hooks/boardText';
 import { claimsSwipe, ordinal, swipeStep } from '../components/Board';
 import { LeaguesScreen } from '../components/LeaguesScreen/LeaguesScreen';
 import { ROW_INSET_RIGHT } from '../components/ui';
@@ -328,7 +329,7 @@ describe('GIVEN the margins on Leagues (AF-007)', () => {
 
   it('THEN a highlighted board row has inner padding on the right as well as the left', async () => {
     await open();
-    const mine = screen.getByLabelText('🥈 Alec (you), 1 pt, 1 of 9 done');
+    const mine = screen.getByLabelText(`🥈 Alec (you), 1 pt, 1 of ${dayCount(today)} done`);
     const s = flat(mine);
     expect(s.paddingRight).toBe(ROW_INSET_RIGHT);
     expect(ROW_INSET_RIGHT).toBeGreaterThanOrEqual(8);
