@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from
 import { FONT, useTokens } from '@/shared/theme';
 
 import { PuzzleTile } from '../PuzzleTile/PuzzleTile';
+import { SantaHat } from '../SantaHat/SantaHat';
 import { Standfirst } from './Standfirst';
 
 /** The gold coin (assets/images/gold-coin.png, the site's coin SVG): one design everywhere. */
@@ -31,6 +32,8 @@ interface PuzzleRowProps {
   rule?: boolean;
   /** A Lab trial's puzzle: a small pink "Lab trial" label on its tile (Alec, 20 Nov 2026, the Archive). */
   lab?: boolean;
+  /** A Santa hat on the tile's corner (Today's dailies, on Christmas Day; see SantaHat). */
+  hat?: boolean;
   testID?: string;
 }
 
@@ -78,6 +81,7 @@ export function PuzzleRow({
   onHowTo,
   rule = true,
   lab = false,
+  hat = false,
   testID,
 }: PuzzleRowProps) {
   const t = useTokens();
@@ -126,6 +130,7 @@ export function PuzzleRow({
         style={({ pressed }) => [styles.press, { opacity: pressed ? 0.7 : 1 }]}>
         <View>
           <PuzzleTile type={type} mask={mask} testID={testID ? `${testID}-tile` : undefined} />
+          {hat ? <SantaHat place="tile" testID={testID ? `${testID}-hat` : undefined} /> : null}
           {lab ? (
             <View
               testID={testID ? `${testID}-lab` : undefined}

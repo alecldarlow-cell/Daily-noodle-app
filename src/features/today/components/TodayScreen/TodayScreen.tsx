@@ -8,7 +8,7 @@ import { useLabTrials } from '@/shared/lab';
 import { appStorage } from '@/shared/storage';
 import { FONT, useTokens } from '@/shared/theme';
 import { shortDate, useLondonDay } from '@/shared/time';
-import { Note, PuzzleRow, PuzzleRowSkeleton, Screen } from '@/shared/ui';
+import { isChristmas, Note, PuzzleRow, PuzzleRowSkeleton, Screen } from '@/shared/ui';
 
 import { useToday } from '../../hooks/useToday';
 import { useTodayCards } from '../../hooks/useTodayCards';
@@ -41,6 +41,8 @@ function openHowTo(type: PuzzleType): void {
 export function TodayScreen({ open, onOpened }: { open?: PuzzleType; onOpened?: () => void } = {}) {
   const t = useTokens();
   const day = useLondonDay();
+  // Santa hats on the mark and the dailies' tiles on 25 Dec, London time (Alec, 21 Dec 2026).
+  const christmas = isChristmas(day);
   const status = useToday();
   const items = status.kind === 'ready' ? status.list.items : NO_ITEMS;
   // The Lab panel shows only while a trial runs; then it, not a rule, ends the dailies.
@@ -81,6 +83,7 @@ export function TodayScreen({ open, onOpened }: { open?: PuzzleType; onOpened?: 
       title="Today"
       subtitle={shortDate(day)}
       testID="today-screen"
+      hat={christmas}
       onRefresh={refresh}
       refreshing={status.refreshing}>
       {status.kind === 'ready' ? (
@@ -166,6 +169,7 @@ export function TodayScreen({ open, onOpened }: { open?: PuzzleType; onOpened?: 
             onHowTo={() => openHowTo(it.type)}
             onPress={() => play(it, title)}
             rule={!(labShown && i === items.length - 1)}
+            hat={christmas}
           />
         );
       })}

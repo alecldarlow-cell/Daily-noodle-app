@@ -3,6 +3,7 @@ export { PuzzleRow, howToRoom, META_MIN_WIDTH } from './PuzzleRow/PuzzleRow';
 export { PuzzleRowSkeleton, SKELETON_PULSE_MS } from './PuzzleRow/PuzzleRowSkeleton';
 export { PuzzleTile, tileCells } from './PuzzleTile/PuzzleTile';
 export { Note } from './Note/Note';
+export { SantaHat, isChristmas, HAT_PLACES } from './SantaHat/SantaHat';
 export { fitBoard } from './fitBoard';
 export { BOARD_SLOT, useBoardFit } from './useBoardFit';
 export {

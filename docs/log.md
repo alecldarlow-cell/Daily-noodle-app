@@ -2025,3 +2025,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   - Each tab route (Today, Leagues, Archive, Stats, Account) provides its re-tap count. `Screen` scrolls its page to the top on a re-tap. Archive scrolls its list or calendar to the top and keeps the filters. Leagues' board works as before.
 - **Tests proved:** `shared/retap` tests (hook counting only while focused, `useOnRetap` not firing on first render or outside a tab, `Screen` scrolling to the top; that test fails with the scroll removed). `ArchiveRetap.test.tsx`: the list scrolls up and keeps the Mini filter; the calendar scrolls up and stays a calendar. `npm run check` green (2,464 tests).
 - **Native:** none. JS only; ships by Update production.
+
+## 2026-12-21 — Santa hats on Christmas Day (Alec: "Mock first, build, test, merge, publish after")
+
+- **Why:** Alec wanted Santa hats on Christmas Day. After three mocks (hats on letters were too small on a phone) he chose mock B: a hat on the noodle mark and on each daily card's tile, bobble at the back, white fur edged grey in light mode. Same as the site (site PR #314, SITE.md › Christmas Day hats).
+- **What:** `SantaHat` (shared/ui) draws `assets/images/santa-hat-{light,dark}.png` (the site's `assets/santa-hat.svg` drawn to PNG) at the site's sizes and spots (`HAT_PLACES`); `isChristmas(day)` is true for a London day ending `-12-25`. Today passes `hat` to `Screen` (masthead mark) and to each daily `PuzzleRow` (tile corner) from `useLondonDay()`, so it comes on at London midnight and goes the next. Archive, Leagues and the other tabs stay plain, like the site. Decoration only: no keys or ids change.
+- **Tests proved:** `SantaHat.test.tsx` (isChristmas on the 24th/25th/26th and another year; each hat absolute, at its size and spot, not tappable or read out). `TodayChristmas.test.tsx`: on 25 Dec the mark and all eight cards wear a hat; on 24 Dec, 26 Dec and 1 Jan none do.
+- **Native:** none. JS only; ships by Update production (Alec said publish).
