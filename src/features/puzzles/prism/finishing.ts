@@ -226,6 +226,7 @@ export function commitFinish(
       w: state.wrong,
       h: state.hints,
       r: 1,
+      f: state.fired.slice(),
     });
     best = Math.max((readStreak(kv) || ({} as Partial<GridStreak>)).best || 0, streak);
   } else {
@@ -240,6 +241,7 @@ export function commitFinish(
       w: state.wrong,
       h: state.hints,
       sc: score(state),
+      f: state.fired.slice(),
     });
     best = Math.max(next.best || 0, streak);
   }

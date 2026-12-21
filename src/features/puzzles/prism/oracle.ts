@@ -123,13 +123,9 @@ function detour(pl: Player) {
   pl.setCell(a![0], a![1]);
   pl.setCell(b![0], b![1]);
   pl.do({ t: 'cell', cell: freeCell(pl.state) }); // a fourth: refused
-  pl.do({ t: 'check' }); // two right
-  pl.do({ t: 'hint' }, 45_000); // a long think after it
-  const shown = [...pl.state.hinted][0];
-  if (shown !== undefined) pl.do({ t: 'cell', cell: shown }); // a shown prism can't be moved
+  pl.do({ t: 'check' }, 45_000); // two right, then a long think (Show a prism went on 21 Dec 2026)
   if (pl.state.guess.has(w) && !pl.state.atoms.has(w)) pl.setCell(w, -1);
   pl.placeAll();
-  pl.do({ t: 'hint' }); // all right already, or the last one: refused either way
   pl.beams(1);
   pl.do({ t: 'check' });
 }

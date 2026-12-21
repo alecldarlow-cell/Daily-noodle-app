@@ -1977,3 +1977,23 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Why:** from 21 Dec 2026 Tumbler is the tenth daily, so `dayCount(today)` is 10 and two league tests that hard-coded "of 9" failed on main (red outside any change).
 - **What:** `LeaguesScreen.test.tsx` and `controls.test.tsx` take the count from `dayCount(today)`, so they hold whatever the line-up on the day they run. No app code changed.
 - **Tests proved:** both files green (66 tests) on 21 Dec.
+
+## 2026-12-21 — Lab polish from Alec's playtest (Alec: "Can you do the other improvements")
+
+- **Why:** Alec's playtest log (project doc `claude/lab-playtest-log-2026-12-20.md`) and his picks in chat on 21 Dec. Site PR alecldarlow-cell/dailynoodle#307 went first (merged).
+- **What:**
+  - **Prism.**
+    - No Show a prism button, no colour band, no start line (`START_MSG` is ''). The model keeps the hint move, so old saved rounds with shown prisms still load.
+    - Slim edge strips: `PR` = 28 drawing units, the page's new ring, with `at()`, `boxUnits()` and `stripBox()`. The teaching boards keep a square-deep ring.
+    - A result keeps the beams shone (`done[id].f`), so a reopened board and its recap draw them. The recap is up to 360 pt, centred (LabFinishSheet's `recapNode` centres every Lab recap).
+    - How to play no longer mentions shown prisms.
+  - **Queue and Rule.** No start line. Tighter rows, clue and rule cards. Rule's tiles are 62 pt (was 72), so each fits a phone without scrolling.
+  - **Tile pictures** for Prism, Queue, Rule, Cryptic and Tumbler, redrawn from the site's new icons. Chromium at 288 px renders the existing Tilt and Mini tiles pixel for pixel, so the method matches.
+  - **Replay** (`scripts/replay/prism.js`): taps the strip (`rect.pt`) and reads the rings as rects in the PR geometry. The oracle's detour no longer uses Show a prism.
+- **Tests proved:**
+  - `reopen.test.ts`: a result with beams reopens with every beam, and an older one with none.
+  - Strip geometry.
+  - `oracle.test.ts`: the detour uses every control the page has, and no hint.
+  - Replay against the site branch: Prism 12/12, Queue 9/9, Rule 9/9 runs identical.
+  - `npm run check` green apart from the two league tests, which #322 fixed.
+- **Native:** none. JS and images only, so it ships by Update production (Alec's call).

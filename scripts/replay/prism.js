@@ -1,6 +1,6 @@
 /**
  * Prism's half of scripts/replay.js: its pages, controls (the edge arrows, the squares,
- * Show a prism, Check and Reveal: the controls a phone has), board reader and finish reader.
+ * Check and Reveal: the controls a phone has; Show a prism went on 21 Dec 2026), board reader and finish reader.
  */
 const model = require('../../src/features/puzzles/prism/model.ts');
 const { scenario, startAt, VARIANTS } = require('../../src/features/puzzles/prism/oracle.ts');
@@ -13,21 +13,24 @@ const webSnapshot = (p) =>
     const n = window.DN_PUZZLE.n;
     const all = [];
     for (const s of 'TRBL') for (let i = 0; i < n; i++) all.push(s + i);
-    // markers are drawn in port order for the ports already shone; rings sit at port centres
+    // markers are drawn in port order for the ports already shone; a ring is a rect round its
+    // port's strip, centred on the port (21 Dec 2026: strips in a 28-unit ring, PR)
     const marks = [...box.querySelectorAll('.mk-t')].map((t) => t.textContent);
     const rings = new Set(
-      [...box.querySelectorAll('circle.ring')].map(
-        (c) => `${c.getAttribute('cx')},${c.getAttribute('cy')}`,
+      [...box.querySelectorAll('rect.ring')].map(
+        (c) =>
+          `${+c.getAttribute('x') + c.getAttribute('width') / 2},${+c.getAttribute('y') + c.getAttribute('height') / 2}`,
       ),
     );
     const CS = 40;
+    const PR = 28;
+    const at = (v) => (v <= -1 ? PR / 2 : v >= n ? PR + n * CS + PR / 2 : PR + (v + 0.5) * CS);
     const xy = (port) => {
       const s = port[0];
       const i = +port.slice(1);
-      return [
-        s === 'L' ? CS / 2 : s === 'R' ? (n + 1.5) * CS : (i + 1.5) * CS,
-        s === 'T' ? CS / 2 : s === 'B' ? (n + 1.5) * CS : (i + 1.5) * CS,
-      ].join(',');
+      return [at(s === 'L' ? -1 : s === 'R' ? n : i), at(s === 'T' ? -1 : s === 'B' ? n : i)].join(
+        ',',
+      );
     };
     let m = 0;
     const ports = all
@@ -55,7 +58,7 @@ const webSnapshot = (p) =>
       placed: $('placed').textContent,
       msg: $('msg').textContent,
       bad: $('msg').classList.contains('bad'),
-      hintOff: $('hintBtn').disabled,
+      hintOff: $('hintBtn') ? $('hintBtn').disabled : $('checkBtn').disabled,
       checkOff: $('checkBtn').disabled,
       revealHidden: $('revealBtn').hidden,
       revealText: $('revealBtn').textContent,
@@ -68,7 +71,7 @@ const webSnapshot = (p) =>
 async function drive(p, move, H) {
   switch (move.t) {
     case 'port':
-      return H.tap(p, p.locator(`#box [data-port="${move.port}"] rect`));
+      return H.tap(p, p.locator(`#box [data-port="${move.port}"] rect.pt`));
     case 'cell':
       return H.tap(p, p.locator(`#box rect[data-cell="${move.cell}"]`));
     case 'hint':

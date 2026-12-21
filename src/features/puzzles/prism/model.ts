@@ -11,8 +11,8 @@
 export const SAVE_KEY = 'digi-prism-v1';
 export const STREAK_KEY = 'digi-prism-streak';
 /** The page's message before anything is done (its markup's #msg). */
-export const START_MSG =
-  'Tap an arrow to shine a beam in. Tap a square to place a prism, and tap again to turn it.';
+/** The page's message before anything is done: none since 21 Dec 2026 (Alec: How to play says the rules). */
+export const START_MSG = '';
 export const RESUME_MSG = 'Carrying on where you left off.';
 
 /** The page's drawing unit: one square, and the ring of ports round the box. */
@@ -379,6 +379,11 @@ export function restoreDone(p: PrismData, rec: Record<string, unknown>, t: strin
   const s = init(p);
   if (rec.r) s.revealed = true;
   else s.solved = true;
+  // the beams shone, kept with the result from 21 Dec 2026 (older results have none: the prisms alone)
+  const f = Array.isArray(rec.f) ? (rec.f as unknown[]) : [];
+  for (const port of f)
+    if (typeof port === 'string' && ports(p.n).includes(port) && s.marks[port] === undefined)
+      shine(s, port);
   s.beams = Number(rec.b) || 0;
   s.wrong = Number(rec.w) || 0;
   s.hints = Number(rec.h) || 0;
@@ -391,14 +396,31 @@ export function restoreDone(p: PrismData, rec: Record<string, unknown>, t: strin
 
 // ---- what the page draws, in its own units (the board and the replay both read this) ----
 
-/** A port's marker centre (the page's portXY). */
-export function portXY(port: string, cs: number, n: number): [number, number] {
+/** The ring of edge strips round the game's box, in drawing units (the page's PR; 21 Dec 2026, was CS). */
+export const PR = 28;
+/** The box's side in drawing units: n squares and the ring each side. */
+export const boxUnits = (n: number, pr = PR) => n * CS + 2 * pr;
+/** A beam's grid point (row or column v: -1 and n in the ring, halves on an edge) to drawing units (the page's at). */
+export const at = (v: number, cs: number, n: number, pr: number) =>
+  v <= -1 ? pr / 2 : v >= n ? pr + n * cs + pr / 2 : pr + (v + 0.5) * cs;
+
+/** A port's marker centre (the page's portXY). The teaching boards keep a ring as deep as a square. */
+export function portXY(port: string, cs: number, n: number, pr = cs): [number, number] {
   const s = port[0];
   const i = +port.slice(1);
   return [
-    s === 'L' ? cs / 2 : s === 'R' ? (n + 1.5) * cs : (i + 1.5) * cs,
-    s === 'T' ? cs / 2 : s === 'B' ? (n + 1.5) * cs : (i + 1.5) * cs,
+    at(s === 'L' ? -1 : s === 'R' ? n : i, cs, n, pr),
+    at(s === 'T' ? -1 : s === 'B' ? n : i, cs, n, pr),
   ];
+}
+
+/** A port's strip (the page's strip): as long as its square less a gap, nearly as deep as the ring. */
+export function stripBox(port: string, cs: number, n: number, pr: number) {
+  const [x, y] = portXY(port, cs, n, pr);
+  const side = 'TB'.includes(port[0]!);
+  const w = side ? cs - 6 : pr - 6;
+  const h = side ? pr - 6 : cs - 6;
+  return { x: x - w / 2, y: y - h / 2, width: w, height: h };
 }
 
 /** A prism's triangle in the square at (x0, y0): its right angle in corner o (the page's prismPts). */
@@ -464,8 +486,14 @@ export interface Paint {
   off: boolean;
 }
 
-export function beamPts(P: Cells, port: string, cs: number, n: number): [number, number][] {
-  return fire(P, port, n).path.map(([r, c]) => [(c + 1.5) * cs, (r + 1.5) * cs]);
+export function beamPts(
+  P: Cells,
+  port: string,
+  cs: number,
+  n: number,
+  pr = cs,
+): [number, number][] {
+  return fire(P, port, n).path.map(([r, c]) => [at(c, cs, n, pr), at(r, cs, n, pr)]);
 }
 
 /** Everything the page's draw() puts on the board, in the order it draws it. */
@@ -492,7 +520,7 @@ export function paint(s: PrismState): Paint {
         return {
           port,
           colour: typeof m === 'number' ? PAIRC[(m - 1) % 7]! : SOFT,
-          pts: beamPts(s.atoms, port, CS, n),
+          pts: beamPts(s.atoms, port, CS, n, PR),
         };
       })
     : [];
@@ -515,7 +543,7 @@ export function recapPaint(s: PrismState): Paint {
     return {
       port,
       colour: typeof m === 'number' ? PAIRC[(m - 1) % 7]! : SOFT,
-      pts: beamPts(s.atoms, port, CS, n),
+      pts: beamPts(s.atoms, port, CS, n, PR),
     };
   });
   return {

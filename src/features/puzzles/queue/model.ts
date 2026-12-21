@@ -7,7 +7,8 @@
 export const SAVE_KEY = 'digi-queue-v1';
 export const STREAK_KEY = 'digi-queue-streak';
 /** The page's message before anything is done (its markup's #msg). */
-export const START_MSG = 'Tap two people to swap them. Put the queue in order from the clues.';
+/** The page's message before anything is done: none since 21 Dec 2026 (Alec: How to play says the rules). */
+export const START_MSG = '';
 export const RESUME_MSG = 'Carrying on where you left off.';
 export const PICK_MSG = 'Now tap who they swap with.';
 export const WRONG_MSG = 'Not quite: at least one clue isn’t met yet.';

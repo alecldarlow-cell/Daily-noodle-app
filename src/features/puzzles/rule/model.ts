@@ -8,8 +8,8 @@
  */
 export const SAVE_KEY = 'digi-rule-v1';
 export const STREAK_KEY = 'digi-rule-streak';
-export const START_MSG =
-  'A hidden rule lights some tiles. Tap a tile to test it. Cross out rules with ✕ as you rule them out, then pick the one left.';
+/** The page's message before anything is done: none since 21 Dec 2026 (Alec: How to play says the rules). */
+export const START_MSG = '';
 export const RESUME_MSG = 'Carrying on where you left off.';
 
 /** The engine's colours (RC) and names. */

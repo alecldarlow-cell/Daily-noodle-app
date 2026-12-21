@@ -226,7 +226,7 @@ export function RuleScreen({ file }: { file: PuzzleFile<RuleData> }) {
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.grid}>
             {file.data.tiles.map((t, i) =>
-              tile(t, i, painted.tiles[i]!, 72, () => dispatch({ t: 'tile', i })),
+              tile(t, i, painted.tiles[i]!, TILE, () => dispatch({ t: 'tile', i })),
             )}
           </View>
           <View style={styles.counts}>
@@ -312,17 +312,20 @@ export function RuleScreen({ file }: { file: PuzzleFile<RuleData> }) {
   );
 }
 
+/** A tile's side: 21 Dec 2026 (Alec), smaller so the tiles, rules and Lock in fit a phone without scrolling (was 72). */
+const TILE = 62;
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   abs: { position: 'absolute' },
   in: { flex: 1, paddingHorizontal: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  scroll: { gap: 10, paddingBottom: 24, alignItems: 'center' },
+  scroll: { gap: 8, paddingBottom: 16, alignItems: 'center' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 6,
     justifyContent: 'center',
-    maxWidth: 4 * 72 + 3 * 8,
+    maxWidth: 4 * TILE + 3 * 6,
   },
   tile: {
     borderRadius: 14,
@@ -339,18 +342,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     textAlign: 'center',
-    minHeight: 38,
+    minHeight: 19,
     maxWidth: 340,
   },
   lead: { alignSelf: 'flex-start', fontSize: 14, fontFamily: FONT.sansSemi },
-  opts: { gap: 6, width: '100%' },
+  opts: { gap: 4, width: '100%' },
   opt: { flexDirection: 'row', gap: 6 },
-  txt: { flex: 1, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1 },
-  optText: { fontSize: 15, lineHeight: 20, fontFamily: FONT.sans },
+  txt: { flex: 1, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1 },
+  optText: { fontSize: 14, lineHeight: 19, fontFamily: FONT.sans },
   small: { fontSize: 12, fontFamily: FONT.sans },
   xb: {
-    width: 46,
-    borderRadius: 14,
+    width: 44,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

@@ -5,13 +5,16 @@ import { FONT, usePuzzleTokens } from '@/shared/theme';
 
 import {
   beamPts,
+  boxUnits,
   CS,
   DEMOS,
   onPair,
   PAIRC,
   portXY,
+  PR,
   prismPts,
   SOFT,
+  stripBox,
   type Paint,
   type PzClass,
 } from '../model';
@@ -88,7 +91,9 @@ function Prism({
   brand,
   bad,
   good,
+  pr,
 }: {
+  pr: number;
   cell: number;
   o: number;
   cls: PzClass;
@@ -99,7 +104,7 @@ function Prism({
   bad: string;
   good: string;
 }) {
-  const q = prismPts(CS + (cell % n) * CS, CS + Math.floor(cell / n) * CS, CS, o).map(
+  const q = prismPts(pr + (cell % n) * CS, pr + Math.floor(cell / n) * CS, CS, o).map(
     ([x, y]) => [x * k, y * k] as [number, number],
   );
   const xs = q.map((p) => p[0]);
@@ -174,6 +179,8 @@ interface BoxProps {
   shakes?: number;
   reduced?: boolean;
   thin?: boolean;
+  /** The ring's depth in drawing units: the game's slim strips (PR), or a square's (the teaching boards). */
+  pr?: number;
   testID?: string;
 }
 
@@ -188,10 +195,11 @@ export function PrismBox({
   shakes = 0,
   reduced,
   thin,
+  pr = PR,
   testID,
 }: BoxProps) {
   const pt = usePuzzleTokens();
-  const k = side / ((n + 2) * CS);
+  const k = side / boxUnits(n, pr);
   const [shake] = useState(() => new Animated.Value(0));
   const seen = useRef(shakes);
   useEffect(() => {
@@ -207,20 +215,20 @@ export function PrismBox({
   }, [shakes, reduced, shake]);
   const lines = [];
   for (let i = 1; i < n; i++) {
-    const p = (CS + i * CS) * k;
+    const p = (pr + i * CS) * k;
     lines.push(
       <View
         key={`v${i}`}
         style={[
           styles.abs,
-          { left: p, top: CS * k, width: 1, height: n * CS * k, backgroundColor: pt.lineSoft },
+          { left: p, top: pr * k, width: 1, height: n * CS * k, backgroundColor: pt.lineSoft },
         ]}
       />,
       <View
         key={`h${i}`}
         style={[
           styles.abs,
-          { top: p, left: CS * k, height: 1, width: n * CS * k, backgroundColor: pt.lineSoft },
+          { top: p, left: pr * k, height: 1, width: n * CS * k, backgroundColor: pt.lineSoft },
         ]}
       />,
     );
@@ -235,8 +243,8 @@ export function PrismBox({
         style={[
           styles.abs,
           {
-            left: CS * k,
-            top: CS * k,
+            left: pr * k,
+            top: pr * k,
             width: n * CS * k,
             height: n * CS * k,
             borderRadius: 6 * k,
@@ -257,8 +265,8 @@ export function PrismBox({
             style={[
               styles.abs,
               {
-                left: (CS + (id % n) * CS) * k,
-                top: (CS + Math.floor(id / n) * CS) * k,
+                left: (pr + (id % n) * CS) * k,
+                top: (pr + Math.floor(id / n) * CS) * k,
                 width: CS * k,
                 height: CS * k,
               },
@@ -271,6 +279,7 @@ export function PrismBox({
           key={`p${i}`}
           {...z}
           n={n}
+          pr={pr}
           k={k}
           c={c}
           brand={pt.brand}
@@ -295,16 +304,30 @@ export function PrismBox({
         }),
       )}
       {paint.ports.map(({ port, mark, ring }) => {
-        const [x, y] = portXY(port, CS, n).map((v) => v * k) as [number, number];
-        const r = (mark === '' ? 11 : 14) * k;
-        const dot: ViewStyle = {
-          left: x - r,
-          top: y - r,
-          width: r * 2,
-          height: r * 2,
-          borderRadius: r,
-        };
+        const [x, y] = portXY(port, CS, n, pr).map((v) => v * k) as [number, number];
         const side = port[0]!;
+        const slim = pr < CS;
+        // the game: a strip along the edge (the page's strip); the teaching boards: a dot
+        const r = (mark === '' ? 11 : 14) * k;
+        const sb = stripBox(port, CS, n, pr);
+        const dot: ViewStyle = slim
+          ? {
+              left: sb.x * k,
+              top: sb.y * k,
+              width: sb.width * k,
+              height: sb.height * k,
+              borderRadius: 6 * k,
+            }
+          : { left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: r };
+        const along = 'TB'.includes(side);
+        const slop = slim
+          ? {
+              top: (along ? 3 : 0) * k,
+              bottom: (along ? 3 : 0) * k,
+              left: (along ? 0 : 3) * k,
+              right: (along ? 0 : 3) * k,
+            }
+          : (CS * k) / 2 - r;
         return (
           <View key={port} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
             {mark === '' ? (
@@ -313,7 +336,7 @@ export function PrismBox({
                 accessibilityLabel={`Shine a beam in from ${({ T: 'the top', B: 'the bottom', L: 'the left', R: 'the right' } as const)[side as 'T']}, ${+port.slice(1) + 1}`}
                 disabled={!onPort}
                 onPress={() => onPort?.(port)}
-                hitSlop={(CS * k) / 2 - r}
+                hitSlop={slop}
                 style={[
                   styles.abs,
                   styles.center,
@@ -358,16 +381,22 @@ export function PrismBox({
                 pointerEvents="none"
                 style={[
                   styles.abs,
-                  {
-                    left: x - 18 * k,
-                    top: y - 18 * k,
-                    width: 36 * k,
-                    height: 36 * k,
-                    borderRadius: 18 * k,
-                    borderWidth: 3 * k,
-                    borderStyle: 'dashed',
-                    borderColor: pt.bad,
-                  },
+                  slim
+                    ? {
+                        left: (sb.x - 3) * k,
+                        top: (sb.y - 3) * k,
+                        width: (sb.width + 6) * k,
+                        height: (sb.height + 6) * k,
+                        borderRadius: 8 * k,
+                      }
+                    : {
+                        left: x - 18 * k,
+                        top: y - 18 * k,
+                        width: 36 * k,
+                        height: 36 * k,
+                        borderRadius: 18 * k,
+                      },
+                  { borderWidth: 3 * k, borderStyle: 'dashed', borderColor: pt.bad },
                 ]}
                 testID={`prism-ring-${port}`}
               />
@@ -410,7 +439,7 @@ export function PrismDemos({ colors, side }: { colors: PrismColors; side: number
         };
         return (
           <View key={d.label} style={[styles.demo, { width: side }]}>
-            <PrismBox paint={paint} n={4} side={side} colors={colors} thin />
+            <PrismBox paint={paint} n={4} side={side} colors={colors} thin pr={CS} />
             <Text style={{ color: pt.inkSoft, fontSize: 13, lineHeight: 17 }}>
               <Text style={{ color: pt.ink, fontFamily: FONT.display }}>{d.label}</Text> {d.text}
             </Text>
