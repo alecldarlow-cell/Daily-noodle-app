@@ -1,4 +1,4 @@
-import { acceptToday, londonDay } from '@noodle/core';
+import { londonDay, readToday } from '@noodle/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { isConnectionError } from '@/shared/net';
@@ -35,9 +35,10 @@ export function useToday(
   const q = useQuery({
     queryKey: ['today', day],
     queryFn: async () => {
-      const list = await fetchToday();
-      if (!acceptToday(list) || list.today !== londonDay())
-        throw new NotTodayYet((list as { today?: unknown })?.today);
+      const raw = await fetchToday();
+      const list = readToday(raw);
+      if (!list || list.today !== londonDay())
+        throw new NotTodayYet((raw as { today?: unknown })?.today);
       store.setItem(LAST_TODAY_KEY, JSON.stringify(list));
       return list;
     },

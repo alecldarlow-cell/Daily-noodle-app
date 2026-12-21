@@ -1,4 +1,4 @@
-import { acceptToday } from '../today';
+import { acceptToday, readToday } from '../today';
 
 const NOW = Date.parse('2026-10-24T09:00:00Z');
 const item = { type: 'mini', id: 'DP·MINI·0105', name: 'Mini 105', path: 'reports/x.html' };
@@ -31,6 +31,55 @@ describe('GIVEN a list of today’s puzzles', () => {
       { today: '2026-10-24', items: [{ ...item, path: 3 }] },
     ])('THEN %p is refused', (list) => {
       expect(acceptToday(list, NOW)).toBe(false);
+    });
+  });
+});
+
+// 21 Dec 2026: Tumbler's first day as a daily. Builds to 0.6.0 refused the whole list for its one
+// unknown type and showed "Nearly ready" all day; the site now puts later dailies in `added`.
+describe('GIVEN today’s list as the app reads it (readToday)', () => {
+  const tumbler = {
+    type: 'tumbler',
+    id: 'DP·TUMB·0065',
+    name: 'Tumbler 65',
+    path: 'reports/t.html',
+  };
+  const doku = { ...item, type: 'doku', id: 'DP·LEXI·0161' };
+  describe('WHEN the site lists the nine in items and Tumbler in added', () => {
+    it('THEN all of them are today’s, Tumbler after the nine', () => {
+      expect(
+        readToday({ today: '2026-10-24', items: [item, doku], added: [tumbler] }, NOW)?.items,
+      ).toEqual([item, doku, tumbler]);
+    });
+  });
+  describe('WHEN Tumbler is in items, as the site listed it on the morning of 21 Dec', () => {
+    it('THEN it is read just the same', () => {
+      expect(readToday({ today: '2026-10-24', items: [item, tumbler] }, NOW)?.items).toEqual([
+        item,
+        tumbler,
+      ]);
+    });
+  });
+  describe('WHEN one puzzle is of a type this build doesn’t know', () => {
+    it('THEN only that puzzle is left out, not the day', () => {
+      const list = {
+        today: '2026-10-24',
+        items: [item, { ...item, type: 'lexi' }, null],
+        added: [{ ...tumbler, type: 'later' }],
+      };
+      expect(readToday(list, NOW)).toEqual({ today: '2026-10-24', items: [item] });
+    });
+  });
+  describe('WHEN it is yesterday’s, malformed, or has nothing this build can play', () => {
+    it.each([
+      null,
+      'x',
+      { today: '2026-10-23', items: [item] },
+      { today: '2026-10-24' },
+      { today: '2026-10-24', items: [], added: [] },
+      { today: '2026-10-24', items: [{ ...item, type: 'lexi' }] },
+    ])('THEN %p gives no list, so Today says Nearly ready', (list) => {
+      expect(readToday(list, NOW)).toBeUndefined();
     });
   });
 });

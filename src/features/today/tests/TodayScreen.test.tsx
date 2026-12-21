@@ -233,3 +233,37 @@ describe('GIVEN a puzzle path', () => {
     expect(fileOf('reports/2026-10-24-logic-sweep.html')).toBe('2026-10-24-logic-sweep');
   });
 });
+
+// 21 Dec 2026: Tumbler's first day as a daily put "Nearly ready" on every build to 0.6.0 (an unknown type
+// refused the whole list). The site now lists later dailies in `added`, and an unknown type costs only itself.
+describe('GIVEN today’s list with Tumbler in added and a type this build doesn’t know', () => {
+  describe('WHEN Today opens', () => {
+    it('THEN the day’s puzzles show, Tumbler among them, and not Nearly ready', async () => {
+      const list = todayList();
+      mockSite({
+        'puzzles-today.json': {
+          ...list,
+          items: [
+            ...list.items,
+            { type: 'someday', id: 'DP·SOME·0001', name: 'Someday 1', path: 'reports/x.html' },
+          ],
+          added: [
+            {
+              type: 'tumbler',
+              id: 'DP·TUMB·0065',
+              name: 'Tumbler 65',
+              path: `reports/${list.today}-word-tumbler-0065.html`,
+            },
+          ],
+        },
+      });
+      await renderWithProviders(<TodayScreen />);
+      await waitFor(() => expect(screen.getByTestId('today-mini')).toBeOnTheScreen());
+      expect(screen.getByTestId('today-tumbler')).toBeOnTheScreen();
+      expect(screen.queryByTestId('today-nearly')).toBeNull();
+      expect(screen.getByTestId('today-count')).toHaveTextContent(
+        `${list.items.length + 1} puzzles`,
+      );
+    });
+  });
+});
