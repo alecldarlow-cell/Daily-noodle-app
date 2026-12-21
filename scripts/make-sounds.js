@@ -21,7 +21,10 @@
  * per value the site can play. Reckon's Lock in and its result 120 ms later (the page's
  * setTimeout) are one file per zone, so no timer is needed. Mini, Doku, Sweep, Path and
  * Link have no in-play sounds; their celebration jingle (`jingle`) is engines/finish.js
- * `JINGLE` (website PR #40, AF-013), played on a fresh win only.
+ * `JINGLE` (website PR #40, AF-013), played on a fresh win only. Since 21 Dec 2026 (website
+ * PR #315, the "Marimba hop") that is a spec of mallet notes in a small room, not tones:
+ * renderJingle() plays it as the site does with every note centred and no humanising, and
+ * loudness() is how its gain was matched to the old jingle on a phone speaker.
  */
 const fs = require('fs');
 const path = require('path');
@@ -85,17 +88,194 @@ CUES['reckon-done'] = [523, 659, 784, 1047].map((f, i) =>
   reckonTone(f, i * 0.11, 0.35, 'triangle', 0.09),
 );
 
-// engines/finish.js JINGLE (AF-013): [f, t, dur, type, g], each played with the same tone()
-// envelope and a 50 ms tail. The celebration jingle for Mini, Doku, Sweep, Path and Link.
-const JINGLE = [
-  [523.25, 0, 0.16, 'triangle', 0.12],
-  [659.25, 0.09, 0.16, 'triangle', 0.12],
-  [783.99, 0.18, 0.16, 'triangle', 0.12],
-  [1046.5, 0.27, 0.6, 'triangle', 0.13],
-  [783.99, 0.27, 0.6, 'triangle', 0.08],
-  [1318.51, 0.36, 0.5, 'sine', 0.05],
-];
-CUES['jingle'] = JINGLE.map(([f, t, dur, type, g]) => tone(f, t, dur, type, g));
+// engines/finish.js JINGLE (AF-013; the "Marimba hop", Alec's pick on 21 Dec 2026, was six triangle
+// tones). Not tone()s: each note is a mallet (four sine partials and a short filtered click), and the
+// notes share a small room (a seeded-noise reverb). See renderJingle() below and the site's jingle().
+const JINGLE = {
+  // master gain, set so the jingle is as loud on a phone speaker as the old one (see loudness())
+  gain: 0.235,
+  // [Hz, start s, gain, decay s, pan (website only; the app is mono)]: G4 C5 E5 G5 up, then C3 C4 E5 G5 C6
+  notes: [
+    [392, 0, 0.28, 0.35, -0.3],
+    [523.25, 0.08, 0.28, 0.35, -0.12],
+    [659.25, 0.16, 0.28, 0.35, 0.1],
+    [783.99, 0.24, 0.28, 0.35, 0.3],
+    [130.81, 0.36, 0.2, 0.8, 0],
+    [261.63, 0.36, 0.26, 0.8, 0],
+    [659.25, 0.36, 0.18, 0.8, -0.15],
+    [783.99, 0.36, 0.16, 0.8, 0.15],
+    [1046.5, 0.36, 0.32, 0.9, 0.05],
+  ],
+  // a mallet's partials: [x frequency, x gain, x decay, + s, attack s], decay = x decay * note decay + s
+  partials: [
+    [1, 1, 1, 0, 0.004],
+    [1.003, 0.4, 0.9, 0, 0.004],
+    [3.93, 0.3, 0, 0.07, 0.002],
+    [9.2, 0.08, 0, 0.025, 0.001],
+  ],
+  // the strike: [s of noise, band-pass at x the note, Q, x gain]
+  click: [0.02, 2, 2, 0.6],
+  // the room: [impulse s, level (per-sample amplitude x sqrt(rate)), low-pass Hz, noise seed]
+  room: [1, 0.254, 4500, 20261221],
+  // a linear fade to silence over [from, to] s: the whole jingle ends at `to`
+  fade: [1, 1.09],
+};
+CUES['jingle'] = JINGLE;
+
+/** The same 32-bit generator as the site's jingle (mulberry32), so the room is the same every time. */
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Web Audio's BiquadFilterNode (Audio EQ Cookbook, as the spec gives it), applied in place. */
+function biquad(x, type, f, q, rate = RATE) {
+  const w = (2 * Math.PI * f) / rate;
+  const cos = Math.cos(w);
+  // lowpass/highpass take Q in dB in Web Audio; bandpass takes it as is
+  const alpha = Math.sin(w) / (2 * (type === 'bandpass' ? q : Math.pow(10, q / 20)));
+  let b0, b1, b2;
+  if (type === 'lowpass') [b0, b1, b2] = [(1 - cos) / 2, 1 - cos, (1 - cos) / 2];
+  else if (type === 'highpass') [b0, b1, b2] = [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2];
+  else [b0, b1, b2] = [alpha, 0, -alpha];
+  const a0 = 1 + alpha;
+  const a1 = -2 * cos;
+  const a2 = 1 - alpha;
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = y;
+    x[i] = y;
+  }
+  return x;
+}
+
+/** In-place radix-2 FFT (inverse when `inv`), for the room's convolution. */
+function fft(re, im, inv) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = ((inv ? 2 : -2) * Math.PI) / len;
+    for (let i = 0; i < n; i += len)
+      for (let k = 0; k < len / 2; k++) {
+        const wr = Math.cos(ang * k);
+        const wi = Math.sin(ang * k);
+        const ar = re[i + k + len / 2];
+        const ai = im[i + k + len / 2];
+        const tr = ar * wr - ai * wi;
+        const ti = ar * wi + ai * wr;
+        re[i + k + len / 2] = re[i + k] - tr;
+        im[i + k + len / 2] = im[i + k] - ti;
+        re[i + k] += tr;
+        im[i + k] += ti;
+      }
+  }
+  if (inv) for (let i = 0; i < n; i++) re[i] /= n;
+}
+
+/** `x` convolved with `h`, cut to x's length (the jingle ends with the fade anyway). */
+function convolve(x, h) {
+  let n = 1;
+  while (n < x.length + h.length) n <<= 1;
+  const ar = new Float64Array(n);
+  const ai = new Float64Array(n);
+  const br = new Float64Array(n);
+  const bi = new Float64Array(n);
+  ar.set(x);
+  br.set(h);
+  fft(ar, ai, false);
+  fft(br, bi, false);
+  for (let i = 0; i < n; i++) {
+    const r = ar[i] * br[i] - ai[i] * bi[i];
+    ai[i] = ar[i] * bi[i] + ai[i] * br[i];
+    ar[i] = r;
+  }
+  fft(ar, ai, true);
+  return ar.slice(0, x.length);
+}
+
+/** An exponential attack then decay, as setValueAtTime(0.0001) + two exponentialRampToValueAtTime. */
+function envelope(x, attack, dur, g) {
+  const lo = 0.0001;
+  if (x <= attack) return lo * Math.pow(g / lo, x / attack);
+  if (x <= dur) return g * Math.pow(lo / g, (x - attack) / (dur - attack));
+  return lo;
+}
+
+/** The jingle, mono, as the site plays it with every note centred and no humanising. */
+function renderJingle(spec, rate = RATE) {
+  const len = Math.round(spec.fade[1] * rate);
+  const dry = new Float64Array(len);
+  spec.notes.forEach(([f, t, g, d], k) => {
+    const from = Math.round(t * rate);
+    for (const [xf, xg, xd, plus, attack] of spec.partials) {
+      const dur = xd * d + plus;
+      const to = Math.min(len, from + Math.ceil((dur + 0.05) * rate));
+      for (let i = from; i < to; i++) {
+        const x = (i - from) / rate;
+        dry[i] += Math.sin(2 * Math.PI * f * xf * x) * envelope(x, attack, dur, g * xg);
+      }
+    }
+    const [secs, xf, q, xg] = spec.click;
+    const r = rng(spec.room[3] + k + 1);
+    const noise = new Float64Array(Math.floor(rate * secs));
+    for (let i = 0; i < noise.length; i++) noise[i] = (r() * 2 - 1) * (1 - i / noise.length);
+    biquad(noise, 'bandpass', f * xf, q, rate);
+    for (let i = 0; i < noise.length && from + i < len; i++) dry[from + i] += noise[i] * g * xg;
+  });
+  const [secs, level, lp, seed] = spec.room;
+  const r = rng(seed);
+  const n = Math.round(secs * rate);
+  const ir = new Float64Array(n);
+  for (let i = 0; i < n; i++)
+    ir[i] = ((r() * 2 - 1) * Math.pow(1 - i / n, 3) * level) / Math.sqrt(rate);
+  const wet = biquad(convolve(dry, ir), 'lowpass', lp, 1, rate);
+  const [f0, f1] = spec.fade;
+  const out = new Float64Array(len);
+  for (let i = 0; i < len; i++) {
+    const s = i / rate;
+    const fade = s <= f0 ? 1 : Math.max(0, (f1 - s) / (f1 - f0));
+    out[i] = (dry[i] + wet[i]) * spec.gain * fade;
+  }
+  return out;
+}
+
+/**
+ * How loud a cue sounds on a phone speaker: the loudest 400 ms of it, in dB RMS, after a
+ * 280 Hz high-pass (most phone speakers give next to nothing below about 250 Hz).
+ */
+function loudness(samples, rate = RATE) {
+  const x = biquad(Float64Array.from(samples), 'highpass', 280, -3, rate);
+  const w = Math.round(0.4 * rate);
+  let best = 0;
+  let sum = 0;
+  for (let i = 0; i < x.length; i++) {
+    sum += x[i] * x[i];
+    if (i >= w) sum -= x[i - w] * x[i - w];
+    best = Math.max(best, sum / Math.min(i + 1, w));
+  }
+  return 10 * Math.log10(best);
+}
 
 /** Web Audio's built-in waves as Fourier sine series (the spec's PeriodicWave coefficients). */
 function coeff(type, n) {
@@ -170,11 +350,12 @@ function wav(samples) {
 /** Every cue's WAV bytes, by file name. */
 function renderAll() {
   const files = {};
-  for (const [name, tones] of Object.entries(CUES)) files[`${name}.wav`] = wav(render(tones));
+  for (const [name, cue] of Object.entries(CUES))
+    files[`${name}.wav`] = wav(Array.isArray(cue) ? render(cue) : renderJingle(cue));
   return files;
 }
 
-module.exports = { CUES, JINGLE, RATE, renderAll };
+module.exports = { CUES, JINGLE, RATE, renderAll, render, renderJingle, loudness };
 
 if (require.main === module) {
   const files = renderAll();
