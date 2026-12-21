@@ -20,6 +20,7 @@ import {
   SectionList,
   StyleSheet,
   Text,
+  useColorScheme,
   View,
 } from 'react-native';
 
@@ -69,6 +70,11 @@ type View_ = 'list' | 'calendar';
 
 /** The app's noodle mark, the picker's icon for All. */
 const MARK = require('../../../../../assets/images/masthead-mark.png') as number;
+/** The Lab's face in the picker: a flask, the site's assets/lab-thumb.svg drawn to PNG (21 Dec 2026, Alec chose A1). */
+const LAB_ICON = {
+  light: require('../../../../../assets/images/tiles/lab-light.png') as number,
+  dark: require('../../../../../assets/images/tiles/lab-dark.png') as number,
+};
 
 /**
  * Every released puzzle before today, by month, newest first. One row of controls (Alec,
@@ -336,12 +342,18 @@ export function ArchiveScreen() {
   );
 }
 
-/** A type's tile, the Lab's (Redact's, as the Lab's face), or the noodle mark for All. */
+/** A type's tile, the Lab's flask, or the noodle mark for All. */
 function TypeIcon({ type, size }: { type: Pick_; size: number }) {
+  const scheme = useColorScheme();
   return (
     <View style={{ width: size, height: size, borderRadius: size / 6, overflow: 'hidden' }}>
       {type === 'lab' ? (
-        <PuzzleTile type="redact" size={size} />
+        <Image
+          testID="lab-icon"
+          source={scheme === 'dark' ? LAB_ICON.dark : LAB_ICON.light}
+          style={{ width: size, height: size }}
+          accessible={false}
+        />
       ) : type ? (
         <PuzzleTile type={type} size={size} />
       ) : (
