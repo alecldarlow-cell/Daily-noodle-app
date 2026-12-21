@@ -4,8 +4,16 @@
  * boards), LeagueSettings, Records and BoardControls.
  */
 import { BOARD_TYPE, BOARD_TYPES, type BoardLeague } from '@noodle/core';
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  PanResponder,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { FONT, useTokens } from '@/shared/theme';
 import { useLondonDay } from '@/shared/time';
@@ -43,6 +51,9 @@ export const claimsSwipe = (dx: number, dy: number): boolean =>
 /** Where a finished swipe goes: left to the next puzzle, right to the previous, short to none. */
 export const swipeStep = (dx: number): 1 | -1 | 0 => (dx < -50 ? 1 : dx > 50 ? -1 : 0);
 
+/** What a tap on the tab does: scrolled more than a few points down, back to the top; else start over. */
+export const retapStep = (scrolledY: number): 'top' | 'start' => (scrolledY > 8 ? 'top' : 'start');
+
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th, 21st. */
 /** The hidden list back from its memo key (one nickname per line). */
 const splitKey = (k: string) => (k ? k.split('\n') : []);
@@ -60,12 +71,15 @@ export function Board({
   league,
   settingsOpen = false,
   onSettingsClose = () => {},
+  retap = 0,
 }: {
   flow: Flow;
   league: BoardLeague;
   /** League settings, opened from the league menu (Alec, 7 Nov 2026: off the board). */
   settingsOpen?: boolean;
   onSettingsClose?: () => void;
+  /** Counts taps on the Leagues tab while it shows; see `retapStep`. */
+  retap?: number;
 }) {
   const t = useTokens();
   const today = useLondonDay();
@@ -146,6 +160,23 @@ export function Board({
       },
     });
   }, [view, settingsOpen, card]);
+  // A tap on the Leagues tab while it shows (Alec, 21 Dec 2026): scrolled down, the board goes
+  // back to the top; at the top, it starts over on All puzzles, today. The league stays.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const scrollY = useRef(0);
+  const onRetap = useEffectEvent(() => {
+    if (retapStep(scrollY.current) === 'top') {
+      scroll.current?.scrollTo({ y: 0, animated: true });
+      return;
+    }
+    setCard(null);
+    setDayOpen(false);
+    setDate(today);
+    pick('all');
+  });
+  useEffect(() => {
+    if (retap) onRetap();
+  }, [retap]);
   const headline = isType ? (puzzleOn(cards.data, view, day)?.headline ?? null) : null;
 
   return (
@@ -179,6 +210,11 @@ export function Board({
           {!filling && shown.data ? <UpdatedLine at={shown.dataUpdatedAt} /> : null}
 
           <ScrollView
+            ref={scroll}
+            onScroll={(e) => {
+              scrollY.current = e.nativeEvent.contentOffset.y;
+            }}
+            scrollEventThrottle={64}
             style={styles.board}
             contentContainerStyle={styles.boardScroll}
             keyboardShouldPersistTaps="handled"

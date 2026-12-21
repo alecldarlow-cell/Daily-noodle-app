@@ -33,9 +33,12 @@ export const AUTO_REFRESH_MS = 60_000;
  */
 export function LeaguesScreen({
   focused = false,
+  retap = 0,
 }: {
   /** The tab is in view (the route's focus effect): refresh on return, then every minute. */
   focused?: boolean;
+  /** Counts taps on the tab while it shows: each scrolls the board up, then starts it over. */
+  retap?: number;
 } = {}) {
   const t = useTokens();
   const params = useLocalSearchParams<{
@@ -65,6 +68,13 @@ export function LeaguesScreen({
   // league list and every board showing refresh when the tab comes back into view (not on
   // its first showing, which is fetching already) and every minute while it stays in view.
   const [settings, setSettings] = useState(false);
+  // A tap on the tab while it shows (Alec, 21 Dec 2026) closes the league menu and settings.
+  const [tapSeen, setTapSeen] = useState(retap);
+  if (retap !== tapSeen) {
+    setTapSeen(retap);
+    setMenu(false);
+    setSettings(false);
+  }
   const shownOnce = useRef(false);
   const refetchMine = mine.refetch;
   useEffect(() => {
@@ -115,6 +125,7 @@ export function LeaguesScreen({
           league={league}
           settingsOpen={settings}
           onSettingsClose={() => setSettings(false)}
+          retap={retap}
         />
       </>
     );

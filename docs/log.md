@@ -2005,3 +2005,14 @@ Alec ran an outside review of the app and asked for its findings to be checked a
   Drawn the way the other tiles were: a Redact re-render matched redact-\*.png pixel for pixel.
 - Test: ArchiveLab "the Lab chip shows the flask" (fails without the change). npm run check green on main after the 08:09 league-count fix (2,438 tests).
 - JS and images only: ships by Update production, when Alec chooses.
+
+## 2026-12-21 — A second tap on Leagues starts the board over (Alec: "Build, test, merge and publish")
+
+- **Why:** Alec liked Leagues reopening where he left it, and asked for a tap on the tab while it shows to go back to the first screen (All puzzles · Today).
+- **What:**
+  - `useRetap` (leagues feature) counts `tabPress` events that arrive while the Leagues tab is focused. NativeTabs emits `tabPress` before switching, so arriving from another tab doesn't count and still keeps the board where it was.
+  - Board: scrolled more than 8 pt down, a re-tap scrolls the board to the top; at the top, it goes back to All puzzles, today, with the day arrows closed and any player card shut (`retapStep`). The league stays.
+  - LeaguesScreen: a re-tap also closes the league menu and League settings.
+- **Tests proved:** `retap.test.tsx` (7): a re-tap from Mini yesterday lands on All puzzles today in the same league (`ptype` 'all'); scrolled down, the first tap leaves Mini showing and the next starts over; the menu closes; `useRetap` counts only while focused and unsubscribes. `npm run check` green (2,458 tests).
+- **Not proved on a device:** the emulator checks run without Supabase, so leagues are off there and no board shows. If the native event didn't arrive, the tab would just behave as before.
+- **Native:** none. JS only; ships by Update production (Alec said publish).

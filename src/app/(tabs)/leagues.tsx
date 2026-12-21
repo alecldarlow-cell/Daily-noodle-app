@@ -1,7 +1,7 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { LeaguesScreen } from '@/features/leagues';
+import { LeaguesScreen, useRetap, type TabNavigation } from '@/features/leagues';
 
 /**
  * The Leagues tab. Alec, 7 Nov 2026: no pull-to-refresh (it fired when he swiped the pager);
@@ -15,5 +15,6 @@ export default function LeaguesRoute() {
       return () => setFocused(false);
     }, []),
   );
-  return <LeaguesScreen focused={focused} />;
+  const retap = useRetap(useNavigation() as unknown as TabNavigation);
+  return <LeaguesScreen focused={focused} retap={retap} />;
 }
