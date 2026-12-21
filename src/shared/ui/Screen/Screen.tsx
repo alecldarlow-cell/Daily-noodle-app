@@ -13,6 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOnRetap } from '@/shared/retap';
 import { FONT, useTokens, type Tokens } from '@/shared/theme';
 
+import { SantaHat } from '../SantaHat/SantaHat';
+
 interface ScreenProps {
   /** The page's name, set as the masthead's kicker ("Today", "Archive"). */
   title: string;
@@ -28,6 +30,8 @@ interface ScreenProps {
    * the children then fill the space under the masthead.
    */
   scroll?: boolean;
+  /** A Santa hat on the noodle mark (Today, on Christmas Day; see SantaHat). */
+  hat?: boolean;
   children?: ReactNode;
   testID?: string;
 }
@@ -57,22 +61,27 @@ function Masthead({
   title,
   subtitle,
   kicker,
+  hat = false,
 }: {
   title: string;
   subtitle?: string;
   kicker?: ReactNode;
+  hat?: boolean;
 }) {
   const t = useTokens();
   return (
     <View style={[styles.mast, { borderBottomColor: t.ink }]} testID="masthead">
       <View style={styles.brand}>
-        <Image
-          source={MARK}
-          style={styles.mono}
-          accessible={false}
-          resizeMode="contain"
-          testID="masthead-mark"
-        />
+        <View>
+          <Image
+            source={MARK}
+            style={styles.mono}
+            accessible={false}
+            resizeMode="contain"
+            testID="masthead-mark"
+          />
+          {hat ? <SantaHat place="mark" testID="masthead-hat" /> : null}
+        </View>
         <Text
           maxFontSizeMultiplier={MAST_MAX_SCALE.word}
           numberOfLines={1}
@@ -113,6 +122,7 @@ export function Screen({
   onRefresh,
   refreshing = false,
   scroll = true,
+  hat = false,
   children,
   testID,
 }: ScreenProps) {
@@ -127,7 +137,7 @@ export function Screen({
       testID={testID}>
       {/* Frozen on every tab (Alec, 8 Nov 2026): the masthead stays put; the page scrolls under it. */}
       <View style={styles.head}>
-        <Masthead title={title} subtitle={subtitle} kicker={kicker} />
+        <Masthead title={title} subtitle={subtitle} kicker={kicker} hat={hat} />
       </View>
       {scroll ? (
         <ScrollView
