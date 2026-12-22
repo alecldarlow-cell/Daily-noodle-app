@@ -104,7 +104,7 @@ export function usePrismGame(file: PuzzleFile<PrismData>, deps: Deps = {}) {
     const f = commitFinish(state, clock, !!resumed, opened.streak, saves, store, now());
     if (f.first) announceFinish({ path: file.path, type: null, detail: f.detail });
     setInfo(f);
-    setState((s) => ({ ...s, msg: s.revealed ? REVEALED_MSG : solvedMsg(s, f.time), bad: false }));
+    setState((s) => ({ ...s, msg: s.revealed ? REVEALED_MSG : solvedMsg(f.time), bad: false }));
     setPhase('finished');
   }, [state, read, saves, store, now, file.path, resumed, opened.streak]);
 

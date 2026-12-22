@@ -1,15 +1,4 @@
-import {
-  DEMOS,
-  apply,
-  fire,
-  init,
-  misfits,
-  paint,
-  ports,
-  score,
-  validate,
-  type Move,
-} from '../model';
+import { DEMOS, apply, fire, init, misfits, paint, ports, validate, type Move } from '../model';
 import { prism1 } from './fixtures';
 
 const play = (moves: Move[]) => moves.reduce(apply, init(prism1));
@@ -80,20 +69,57 @@ describe('GIVEN a board in play', () => {
     s = play(Array.from({ length: 5 }, () => ({ t: 'cell', cell: 0 }) as Move));
     expect(s.guess.has(0)).toBe(false);
   });
-  it('WHEN placed prisms can’t explain a beam THEN both its ends are ringed', () => {
-    const s = play([{ t: 'port', port: 'L1' }, ...place(0, 0)]);
+  it('WHEN placed prisms can’t explain a beam THEN nothing is ringed until a wrong check, and the rings hold until the next', () => {
+    const ringed = (x: ReturnType<typeof play>) =>
+      paint(x)
+        .ports.filter((q) => q.ring)
+        .map((q) => q.port);
+    let s = play([
+      { t: 'port', port: 'T1' },
+      { t: 'port', port: 'L1' },
+      ...place(0, 0),
+      ...place(2, 0),
+      ...place(4, 0),
+    ]);
     expect(misfits(s).size).toBeGreaterThan(0);
-    expect(paint(s).ports.some((q) => q.ring)).toBe(true);
-    expect(s.msg).toBe('Ringed beams don’t fit your prisms.');
+    expect(ringed(s)).toEqual([]);
+    expect(s.msg).toBe('All 3 placed. Check when you’re ready.');
+    s = apply(s, { t: 'check' });
+    const held = ringed(s);
+    expect(held.length).toBeGreaterThan(0);
+    expect(s.msg).toBe('0 of 3 right. Ringed beams didn’t fit this check.');
+    for (const c of [0, 2, 4]) for (let i = 0; i < 4; i++) s = apply(s, { t: 'cell', cell: c });
+    expect(misfits(s).size).toBe(0); // emptied: nothing to misfit, and still the last check's rings
+    expect(ringed(s)).toEqual(held);
   });
-  it('WHEN Check is pressed early, then wrong, THEN it says so, counts the taps, and +5 the wrong one', () => {
+  it('WHEN a wrong check has no beam against it THEN it says to shine more', () => {
+    const s = play([...place(0, 0), ...place(2, 0), ...place(4, 0), { t: 'check' }]);
+    expect(s.msg).toBe('0 of 3 right. Every beam so far fits, so shine more.');
+  });
+  it('GIVEN four or five prisms (Prism 6 on) THEN the count, the message and the limit follow', () => {
+    const four = { ...prism1, r: 2, k: 4, p: [...prism1.p, [35, 1]] as [number, number][] };
+    expect(init(four).msg).toBe('Four prisms are hidden. None of them touch.');
+    expect(
+      validate({
+        ...four,
+        p: [
+          [7, 1],
+          [10, 0],
+          [31, 2],
+          [35, 1],
+        ],
+      }).ok,
+    ).toBe(true);
+    expect(paint(init(four)).placed).toBe('0/4');
+  });
+  it('WHEN Check is pressed early, then wrong, THEN it says so, counts the taps, and a wrong one costs nothing', () => {
     let s = play([{ t: 'check' }]);
     expect(s.msg).toBe('Place 3 prisms first.');
     s = [...place(7, 1), ...place(19, 0), ...place(30, 0), { t: 'check' } as Move].reduce(apply, s);
-    expect(s.msg).toBe('2 of 3 right, in the right square and the right way round. +5.');
+    expect(s.msg).toBe('2 of 3 right. Every beam so far fits, so shine more.');
     expect(s.wrong).toBe(1);
     expect(s.taps.checks).toBe(2);
-    expect(score(s)).toBe(5);
+    expect(paint(s).used).toBe(0);
   });
   it('WHEN a prism is shown with three placed THEN a wrong one makes room, and the last is never given away', () => {
     let s = play([...place(7, 1), ...place(19, 0), ...place(30, 0), { t: 'hint' }]);

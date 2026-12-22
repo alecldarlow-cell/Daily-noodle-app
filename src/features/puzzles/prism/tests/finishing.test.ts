@@ -7,6 +7,7 @@ import {
   restoreCur,
   saveCur,
   sharePrism,
+  timeNote,
 } from '../finishing';
 import { apply, init, SAVE_KEY, STREAK_KEY, type Move } from '../model';
 import { memoryKV } from '../simulate';
@@ -36,12 +37,12 @@ describe('GIVEN a board solved', () => {
       b: 1,
       w: 0,
       h: 0,
-      sc: 1,
     });
+    expect(saves.getDone(SAVE_KEY, prism1.id)).not.toHaveProperty('sc');
     expect(JSON.parse(kv.getItem(STREAK_KEY)!)).toMatchObject({ streak: 1, last: '2026-12-16' });
-    expect(f.share).toBe('🌈 Prism #1 — 1 point · 1:05');
-    expect(f.hero).toBe('1 point');
-    expect(f.note).toBe('1 beam. Our solver needed 9.');
+    expect(f.share).toBe('🌈 Prism #1 — 1:05');
+    expect(f.hero).toBe('1:05');
+    expect(f.note).toBe('Just 1 beam, fewer than our solver needed.');
     expect(f.detail).toEqual({
       type: 'logic-prism',
       tv: 3,
@@ -53,9 +54,22 @@ describe('GIVEN a board solved', () => {
     });
     expect(f.first).toBe(true);
   });
-  it('THEN the note adds what cost 5 each, and a fresh resumed finish says so', () => {
-    expect(finishNote(7, 2, 1, 9, true)).toBe(
-      '7 beams + 5 each for 2 wrong checks and 1 prism shown. Our solver needed 9. Picked up where you left off.',
+  it('THEN the note praises few beams, never remarks on many, and a fresh resumed finish says so', () => {
+    expect(timeNote(9, 0, prism1, false)).toBe('Just 9 beams, as few as our solver needed.');
+    expect(timeNote(14, 0, prism1, false)).toBe('All 3 prisms found at the first check.');
+    expect(timeNote(14, 2, prism1, true)).toBe(
+      'All 3 prisms found. 2 wrong checks. Picked up where you left off.',
+    );
+    expect(sharePrism(prism1.id, false, null, '2:01', '4')).toBe('🌈 Prism #1 — 2:01 · 🔥4');
+  });
+  it('THEN a result scored in points before 22 Dec 2026 keeps them when it reopens', () => {
+    const kv = memoryKV();
+    const r = reopenInfo(prism1, { t: '1:20', s: 80, b: 7, w: 1, h: 0, sc: 12 }, kv, DAY);
+    expect(r.hero).toBe('12 points');
+    expect(r.note).toBe('7 beams + 5 each for 1 wrong check. Our solver needed 9.');
+    expect(r.share).toBe('🌈 Prism #1 — 12 points · 1:20');
+    expect(finishNote(7, 2, 1, 9)).toBe(
+      '7 beams + 5 each for 2 wrong checks and 1 prism shown. Our solver needed 9.',
     );
     expect(sharePrism(prism1.id, false, 12, '2:01', '4')).toBe(
       '🌈 Prism #1 — 12 points · 2:01 · 🔥4',
