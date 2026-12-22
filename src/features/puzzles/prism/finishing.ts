@@ -21,12 +21,12 @@ import {
 import {
   fire as fireFor,
   init,
+  oldPoints,
   ports,
   prismNumber,
   pts,
   RESUME_MSG,
   SAVE_KEY,
-  score,
   STREAK_KEY,
   timerText,
   type PrismData,
@@ -39,7 +39,7 @@ export interface FinishInfo {
   id: string;
   title: 'Solved' | 'Revealed';
   hero: string;
-  /** The time (the sheet keeps the page's statTime beside the score). */
+  /** The time, which is the hero unless the board was revealed or scored in points (the sheet keeps the page's statTime beside the score). */
   time: string;
   note: string;
   share: string;
@@ -92,31 +92,43 @@ export function liveStreak(kv: KV, now: number): number {
 /** Whether this phone has finished any Prism (the page opens "How beams behave" when not). */
 export const anyDone = (kv: KV) => doneCount(kv) > 0;
 
-/** "🌈 Prism #3 — 12 points · 1:05 · 🔥3", or "🌈 Prism #3 — revealed" (the engine's shareText). */
+/** "🌈 Prism #3 — 1:05 · 🔥3" ("12 points · " first on an old result), or "🌈 Prism #3 — revealed" (the engine's shareText). */
 export function sharePrism(
   id: string,
   revealed: boolean,
-  sc: number,
+  old: number | null,
   time: string,
   streak: unknown,
 ): string {
   const n = prismNumber(id);
   if (revealed) return `🌈 Prism #${n} — revealed`;
-  return `🌈 Prism #${n} — ${pts(sc)} · ${time.trim()}${dnStreak(String(streak))}`;
+  return `🌈 Prism #${n} — ${old === null ? '' : `${pts(old)} · `}${time.trim()}${dnStreak(String(streak))}`;
 }
 
-/** The finish's note (the engine's note): the beams, what was added, the solver's count. */
-export function finishNote(
+/** The finish's note (the engine's note): few beams get a word of praise, a high count is never remarked on. */
+export function timeNote(
   beams: number,
   wrong: number,
-  hints: number,
-  bot: number,
+  p: { k: number; bot: number },
   resumedFresh: boolean,
 ): string {
+  const few =
+    beams < p.bot
+      ? ', fewer than our solver needed.'
+      : beams === p.bot
+        ? ', as few as our solver needed.'
+        : '';
+  const lead = few
+    ? `Just ${beams} beam${beams === 1 ? '' : 's'}${few}`
+    : `All ${p.k} prisms found${wrong ? '' : ' at the first check'}.`;
+  return `${lead}${wrong ? ` ${wrong} wrong check${wrong > 1 ? 's' : ''}.` : ''}${resumedFresh ? RESUMED_NOTE : ''}`;
+}
+/** The note of a result scored in points, before 22 Dec 2026: the beams, what was added, the solver's count. */
+export function finishNote(beams: number, wrong: number, hints: number, bot: number): string {
   const extra: string[] = [];
   if (wrong) extra.push(`${wrong} wrong check${wrong > 1 ? 's' : ''}`);
   if (hints) extra.push(`${hints} prism${hints > 1 ? 's' : ''} shown`);
-  return `${beams} beam${beams === 1 ? '' : 's'}${extra.length ? ` + 5 each for ${extra.join(' and ')}` : ''}. Our solver needed ${bot}.${resumedFresh ? RESUMED_NOTE : ''}`;
+  return `${beams} beam${beams === 1 ? '' : 's'}${extra.length ? ` + 5 each for ${extra.join(' and ')}` : ''}. Our solver needed ${bot}.`;
 }
 export const revealNote = (beams: number) =>
   `Revealed after ${beams} beam${beams === 1 ? '' : 's'}.`;
@@ -140,6 +152,7 @@ export function saveCur(
       f: state.fired.slice(),
       g: [...state.guess],
       hi: [...state.hinted],
+      rg: [...state.rings],
       w: state.wrong,
       s: Math.round(secs),
     },
@@ -192,6 +205,11 @@ export function restoreCur(kv: KV, data: PrismData): { state: PrismState; secs: 
       s.hinted.add(cell as number);
       s.guess.set(cell as number, s.atoms.get(cell as number)!);
     }
+  s.rings = new Set(
+    (Array.isArray(c.rg) ? (c.rg as unknown[]) : []).filter(
+      (x): x is string => typeof x === 'string' && s.marks[x] !== undefined,
+    ),
+  );
   s.hints = s.hinted.size;
   s.wrong = Number(c.w) || 0;
   s.msg = RESUME_MSG;
@@ -240,7 +258,6 @@ export function commitFinish(
       b: state.beams,
       w: state.wrong,
       h: state.hints,
-      sc: score(state),
       f: state.fired.slice(),
     });
     best = Math.max(next.best || 0, streak);
@@ -249,12 +266,12 @@ export function commitFinish(
   return {
     id,
     title: state.revealed ? 'Revealed' : 'Solved',
-    hero: state.revealed ? 'Revealed' : pts(score(state)),
+    hero: state.revealed ? 'Revealed' : t,
     time: t,
     note: state.revealed
       ? revealNote(state.beams)
-      : finishNote(state.beams, state.wrong, state.hints, state.p.bot, resumed),
-    share: sharePrism(id, state.revealed, score(state), t, streak),
+      : timeNote(state.beams, state.wrong, state.p, resumed),
+    share: sharePrism(id, state.revealed, null, t, streak),
     streak,
     best,
     played: doneCount(kv),
@@ -289,16 +306,20 @@ export function reopenInfo(
   const beams = Number(rec.b) || 0;
   const wrong = Number(rec.w) || 0;
   const hints = Number(rec.h) || 0;
-  const sc = beams + 5 * (wrong + hints);
+  const old = revealed ? null : oldPoints(rec);
   const streak = liveStreak(kv, now);
   const st = readStreak(kv) || ({} as Partial<GridStreak>);
   return {
     id: data.id,
     title: revealed ? 'Revealed' : 'Solved',
-    hero: revealed ? 'Revealed' : pts(Number(rec.sc) || sc),
+    hero: revealed ? 'Revealed' : old === null ? t : pts(old),
     time: t,
-    note: revealed ? revealNote(beams) : finishNote(beams, wrong, hints, data.bot, false),
-    share: sharePrism(data.id, revealed, sc, t, streak),
+    note: revealed
+      ? revealNote(beams)
+      : old === null
+        ? timeNote(beams, wrong, data, false)
+        : finishNote(beams, wrong, hints, data.bot),
+    share: sharePrism(data.id, revealed, old, t, streak),
     streak,
     best: Math.max(st.best || 0, streak),
     played: doneCount(kv),

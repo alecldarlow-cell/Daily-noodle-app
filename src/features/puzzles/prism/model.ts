@@ -1,6 +1,7 @@
 /**
  * Prism's rules, ported line by line from dailynoodle engines/prism.js (Lab, Dec 2026): a 6×6
- * box hides three right-angle prisms. A beam shone in from an edge comes out elsewhere (both
+ * box hides right-angle prisms (three; 3 to 5 from Prism 6). The time is the score (22 Dec 2026,
+ * Alec; points before that), and red rings wait for a wrong check, then hold until the next. A beam shone in from an edge comes out elsewhere (both
  * ends get the same number and colour) or straight back (R). A prism's long face turns a beam
  * 90°; a flat face sends it straight back, and a beam that turned in the square it stands in
  * turns back off that long face, retracing its path. Place prisms (tap a square: four ways
@@ -10,9 +11,17 @@
  */
 export const SAVE_KEY = 'digi-prism-v1';
 export const STREAK_KEY = 'digi-prism-streak';
-/** The page's message before anything is done (its markup's #msg). */
-/** The page's message before anything is done: none since 21 Dec 2026 (Alec: How to play says the rules). */
-export const START_MSG = '';
+const WORDS = [
+  '',
+  'One prism is',
+  'Two prisms are',
+  'Three prisms are',
+  'Four prisms are',
+  'Five prisms are',
+];
+/** The page's message before anything is done (its startMsg): how many prisms, and that none touch. */
+export const startMsg = (k: number) =>
+  `${WORDS[k] ?? `${k} prisms are`} hidden. None of them touch.`;
 export const RESUME_MSG = 'Carrying on where you left off.';
 
 /** The page's drawing unit: one square, and the ring of ports round the box. */
@@ -28,6 +37,8 @@ export interface PrismData {
   type: 'prism';
   id: string;
   band: string;
+  /** 2 from Prism 6 (23 Dec 2026): 3 to 5 prisms, the turns set by the weekday. */
+  r?: number;
   n: number;
   k: number;
   /** The prisms: [cell r·n+c, orientation 0–3 (the corner holding the right angle)]. */
@@ -160,6 +171,10 @@ export interface PrismState {
   /** The player's prisms in the order the page's Map holds them. */
   guess: Map<number, number>;
   hinted: Set<number>;
+  /** The ends of the beams that didn't fit the last wrong check: ringed until the next one. */
+  rings: ReadonlySet<string>;
+  /** A result from before 22 Dec 2026 keeps the points it was given (its record's sc). */
+  oldPts: number | null;
   wrong: number;
   hints: number;
   solved: boolean;
@@ -191,11 +206,13 @@ export function init(p: PrismData): PrismState {
     beams: 0,
     guess: new Map(),
     hinted: new Set(),
+    rings: new Set(),
+    oldPts: null,
     wrong: 0,
     hints: 0,
     solved: false,
     revealed: false,
-    msg: START_MSG,
+    msg: startMsg(p.k),
     bad: false,
     sure: false,
     shakes: 0,
@@ -203,7 +220,6 @@ export function init(p: PrismData): PrismState {
   };
 }
 
-export const score = (s: PrismState) => s.beams + 5 * (s.wrong + s.hints);
 export const pts = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
 export const done = (s: PrismState) => s.solved || s.revealed;
 
@@ -219,7 +235,7 @@ function shine(s: PrismState, port: string): Fired {
   return f;
 }
 
-/** Beams the placed prisms can't explain: both ends of each get a red ring. */
+/** Beams the placed prisms can't explain: a wrong check rings both ends of each in red. */
 export function misfits(s: PrismState): Set<string> {
   const out = new Set<string>();
   if (!s.guess.size) return out;
@@ -232,19 +248,6 @@ export function misfits(s: PrismState): Set<string> {
     }
   }
   return out;
-}
-
-/** The page's feedback line after a move, or the message unchanged. */
-function feedback(s: PrismState): void {
-  if (done(s)) return;
-  const bad = misfits(s).size;
-  if (!s.guess.size) return;
-  s.msg = bad
-    ? 'Ringed beams don’t fit your prisms.'
-    : s.guess.size === s.p.k
-      ? 'Every beam fits your prisms. Check?'
-      : 'So far your prisms fit every beam.';
-  s.bad = !!bad;
 }
 
 const copy = (s: PrismState): PrismState => ({
@@ -266,11 +269,8 @@ export function apply(s0: PrismState, m: Move): PrismState {
     case 'port': {
       if (s.marks[m.port] !== undefined || !ports(s.p.n).includes(m.port)) return s0;
       const f = shine(s, m.port);
-      if (!s.guess.size) {
-        s.msg =
-          f.kind === 'R' ? 'R: it came straight back.' : `It came out at the other ${s.pairs}.`;
-        s.bad = false;
-      } else feedback(s);
+      s.msg = f.kind === 'R' ? 'R: it came straight back.' : `It came out at the other ${s.pairs}.`;
+      s.bad = false;
       return s;
     }
     case 'cell': {
@@ -286,7 +286,8 @@ export function apply(s0: PrismState, m: Move): PrismState {
         s.guess.set(id, 0);
       } else if (cur < 3) s.guess.set(id, cur + 1);
       else s.guess.delete(id);
-      feedback(s);
+      s.msg = s.guess.size === K ? `All ${K} placed. Check when you’re ready.` : '';
+      s.bad = false;
       return s;
     }
     case 'hint': {
@@ -331,7 +332,8 @@ export function apply(s0: PrismState, m: Move): PrismState {
       }
       s.wrong++;
       s.shakes++;
-      s.msg = `${right} of ${K} right, in the right square and the right way round. +5.`;
+      s.rings = misfits(s);
+      s.msg = `${right} of ${K} right. ${s.rings.size ? 'Ringed beams didn’t fit this check.' : 'Every beam so far fits, so shine more.'}`;
       s.bad = true;
       return s;
     }
@@ -369,10 +371,14 @@ export function timerText(secs: number): string {
 export const prismNumber = (id: string) => parseInt(String(id).split('·').pop() ?? '', 10);
 
 /** The message once the board is done, as the page's finish and reveal set it. */
-export const solvedMsg = (s: PrismState, t: string) =>
-  `Solved: ${pts(score(s))} in ${t}. Each beam you shone is drawn on the board.`;
+export const solvedMsg = (t: string) =>
+  `Solved in ${t}. Each beam you shone is drawn on the board.`;
 export const REVEALED_MSG =
   'Green prisms you found, black ones you missed, dashed red ones were wrong.';
+
+/** The points a result from before 22 Dec 2026 was given, or null for one scored by its time. */
+export const oldPoints = (rec: Record<string, unknown>): number | null =>
+  typeof rec.sc === 'number' && Number.isFinite(rec.sc) ? rec.sc : null;
 
 /** A finished board as it reopens (the engine's restoreDone): a solved one shows its prisms found. */
 export function restoreDone(p: PrismData, rec: Record<string, unknown>, t: string): PrismState {
@@ -388,8 +394,12 @@ export function restoreDone(p: PrismData, rec: Record<string, unknown>, t: strin
   s.wrong = Number(rec.w) || 0;
   s.hints = Number(rec.h) || 0;
   if (!rec.r) for (const [cell, o] of s.atoms) s.guess.set(cell, o);
-  const sc = Number(rec.sc) || score(s);
-  s.msg = rec.r ? 'Revealed.' : `Solved: ${pts(sc)} in ${t}.`;
+  if (!rec.r) s.oldPts = oldPoints(rec);
+  s.msg = rec.r
+    ? 'Revealed.'
+    : s.oldPts === null
+      ? `Solved in ${t}.`
+      : `Solved: ${pts(s.oldPts)} in ${t}.`;
   s.bad = false;
   return s;
 }
@@ -479,8 +489,8 @@ export interface Paint {
   prisms: PaintPrism[];
   beams: PaintBeam[];
   ports: PaintPort[];
-  /** The counts under the box: the score and "2/3" placed. */
-  score: number;
+  /** The counts under the box: beams used, and "2/3" placed. */
+  used: number;
   placed: string;
   /** Hint and Check off, Reveal hidden: once the board is done. */
   off: boolean;
@@ -500,7 +510,7 @@ export function beamPts(
 export function paint(s: PrismState): Paint {
   const n = s.p.n;
   const fin = done(s);
-  const bad = fin ? new Set<string>() : misfits(s);
+  const bad: ReadonlySet<string> = fin ? new Set() : s.rings;
   const prisms: PaintPrism[] = [];
   for (let r = 0; r < n; r++)
     for (let c = 0; c < n; c++) {
@@ -528,7 +538,7 @@ export function paint(s: PrismState): Paint {
     prisms,
     beams,
     ports: ports(n).map((port) => ({ port, mark: s.marks[port] ?? '', ring: bad.has(port) })),
-    score: score(s),
+    used: s.beams,
     placed: `${s.guess.size}/${s.p.k}`,
     off: fin,
   };
@@ -552,7 +562,7 @@ export function recapPaint(s: PrismState): Paint {
     ports: ports(n)
       .filter((port) => s.marks[port] !== undefined)
       .map((port) => ({ port, mark: s.marks[port]!, ring: false })),
-    score: score(s),
+    used: s.beams,
     placed: '',
     off: true,
   };
@@ -589,4 +599,4 @@ export const DEMOS: { prisms: [number, number][]; port: string; label: string; t
   },
 ];
 export const DEMO_TEXT =
-  'Each prism fills half its square, its right angle in one corner. Tap a square to place one and keep tapping to turn it: four ways round, then empty. Any beam your prisms can’t explain is ringed in red.';
+  'Each prism fills half its square, its right angle in one corner. Tap a square to place one and keep tapping to turn it: four ways round, then empty. Prisms never touch, not even at a corner. After a wrong check, the beams that didn’t fit are ringed in red.';

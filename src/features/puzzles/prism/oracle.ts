@@ -98,7 +98,9 @@ function emptyCell(p: PrismData): number {
       )
     )
       return id;
-  return p.p.length ? (p.p[0]![0] + 2) % (n * n) : 0;
+  // four or five prisms can leave no such square: any empty one will do
+  for (let id = 0; id < n * n; id++) if (!p.p.some(([c]) => c === id)) return id;
+  return 0;
 }
 
 /** A square with nothing on it, in order. */
@@ -115,15 +117,13 @@ function solve(pl: Player) {
 
 function detour(pl: Player) {
   const p = pl.state.p;
-  const [a, b] = p.p;
   pl.beams(3);
-  pl.do({ t: 'check' }); // "Place 3 prisms first."
+  pl.do({ t: 'check' }); // "Place 3 prisms first." (or 4, or 5)
   const w = emptyCell(p);
   pl.setCell(w, 2);
-  pl.setCell(a![0], a![1]);
-  pl.setCell(b![0], b![1]);
-  pl.do({ t: 'cell', cell: freeCell(pl.state) }); // a fourth: refused
-  pl.do({ t: 'check' }, 45_000); // two right, then a long think (Show a prism went on 21 Dec 2026)
+  for (const [c, o] of p.p.slice(0, p.k - 1)) pl.setCell(c, o); // all but one right
+  pl.do({ t: 'cell', cell: freeCell(pl.state) }); // one too many: refused
+  pl.do({ t: 'check' }, 45_000); // all but one right, then a long think (Show a prism went on 21 Dec 2026)
   if (pl.state.guess.has(w) && !pl.state.atoms.has(w)) pl.setCell(w, -1);
   pl.placeAll();
   pl.beams(1);
@@ -154,7 +154,16 @@ export function kept(data: PrismData): PrismState {
 /** The round the page keeps for `kept`. */
 export function keptRound(data: PrismData, at: number) {
   const k = kept(data);
-  return { id: data.id, f: k.fired, g: [...k.guess], hi: [...k.hinted], w: k.wrong, s: 42, at };
+  return {
+    id: data.id,
+    f: k.fired,
+    g: [...k.guess],
+    hi: [...k.hinted],
+    rg: [...k.rings],
+    w: k.wrong,
+    s: 42,
+    at,
+  };
 }
 
 /**

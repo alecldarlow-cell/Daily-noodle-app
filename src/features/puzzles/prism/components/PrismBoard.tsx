@@ -433,7 +433,7 @@ export function PrismDemos({ colors, side }: { colors: PrismColors; side: number
                 { port: d.port, mark: 1, ring: false },
                 { port: exitPort, mark: 1, ring: false },
               ],
-          score: 0,
+          used: 0,
           placed: '',
           off: true,
         };

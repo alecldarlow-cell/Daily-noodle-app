@@ -39,11 +39,11 @@ import { PrismBox, prismColors, PrismDemos } from './PrismBoard';
 
 /** The page's open-page line (the site's tools/standfirst.js) and How to play (engines/house.js). */
 export const PRISM_LINE =
-  'Three prisms are hidden in the box. Shine beams of light in and work out where they are.';
+  'Prisms are hidden in the box. Shine beams of light in and work out where they are.';
 export const PRISM_HOW = [
-  'Three prisms are hidden in the box. Shine beams in from the edge, see where they come out, and place the prisms.',
+  'Prisms are hidden in the box, and none of them touch. Shine beams in from the edge, see where they come out, and place the prisms.',
   'Tap an arrow on the edge to shine a beam in. It comes out somewhere else (both ends get the same number and colour), or comes straight back (R).',
-  'A prism’s long, slanted face turns a beam 90°; a flat face sends it straight back; a beam can turn off several prisms. Tap a square to place a prism and tap again to turn it, then Check. Score: beams shone, plus 5 for each wrong check. Lowest wins.',
+  'A prism’s long, slanted face turns a beam 90°; a flat face sends it straight back; a beam can turn off several prisms. Tap a square to place a prism and tap again to turn it, then Check. You’re told how many prisms there are, and they never touch, not even at a corner. Shine as many beams as you like: your time is what counts.',
 ];
 
 type Save = { done?: Record<string, unknown> } | null;
@@ -120,13 +120,17 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
         path={file.path}
         title={game.info.title}
         hero={game.info.hero}
-        note={`${game.info.note} Time ${game.info.time}.`}
+        note={
+          game.info.hero === game.info.time
+            ? game.info.note
+            : `${game.info.note} Time ${game.info.time}.`
+        }
         share={game.info.share}
         recap={{
           title: 'The prisms',
           sub: state.fired.length
             ? 'Every beam you shone, drawn through the box.'
-            : 'Where the three prisms were.',
+            : 'Where the prisms were.',
           node: (
             <PrismBox
               paint={recapPaint(state)}
@@ -144,7 +148,7 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
     );
 
   const off = done(state);
-  const btn = (label: string, small: string, onPress: () => void, go: boolean, testID: string) => (
+  const btn = (label: string, onPress: () => void, go: boolean, testID: string) => (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: off }}
@@ -158,10 +162,7 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
         off && { opacity: 0.45 },
       ])}
       testID={testID}>
-      <Text style={[styles.toolText, { color: go ? '#fff' : pt.ink }]}>
-        {label}
-        {small ? <Text style={{ color: pt.inkSoft, fontFamily: FONT.sans }}> {small}</Text> : null}
-      </Text>
+      <Text style={[styles.toolText, { color: go ? '#fff' : pt.ink }]}>{label}</Text>
     </Pressable>
   );
   return (
@@ -184,10 +185,10 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
           </View>
           <View style={styles.counts}>
             <View style={styles.count}>
-              <Text style={[styles.countN, { color: pt.ink }]} testID="prism-score">
-                {painted.score}
+              <Text style={[styles.countN, { color: pt.ink }]} testID="prism-beams">
+                {painted.used}
               </Text>
-              <Text style={[styles.countL, { color: pt.inkSoft }]}>score</Text>
+              <Text style={[styles.countL, { color: pt.inkSoft }]}>beams used</Text>
             </View>
             <View style={styles.count}>
               <Text style={[styles.countN, { color: pt.ink }]} testID="prism-placed">
@@ -198,7 +199,13 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
           </View>
           {/* Show a prism went on 21 Dec 2026 (Alec: it gave a third of the answer away for +5) */}
           <View style={styles.tools}>
-            {btn('Check', '', () => dispatch({ t: 'check' }), true, 'prism-check')}
+            {btn('Check', () => dispatch({ t: 'check' }), true, 'prism-check')}
+            {btn(
+              state.sure ? 'Tap again' : 'Reveal',
+              () => dispatch({ t: 'reveal' }),
+              false,
+              'prism-reveal',
+            )}
           </View>
           <Text
             style={[styles.msg, { color: state.bad ? pt.bad : pt.inkSoft }]}
@@ -224,17 +231,6 @@ export function PrismScreen({ file }: { file: PuzzleFile<PrismData> }) {
               </View>
             )}
           </View>
-          {!off && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => dispatch({ t: 'reveal' })}
-              style={pressable(styles.reveal)}
-              testID="prism-reveal">
-              <Text style={[styles.revealText, { color: pt.inkSoft }]}>
-                {state.sure ? 'Tap again to reveal' : 'Reveal the answer'}
-              </Text>
-            </Pressable>
-          )}
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -273,6 +269,4 @@ const styles = StyleSheet.create({
   howHead: { minHeight: 44, justifyContent: 'center' },
   howTitle: { fontSize: 14, fontFamily: FONT.sansSemi },
   howBody: { gap: 10, paddingBottom: 12 },
-  reveal: { minHeight: 44, paddingHorizontal: 18, justifyContent: 'center' },
-  revealText: { fontSize: 14, fontFamily: FONT.sans, textDecorationLine: 'underline' },
 });

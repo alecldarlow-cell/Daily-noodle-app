@@ -56,11 +56,11 @@ describe('GIVEN a Prism not yet played', () => {
     expect(visits.map((v) => v.ev)).toEqual(['open', 'start']);
   });
 
-  it('WHEN a beam is shone and a prism placed THEN the score counts, the arrow becomes a marker and the board is kept', async () => {
+  it('WHEN a beam is shone and a prism placed THEN the beam counts, the arrow becomes a marker and the board is kept', async () => {
     await renderWithProviders(<PrismScreen file={file1} />);
     await play();
     await tap('prism-port-T0');
-    expect(screen.getByTestId('prism-score')).toHaveTextContent('1');
+    expect(screen.getByTestId('prism-beams')).toHaveTextContent('1');
     expect(screen.queryByTestId('prism-port-T0')).toBeNull();
     expect(screen.getByTestId('prism-mark-T0')).toBeOnTheScreen();
     await tap('prism-cell-0');
@@ -70,7 +70,7 @@ describe('GIVEN a Prism not yet played', () => {
     expect(r.g).toEqual([[0, 0]]);
   });
 
-  it('WHEN checked wrong, then right THEN +5 is shown, then the Lab finish with the score and the tracker’s detail', async () => {
+  it('WHEN checked wrong, then right THEN it says how many are right, then the Lab finish with the time and the tracker’s detail', async () => {
     await renderWithProviders(<PrismScreen file={file1} />);
     await play();
     await tap('prism-check');
@@ -80,13 +80,14 @@ describe('GIVEN a Prism not yet played', () => {
     await place(31, 2);
     await tap('prism-check');
     expect(screen.getByTestId('prism-msg')).toHaveTextContent(
-      '2 of 3 right, in the right square and the right way round. +5.',
+      '2 of 3 right. Every beam so far fits, so shine more.',
     );
-    expect(screen.getByTestId('prism-score')).toHaveTextContent('5');
+    expect(screen.getByTestId('prism-beams')).toHaveTextContent('0');
     await tap('prism-cell-7');
     await tap('prism-check');
     expect(await screen.findByTestId('lab-finish')).toBeOnTheScreen();
-    expect(screen.getByText('5 points')).toBeOnTheScreen();
+    expect(screen.getAllByText(/^0:0\d$/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/point/)).toBeNull();
     expect(save().done).toHaveProperty(['DP·PRSM·0001']);
     expect(finishes).toHaveLength(1);
     expect(finishes[0]!.detail).toMatchObject({
@@ -100,7 +101,7 @@ describe('GIVEN a Prism not yet played', () => {
     await renderWithProviders(<PrismScreen file={file1} />);
     await play();
     await tap('prism-reveal');
-    expect(screen.getByText('Tap again to reveal')).toBeOnTheScreen();
+    expect(screen.getByText('Tap again')).toBeOnTheScreen();
     await tap('prism-reveal');
     expect(await screen.findByTestId('lab-finish')).toBeOnTheScreen();
     expect(screen.getAllByText('Revealed').length).toBeGreaterThan(0);

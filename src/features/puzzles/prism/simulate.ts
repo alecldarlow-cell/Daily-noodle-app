@@ -67,14 +67,14 @@ export function snapshot(s: PrismState, timer: string, streak: number, sheet: bo
       )
       .join('|'),
     beams: pt.beams.map((b) => `${b.colour} ${b.pts.map((q) => q.join(',')).join(' ')}`).join('|'),
-    score: String(pt.score),
+    score: String(pt.used),
     placed: pt.placed,
     msg: s.msg,
     bad: s.bad,
     hintOff: pt.off,
     checkOff: pt.off,
     revealHidden: pt.off,
-    revealText: s.sure ? 'Tap again to reveal' : 'Reveal the answer',
+    revealText: s.sure ? 'Tap again' : 'Reveal',
     timer,
     streak: String(streak),
     sheet,
@@ -121,7 +121,7 @@ export function simulate(
       streak = ended.streak;
       state = {
         ...state,
-        msg: state.revealed ? REVEALED_MSG : solvedMsg(state, ended.time),
+        msg: state.revealed ? REVEALED_MSG : solvedMsg(ended.time),
         bad: false,
       };
     }
