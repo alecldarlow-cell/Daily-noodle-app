@@ -3,15 +3,18 @@
  * MINE_SVG, a 24-unit box) out of plain Views, since the app has no SVG library: the
  * flag's ink pole and its two-tone blue pennant, the mine's white spikes and body with a
  * dark glint. Both are the page's fixed colours: a flag sits on marigold and a mine on
- * red in either theme.
+ * red in either theme. The ink is the house ink on marigold (`onActive`), the same in both.
  */
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-const POLE = '#141726';
+import { puzzleTokensFor } from '@/shared/theme';
+
+const INK = puzzleTokensFor('light').onActive;
+const POLE = INK;
 const PENNANT = '#2E5BFF';
 const PENNANT_SHADE = '#1B3B9E';
 const SPIKE = '#FFFFFF';
-const GLINT = '#141726';
+const GLINT = INK;
 
 /** A bar `len` long and `w` thick centred on (cx, cy), turned `deg`, in units of `k`. */
 function bar(k: number, cx: number, cy: number, len: number, w: number, deg = 0): ViewStyle {

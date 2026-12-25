@@ -22,7 +22,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { shareSheet } from '@/shared/share';
 import { appStorage, type CachedStorage } from '@/shared/storage';
-import { FONT } from '@/shared/theme';
+import { FONT, tokensFor } from '@/shared/theme';
 import { PuzzleTile, TAP } from '@/shared/ui';
 
 import { GROUND, nemesisName, yearSlides, type Slide } from './slides';
@@ -101,7 +101,7 @@ function Bars({
               ? INK
               : '#FFFFFF'
             : i === on
-              ? '#0F7A4E'
+              ? tokensFor('light').brand
               : n
                 ? GOLD
                 : '#DCDBD5';

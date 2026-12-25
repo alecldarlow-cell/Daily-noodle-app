@@ -2,25 +2,26 @@ import { StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 import { Mark } from '@/shared/finish-sheet';
 
-import { FONT, usePuzzleTokens } from '@/shared/theme';
+import { FONT, puzzleTokensFor, usePuzzleTokens } from '@/shared/theme';
 
 import type { LinkGroup } from '../model';
 
 /**
  * The finish sheet's group colours (finish.css --f-g1…--f-g4 and .fin-g*): the sheet's own
- * green, and group 4 turned light in dark mode so it shows on the dark sheet; the text and
- * marks on each in the colour that reads on it.
+ * green (the light theme's, in both), and group 4 the ink, so it turns light in dark mode and
+ * shows on the dark sheet; the text and marks on each in the colour that reads on it.
  */
 function useSheetGroups() {
   const dark = useColorScheme() === 'dark';
+  const pt = usePuzzleTokens();
   const bg = dark ? '#11131A' : '#EDEEF2';
   const fill: Record<number, string> = {
-    1: '#157A52',
+    1: puzzleTokensFor('light').good,
     2: '#2E5BFF',
     3: '#FFD54A',
-    4: dark ? '#ECEEF4' : '#141726',
+    4: pt.ink,
   };
-  const on: Record<number, string> = { 1: '#FFFFFF', 2: '#FFFFFF', 3: '#141726', 4: bg };
+  const on: Record<number, string> = { 1: '#FFFFFF', 2: '#FFFFFF', 3: pt.onActive, 4: bg };
   return { fill, on };
 }
 

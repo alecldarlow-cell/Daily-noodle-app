@@ -5,6 +5,8 @@
  */
 import { useColorScheme } from 'react-native';
 
+import { puzzleTokensFor } from '@/shared/theme';
+
 export interface TangleColors {
   /** The thread and a traced tile's edge (tangle.css --thread). */
   thread: string;
@@ -22,7 +24,7 @@ const light: TangleColors = {
   onThread: '#FFFFFF',
   flash: {
     good: { bg: '#D3F0E3', edge: '#1F9E6B' },
-    gold: { bg: '#FFF0B8', edge: '#FFC21A' },
+    gold: { bg: puzzleTokensFor('light').goldTint, edge: '#FFC21A' },
     meh: { bg: '#E1E4EC', edge: '#D3D6E0' },
   },
 };
@@ -32,7 +34,7 @@ const dark: TangleColors = {
   onThread: '#FFFFFF',
   flash: {
     good: { bg: '#173A2C', edge: '#4CC793' },
-    gold: { bg: '#3B3010', edge: '#F2BE2E' },
+    gold: { bg: puzzleTokensFor('dark').goldTint, edge: '#F2BE2E' },
     meh: { bg: '#2A2E3C', edge: '#343849' },
   },
 };

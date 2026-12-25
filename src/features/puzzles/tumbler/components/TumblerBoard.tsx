@@ -83,7 +83,15 @@ function tileLook(
   mark: Mark,
   read: boolean,
   won: boolean,
-  c: { card: string; ink: string; lineSoft: string; good: string; amber: string; miss: string },
+  c: {
+    card: string;
+    ink: string;
+    lineSoft: string;
+    good: string;
+    amber: string;
+    miss: string;
+    onAmber: string;
+  },
 ) {
   if (read && won)
     return {
@@ -128,7 +136,7 @@ function tileLook(
             width,
             dashed: false,
             opacity: 1,
-            fg: '#141726',
+            fg: c.onAmber,
             dot: false,
           }
         : {

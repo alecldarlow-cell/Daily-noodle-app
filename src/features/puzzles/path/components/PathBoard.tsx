@@ -161,7 +161,7 @@ export function PathBoard({ state, side, onCell, celebrating = false }: PathBoar
                     given ? styles.givenNum : null,
                     {
                       fontSize: cs * 0.36,
-                      color: m === 'active' ? '#141726' : given ? pt.ink : pt.inkSoft,
+                      color: m === 'active' ? pt.onActive : given ? pt.ink : pt.inkSoft,
                       backgroundColor: m === 'active' ? pt.active : given ? pt.lineSoft : pt.card,
                     },
                   ]}>

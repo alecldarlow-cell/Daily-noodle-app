@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
-import { FONT } from '@/shared/theme';
+import { FONT, puzzleTokensFor } from '@/shared/theme';
 
 import {
   ballAt,
@@ -36,7 +36,7 @@ export function tiltColors(dark: boolean) {
         trail: '#E8EDFF',
         exit: '#FFF0B8',
         exitMark: '#9A6B00',
-        wall: '#141726',
+        wall: puzzleTokensFor('light').ink,
         ball: '#2E5BFF',
         route: '#2E5BFF',
       };

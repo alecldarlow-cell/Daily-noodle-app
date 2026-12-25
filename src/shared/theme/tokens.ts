@@ -25,7 +25,8 @@ export interface Tokens {
   badSoft: string;
   /**
    * The Daily Noodle mark (the launcher icon's green tile): the same in both
-   * schemes, as the icon is.
+   * schemes, as the icon is. Merged into the light `accent` (#0F7A4E → #0E7A4B, design
+   * system 3, #332); the launcher icon's own picture is unchanged.
    */
   brand: string;
   onBrand: string;
@@ -60,7 +61,7 @@ const light: Tokens = {
   onPlay: '#15171C',
   bad: '#B3261E',
   badSoft: '#FBEAE8',
-  brand: '#0F7A4E',
+  brand: '#0E7A4B',
   onBrand: '#FFFFFF',
   startedInk: '#7A5A00',
   onAccent: '#FFFFFF',
@@ -86,7 +87,7 @@ const dark: Tokens = {
   onPlay: '#15171C',
   bad: '#FF7A6E',
   badSoft: '#3A2024',
-  brand: '#0F7A4E',
+  brand: '#0E7A4B',
   onBrand: '#FFFFFF',
   startedInk: '#FFD54A',
   onAccent: '#0B0D12',

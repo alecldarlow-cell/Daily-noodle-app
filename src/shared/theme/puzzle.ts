@@ -55,20 +55,25 @@ export interface PuzzleTokens {
 // the canvas deepened to #F4F3EF, where #F1F0EC would all but vanish, so the sheet is white
 // like every other card, lifted by the card shadow (theme/shadow.ts). The boards' white
 // `card` cells keep their ruled edges.
+// Design system 3 (#332, dailynoodle design/mapping.md): near-duplicate shades merged into the
+// house ones. Ink #141726 → `ink` #15171C (ink, line, block, onActive, onWord); the right-answer
+// green #157A52 → `accent` #0E7A4B; inkSoft takes the sheet's #545A6E; the gold star's tint
+// takes the word highlight (#FFF0B8 light, #4A4220 dark); the sheet's red takes `bad` #B3261E.
+// The boards' own red (`bad`) stays: it marks a wrong answer, `sheetBad` is for text.
 const light: PuzzleTokens = {
   paper: '#F4F3EF',
   card: '#FFFFFF',
-  ink: '#141726',
-  inkSoft: '#5A5F73',
-  line: '#141726',
+  ink: '#15171C',
+  inkSoft: '#545A6E',
+  line: '#15171C',
   lineSoft: '#D3D6E0',
   cellEdge: '#CFD3DC',
-  block: '#141726',
+  block: '#15171C',
   active: '#FFD54A',
   activeWord: '#FFF0B8',
-  onActive: '#141726',
-  onWord: '#141726',
-  good: '#157A52',
+  onActive: '#15171C',
+  onWord: '#15171C',
+  good: '#0E7A4B',
   bad: '#E4483B',
   near: '#A85A00',
   nearTint: 'rgba(255,166,0,0.18)',
@@ -81,10 +86,10 @@ const light: PuzzleTokens = {
   onBrand: '#FFFFFF',
   brandTint: '#DCE4FF',
   gold: '#E0A100',
-  goldTint: '#FFEFB8',
+  goldTint: '#FFF0B8',
   goldInk: '#5C4300',
   sheetSoft: '#545A6E',
-  sheetBad: '#C2362B',
+  sheetBad: '#B3261E',
   cellAlt: '#DCDFE7',
 };
 
@@ -99,7 +104,7 @@ const dark: PuzzleTokens = {
   block: '#050608',
   active: '#FFD54A',
   activeWord: '#4A4220',
-  onActive: '#141726',
+  onActive: '#15171C',
   onWord: '#ECEEF4',
   good: '#4CC793',
   bad: '#FF7A6E',
@@ -114,7 +119,7 @@ const dark: PuzzleTokens = {
   onBrand: '#FFFFFF',
   brandTint: '#25305C',
   gold: '#F2BE2E',
-  goldTint: '#3B3010',
+  goldTint: '#4A4220',
   goldInk: '#FFE08A',
   sheetSoft: '#A6ABBD',
   sheetBad: '#FF7A6E',

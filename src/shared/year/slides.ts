@@ -1,5 +1,7 @@
 import { puzzleNumber, type YearCard } from '@noodle/core';
 
+import { tokensFor } from '@/shared/theme';
+
 /** The story's cards, in order; `colour` picks the card's ground. */
 export type SlideKind =
   | 'intro'
@@ -42,9 +44,12 @@ export function nemesisName(n: NonNullable<YearCard['nemesis']>): string {
   return n.label + (num ? ` ${num}` : '');
 }
 
-/** The cards' own colours, the same in light and dark (as the website's year.css). */
+/**
+ * The cards' own colours, the same in light and dark (as the website's year.css). The green is
+ * the brand green, merged into `accent` (design system 3, #332).
+ */
 export const GROUND: Record<SlideColour, { bg: string; fg: string; dim: string }> = {
-  green: { bg: '#0F7A4E', fg: '#FFFFFF', dim: 'rgba(255,255,255,0.32)' },
+  green: { bg: tokensFor('light').brand, fg: '#FFFFFF', dim: 'rgba(255,255,255,0.32)' },
   gold: { bg: '#FFD54A', fg: '#15171C', dim: 'rgba(21,23,28,0.25)' },
   ink: { bg: '#15171C', fg: '#FFFFFF', dim: 'rgba(255,255,255,0.25)' },
   blue: { bg: '#2E5BFF', fg: '#FFFFFF', dim: 'rgba(255,255,255,0.32)' },

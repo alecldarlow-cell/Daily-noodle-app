@@ -28,8 +28,11 @@ export const RESUME_MSG = 'Carrying on where you left off.';
 export const CS = 40;
 /** The spectrum, in order: pair 1 red … pair 7 violet, then round again. */
 export const PAIRC = ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#1E88E5', '#3949AB', '#8E24AA'];
-/** A pair number's ink: dark on the yellow, white on the rest. */
-export const onPair = (i: number) => (i % 7 === 2 ? '#141726' : '#fff');
+/**
+ * A pair number's ink: dark on the yellow, white on the rest. The dark is the theme's `onActive`
+ * (#15171C, design system 3, #332), written out because the replay runs this file in Node.
+ */
+export const onPair = (i: number) => (i % 7 === 2 ? '#15171C' : '#fff');
 /** An R beam's colour on the page (var(--ink-soft)); the board maps it to the theme. */
 export const SOFT = 'var(--ink-soft)';
 

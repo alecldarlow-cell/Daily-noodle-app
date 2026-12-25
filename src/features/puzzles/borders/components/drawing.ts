@@ -5,6 +5,8 @@
  * bridge already uses, draws them). Only pictures go through it: every rule of the
  * game is the native model's.
  */
+import { puzzleTokensFor } from '@/shared/theme';
+
 import type { BordersQ } from '../model';
 import { colourOf } from '../model';
 import { WORLD } from '../world';
@@ -119,11 +121,12 @@ export interface SheetOutline {
   soft: string;
 }
 
+const LIGHT = puzzleTokensFor('light');
 const SHEET_LIGHT: SheetOutline = {
-  tile: '#FFFFFF',
-  fill: '#DCE4FF',
-  ink: '#141726',
-  soft: '#545A6E',
+  tile: LIGHT.sheet,
+  fill: LIGHT.brandTint,
+  ink: LIGHT.ink,
+  soft: LIGHT.sheetSoft,
 };
 
 /**

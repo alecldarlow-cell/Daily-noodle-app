@@ -119,7 +119,7 @@ export function SweepScreen({ file }: { file: PuzzleFile<SweepData> }) {
   const modeBtn = (flag: boolean) => {
     const on = state.flagMode === flag;
     const bg = on ? (flag ? pt.active : pt.brand) : pt.card;
-    const ink = on ? (flag ? '#141726' : '#fff') : pt.ink;
+    const ink = on ? (flag ? pt.onActive : '#fff') : pt.ink;
     return (
       <Pressable
         accessibilityRole="button"

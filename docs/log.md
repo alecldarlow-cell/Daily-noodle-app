@@ -2046,3 +2046,13 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests changed with the rule:** the points, "+5", live-ring and Reveal-wording expectations in `prism/tests` (`model`, `finishing`, `PrismScreen`). New ones cover held rings, the praise note, old points kept, and four prisms.
 - **Tests proved:** `node scripts/replay.js --type prism --all` against the site branch: 180/180 runs identical over all 45 boards (2,579 moves). The Prism suites, lint, types and format pass locally; the full suite is this PR's `check`.
 - **Native:** none. JS only; ships by Update production (Alec said deploy).
+
+## 25 Dec 2026 — Design system 3: merge the near-duplicate shades (#332, nightly queue; waits for Alec)
+
+- **Why:** issue https://github.com/alecldarlow-cell/Daily-noodle-app/issues/332 (prompt 3 of the site's `design/prompts.md`): apply every app change in the site's `design/mapping.md` (dailynoodle#321).
+- **What (branch `queue/332-merge-shades`, no pull request yet):**
+  - `tokens.ts`: `brand` #0F7A4E → #0E7A4B (both schemes). `puzzle.ts` light: `ink`, `line`, `block`, `onActive`, `onWord` #141726 → #15171C; `inkSoft` #5A5F73 → #545A6E; `good` #157A52 → #0E7A4B; `goldTint` #FFEFB8 → #FFF0B8; `sheetBad` #C2362B → #B3261E. Dark: `onActive` → #15171C, `goldTint` #3B3010 → #4A4220. Names unchanged; both reds kept.
+  - Old values written into components now come from the theme: Path's and Sweep's ink on marigold, Sweep's flag and mine ink, Tumbler's light green and ink on amber, Tally's light wall and ink on yellow, Tilt's light wall, Tangle's gold flash, Link's sheet green, hardest group and ink on yellow, Borders' outline colours, the Year story's green. Prism's `onPair` writes #15171C out, because the replay runs `model.ts` in Node.
+  - Launcher icon, splash screen and pictures untouched.
+- **Tests proved:** new `theme/tests/mergedShades.test.ts` (8): every mapped value, both reds kept, and no old value left in `src/` outside the theme's notes. It fails 7 of 8 on main. Format, lint, boundaries self-test and typecheck pass. Full suite: 9 tests in 7 files fail, all on an old colour value (main is green, 2,480 tests). A trial that changed only those 12 expectations passed all 7 files (48 tests), then was reverted: no test is edited on the branch.
+- **Needs Alec:** say yes to the 12 test expectation changes listed on #332, then set it back to `ready`. The next run makes the edits, takes the screenshots (after 5 am UK, when the day's puzzles are out), opens the pull request and labels it `review`.
