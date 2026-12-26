@@ -127,6 +127,46 @@ describe('GIVEN a player on a puzzle’s board for an earlier day', () => {
     });
   });
 
+  describe('WHEN the board goes up but its last scroll report never arrives', () => {
+    it('THEN the next tap still starts over', async () => {
+      await open();
+      await fireEvent.press(screen.getByTestId('pill-mini'));
+      await waitFor(() => expect(screen.getByTestId('day-board')).toBeOnTheScreen());
+      await scrollBoard(600);
+      await fireEvent.press(screen.getByTestId('tab-again'));
+      // Android's last report on the way up, short of the top (or a quick second tap).
+      await scrollBoard(40);
+
+      await fireEvent.press(screen.getByTestId('tab-again'));
+      await waitFor(() => expect(screen.getByTestId('overall-board')).toBeOnTheScreen());
+      expect(screen.getByRole('button', { name: 'All puzzles' })).toBeSelected();
+    });
+  });
+
+  describe('WHEN they drag the board down again after a tap took it up', () => {
+    it('THEN the next tap takes it up again, not back to the start', async () => {
+      await open();
+      await fireEvent.press(screen.getByTestId('pill-mini'));
+      await waitFor(() => expect(screen.getByTestId('day-board')).toBeOnTheScreen());
+      await scrollBoard(600);
+      await fireEvent.press(screen.getByTestId('tab-again'));
+      await scrollBoard(0);
+      await fireEvent(screen.getByTestId('board-scroll'), 'scrollBeginDrag');
+      await scrollBoard(300);
+
+      await fireEvent.press(screen.getByTestId('tab-again'));
+      expect(screen.getByRole('button', { name: 'Mini' })).toBeSelected();
+      expect(screen.getByTestId('day-board')).toBeOnTheScreen();
+    });
+  });
+
+  describe('WHEN the board is showing', () => {
+    it('THEN Android reports every scroll (it drops the last ones from 17 ms up)', async () => {
+      await open();
+      expect(screen.getByTestId('board-scroll').props.scrollEventThrottle).toBeLessThan(17);
+    });
+  });
+
   describe('WHEN the league menu is open', () => {
     it('THEN a tap on the tab closes it', async () => {
       await open();

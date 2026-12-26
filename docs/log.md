@@ -2056,3 +2056,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Bug found from it, both platforms:** `isConnectionError` only knew React Native's fetch error (a TypeError). The app runs on Expo's fetch, which throws a plain Error, "fetch failed: …", so a phone with no connection was told "Something went wrong at our end" on Today, the Archive and a puzzle. Fixed in `src/shared/net/http.ts`; the new test uses Expo's own error class and fails on the old code. JavaScript only.
 - **Left:** dark and tinted icons (#235) still wait for the next Android store build, as they move the Android runtime.
 - **Needs Alec:** the first signed build from his PC, a real iPhone through TestFlight, and Apple's EU trader question.
+
+## 26 Dec 2026 — Leagues: the second tap on the tab always starts over (Alec: "doesn't always work")
+
+- **Why:** tapping Leagues again should scroll the board up, then go to All puzzles, today. Sometimes further taps did nothing.
+- **Cause:** the board chose between the two from its last reported scroll position, with `scrollEventThrottle={64}`. React Native on Android drops throttled events, the last included, so a board at the top could be recorded as scrolled down; each tap then scrolled to where it already was. A quick second tap, during the scroll up, only restarted the scroll.
+- **What:** `Board.tsx` reports every scroll (throttle 16) and remembers that a tap has sent it up; until someone drags the board, the next tap starts over.
+- **Tests proved:** `retap.test.tsx` adds a missing last report, a drag after going up, and the throttle; the first and last fail on the old code.
+- **Not proved on a device:** leagues are off in the emulator checks.
+- **Native:** none. JS only; ships by Update production.

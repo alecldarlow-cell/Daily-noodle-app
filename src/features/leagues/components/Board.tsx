@@ -164,11 +164,18 @@ export function Board({
   // back to the top; at the top, it starts over on All puzzles, today. The league stays.
   const scroll = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
+  // A tap has already sent the board up and nobody has dragged it since: the next tap starts
+  // over whatever the last reported position, which can lag behind (26 Dec 2026).
+  const sentUp = useRef(false);
   const onRetap = useEffectEvent(() => {
-    if (retapStep(scrollY.current) === 'top') {
+    if (!sentUp.current && retapStep(scrollY.current) === 'top') {
+      sentUp.current = true;
       scroll.current?.scrollTo({ y: 0, animated: true });
       return;
     }
+    sentUp.current = false;
+    scrollY.current = 0;
+    scroll.current?.scrollTo({ y: 0, animated: false });
     setCard(null);
     setDayOpen(false);
     setDate(today);
@@ -214,7 +221,12 @@ export function Board({
             onScroll={(e) => {
               scrollY.current = e.nativeEvent.contentOffset.y;
             }}
-            scrollEventThrottle={64}
+            onScrollBeginDrag={() => {
+              sentUp.current = false;
+            }}
+            // 16, not more: from 17 up Android drops events, the last one included, which left
+            // the board at the top but recorded as scrolled down.
+            scrollEventThrottle={16}
             style={styles.board}
             contentContainerStyle={styles.boardScroll}
             keyboardShouldPersistTaps="handled"
