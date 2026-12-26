@@ -50,6 +50,9 @@ appId: ${APP_ID}
 - runFlow:
     file: player.yaml
     env: { TYPE: tally }
+- runFlow:
+    file: player.yaml
+    env: { TYPE: tumbler }
 - tapOn: Leagues
 - waitForAnimationToEnd
 - takeScreenshot: ${SET}-leagues

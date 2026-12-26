@@ -30,6 +30,13 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appName": "Daily Noodle: Daily Puzzles",
+        "sku": "uk.co.dailynoodle.app",
+        "language": "en-GB",
+        "appleTeamId": "49AYY8C3NP"
+      }
+    }
   }
 }
