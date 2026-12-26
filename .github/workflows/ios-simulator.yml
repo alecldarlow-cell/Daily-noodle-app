@@ -159,14 +159,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir out
-          cd results
-          find . \( -name '*.png' -o -name 'summary.md' -o -name '*.log' \) ! -name xcodebuild.log -print0 |
-            xargs -0 -I{} cp --parents {} ../out/
-          cd ../out
+          python3 -m pip install -q --break-system-packages pillow==12.0.0
+          # Store shots whole; the rest as small JPEGs, or the push is too big for GitHub.
+          python3 - <<'PY'
+          import glob, os, shutil
+          from PIL import Image
+          for f in glob.glob('results/ios-results/**/*', recursive=True) + glob.glob('results/**/*', recursive=True):
+              rel = os.path.relpath(f, 'results').removeprefix('ios-results/')
+              dst = os.path.join('out', rel)
+              if not os.path.isfile(f) or os.path.exists(dst):
+                  continue
+              keep = f.endswith(('summary.md', '.log')) and os.path.basename(f) != 'xcodebuild.log'
+              if not (keep and os.path.getsize(f) < 2_000_000) and not f.endswith('.png'):
+                  continue
+              os.makedirs(os.path.dirname(dst), exist_ok=True)
+              if f.endswith('.png') and not os.path.basename(f).startswith('store-'):
+                  im = Image.open(f).convert('RGB')
+                  im.thumbnail((500, 2000))
+                  im.save(dst[:-4] + '.jpg', quality=80)
+              else:
+                  shutil.copy(f, dst)
+          PY
+          cd out
           git init -q -b ios-sim-shots
           git add -A
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -qm "iOS simulator run $SHOTS_RUN: screenshots and logs (throwaway)"
+          git config http.postBuffer 157286400
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ios-sim-shots
