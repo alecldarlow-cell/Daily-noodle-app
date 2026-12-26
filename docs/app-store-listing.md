@@ -85,15 +85,15 @@ Console's list).
 - iPhone 6.9-inch display, portrait, 1320 × 2868 px: 3 to 10 of them. App Store Connect scales
   them down for smaller iPhones. No iPad screenshots: the app is iPhone only
   (`ios.supportsTablet: false`).
-- Ready to upload, 1320 × 2868, framed like the Play set (house green, Archivo ExtraBold caption,
-  the screen as a rounded card), in order: `store/screenshots/appstore-1-today`, `-2-mini`,
-  `-3-leagues`, `-4-archive`, each `-dark.png` (to match the Play set) or `-light.png`. Captions
-  reuse the Play set's: "New puzzles, fresh every morning"; "Beat your time. Keep your
-  streak."; "Race your friends in a private league"; "Missed a day? It's in the archive".
-- They're from a fresh install on the iOS simulator (`.github/workflows/ios-simulator.yml`,
-  28 Nov 2026), so nothing is solved and there are no streaks. Richer scenes like the Play set's
-  (solve times, a streak, a league board) can be captured from TestFlight on a played phone later.
-  Raw captures come from the run's `ios-results` artifact (`store-light`, `store-dark`).
+- Ready to upload, 1320 × 2868, in order (26 Dec 2026, light mode, ten dailies, framed like the Play
+  set): `store/screenshots/appstore-1-today-light`, `-2-mini-`, `-3-tumbler-`, `-4-tally-`,
+  `-5-finish-`, `-6-leagues-`, `-7-archive-light.png`. They replace the 28 Nov set.
+- They're from a fresh install on the iOS simulator, so there are no streaks and no league board. A
+  played phone on TestFlight can give a real league board later.
+- To retake them: Actions › iOS simulator checks, `only` = `store-light,store-dark`, then
+  `python3 store/frame-appstore-shots.py <raw folder> <out folder>`. A session that can't download
+  the run's `ios-results` runs the workflow again with `shots_run` = that run's id and fetches the
+  branch `ios-sim-shots`.
 - Screenshots must show the app as it runs on iPhone: never the Play set's Android captures.
 
 ## App Privacy ("nutrition label")
