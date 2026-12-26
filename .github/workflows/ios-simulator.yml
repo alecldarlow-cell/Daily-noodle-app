@@ -20,6 +20,12 @@ on:
         description: Run only these checks (comma-separated names, e.g. screens-normal,links). Blank runs all.
         required: false
         default: ''
+      shots_run:
+        description: >-
+          Instead of testing, copy an earlier run's screenshots and logs (its run id) to the
+          throwaway branch ios-sim-shots, for a session that can't download artifacts.
+        required: false
+        default: ''
       runner:
         description: Mac to run on. Try another if GitHub has none free (the run is cancelled after 15 minutes in the queue).
         type: choice
@@ -31,11 +37,12 @@ permissions:
   actions: read
 
 concurrency:
-  group: ios-simulator-${{ github.ref }}
+  group: ios-simulator-${{ github.ref }}${{ inputs.shots_run && '-shots' || '' }}
   cancel-in-progress: true
 
 jobs:
   ios:
+    if: inputs.shots_run == ''
     runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 150
     env:
@@ -128,3 +135,38 @@ jobs:
             ios-results
             xcodebuild.log
           retention-days: 14
+
+  # Alec's OK, 26 Dec 2026: screenshots and logs only, to one throwaway branch.
+  shots:
+    if: inputs.shots_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      SHOTS_RUN: ${{ inputs.shots_run }}
+    steps:
+      - name: A run id is a number
+        run: case "$SHOTS_RUN" in *[!0-9]*) echo "shots_run must be a run id"; exit 1 ;; esac
+      - uses: actions/download-artifact@v8
+        with:
+          name: ios-results
+          run-id: ${{ inputs.shots_run }}
+          github-token: ${{ github.token }}
+          path: results
+      - name: Push them to ios-sim-shots (one commit, no history)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          cd results
+          find . \( -name '*.png' -o -name 'summary.md' -o -name '*.log' \) ! -name xcodebuild.log -print0 |
+            xargs -0 -I{} cp --parents {} ../out/
+          cd ../out
+          git init -q -b ios-sim-shots
+          git add -A
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm "iOS simulator run $SHOTS_RUN: screenshots and logs (throwaway)"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ios-sim-shots
