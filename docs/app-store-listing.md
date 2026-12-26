@@ -6,14 +6,14 @@ the App Store. Check every answer against what the app does on the day you submi
 https://dailynoodle.co.uk/privacy.html; the App Privacy answers must change whenever that page
 does. Tracker: #218.
 
+**26 Dec 2026:** Alec's Apple Developer membership is active (individual, Team ID `49AYY8C3NP`), so
+the App Store shows his own name as the seller. Copy below brought up to date: ten dailies since
+Tumbler joined on 21 Dec, and no puzzle count in the words (his 4 Dec rule).
+
 ## Before the first submission
 
-- **#188 in-app account deletion** must be in the build. Apple requires deletion to start inside
-  the app; an email request is not enough.
-- **#215 sign-in code** should be in the build and switched on, so the reviewer can sign in with
-  a code typed on the review iPhone (the review notes below assume it). The app's box is built
-  but hidden until the sign-in emails carry the code: the Supabase template step in
-  `docs/muse/supabase-sign-in-code.md`, then `"signInCode": true` in the site's `features.json`.
+- **#188 in-app account deletion** and **#215 the sign-in code** are both live (28 Nov 2026), as
+  Apple's deletion rule and the review notes below need.
 - **Sign in with Apple** is not needed: Apple asks for it only when an app offers a third-party
   or social login. Daily Noodle's sign-in is email only.
 - **Macs and Apple Vision Pro:** App Store Connect also offers iPhone apps on Apple silicon Macs
@@ -36,11 +36,37 @@ being repeated here):
 
 **Promotional text** (170 max; can change at any time without a new version):
 
-> Nine fresh puzzles every morning. Build streaks and race friends in private leagues. No adverts.
+> Fresh puzzles every morning. Build streaks and race friends in private leagues. No adverts.
 
-**Description** (4,000 max; changes need a new version): the Play full description in
-`docs/play-listing.md`, as it is. It names no other platform, which Apple doesn't allow. Check the
-puzzle count against Today before pasting.
+**Description** (4,000 max; changes need a new version). The Play description with Tumbler added and
+the count taken out:
+
+> A mini crossword, a Sudoku with a maths twist, Minesweeper played with logic, a word-groups puzzle, a geography quiz and more: short brain teasers in one free app. New every morning, in British English, with no adverts and no account needed. Each puzzle takes a few minutes, so they fit a coffee break, a commute or the wait for the kettle.
+>
+> Word games, logic puzzles, number puzzles and trivia, all in one daily habit.
+>
+> TODAY'S PUZZLES
+> • Mini – a mini crossword small enough for a coffee break.
+> • Doku – a crossword with no clues. Place every letter so each line spells a word.
+> • Sweep – Minesweeper. Find the mines with logic alone.
+> • Path – a number logic puzzle. Draw one unbroken trail from 1 to 36.
+> • Link – a word-groups puzzle. Sixteen words, four hidden groups. Watch out for the tiles that bluff.
+> • Tangle – a timed word game. Find as many words as you can before the clock runs out.
+> • Borders – a geography quiz. Name the country from its outline.
+> • Reckon – a trivia and estimation game. Guesstimate ten numbers – the closer you get, the more you score.
+> • Tally – Sudoku with a maths twist. Make every cage hit its number.
+> • Tumbler – a word puzzle on four wheels of letters. Give them a spin and close in on today's word.
+>
+> PLAY WITH FRIENDS
+> Start a private league for family, friends or colleagues and see everyone's results on a daily board, with gold, silver and bronze for the top three. Share your result with one tap. It's built for the group chat.
+>
+> KEEP YOUR STREAK
+> Every puzzle keeps its own streak, and the finish page shows your personal bests and milestones. Missed a day? Past puzzles wait in the archive.
+>
+> FREE, WITH NO ADVERTS
+> No adverts and no account needed to play. Sign in with your email if you'd like your results and streaks on every phone and on dailynoodle.co.uk.
+>
+> Sound, vibration and animations can each be switched off in Account.
 
 **Category:** Games, with Puzzle and Word as the game subcategories. Not the Kids category: the
 app isn't built for under-13s (Play's target audience is 13 and over too).
@@ -62,7 +88,7 @@ Console's list).
 - Ready to upload, 1320 × 2868, framed like the Play set (house green, Archivo ExtraBold caption,
   the screen as a rounded card), in order: `store/screenshots/appstore-1-today`, `-2-mini`,
   `-3-leagues`, `-4-archive`, each `-dark.png` (to match the Play set) or `-light.png`. Captions
-  reuse the Play set's: "Nine new puzzles, fresh every morning"; "Beat your time. Keep your
+  reuse the Play set's: "New puzzles, fresh every morning"; "Beat your time. Keep your
   streak."; "Race your friends in a private league"; "Missed a day? It's in the archive".
 - They're from a fresh install on the iOS simulator (`.github/workflows/ios-simulator.yml`,
   28 Nov 2026), so nothing is solved and there are no streaks. Richer scenes like the Play set's
