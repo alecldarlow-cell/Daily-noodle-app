@@ -26,12 +26,14 @@ export async function getJson<T = unknown>(path: string, timeoutMs = 15_000): Pr
 
 /**
  * Whether a failed load looks like the phone being offline, rather than the site answering
- * badly: fetch's own network failure (React Native's "Network request failed" TypeError) or
- * our time limit running out. A server error or a broken file is not "No connection".
+ * badly: fetch's own network failure or our time limit running out. Expo's fetch, which the
+ * app runs on, reports both as a plain Error reading "fetch failed: …" (its FetchError);
+ * React Native's own reported a TypeError, "Network request failed". A server error or a broken file is not "No connection".
  * (The phone's network status, from NetInfo, only says when to try again: shared/query, R6.)
  */
 export function isConnectionError(e: unknown): boolean {
   if (e instanceof HttpError) return false;
   if (e instanceof Error && e.name === 'AbortError') return true;
+  if (e instanceof Error && e.message.startsWith('fetch failed: ')) return true;
   return e instanceof TypeError && /network|fetch|internet|offline/i.test(e.message);
 }

@@ -1,3 +1,5 @@
+import { FetchError } from 'expo/src/winter/fetch/FetchErrors';
+
 import { HttpError, isConnectionError } from '../http';
 
 describe('GIVEN a load that failed', () => {
@@ -5,6 +7,16 @@ describe('GIVEN a load that failed', () => {
     it('THEN it counts as no connection', () => {
       expect(isConnectionError(new TypeError('Network request failed'))).toBe(true);
       expect(isConnectionError(new TypeError('Failed to fetch'))).toBe(true);
+    });
+  });
+
+  // The error the app really gets: Expo's fetch, not React Native's (iPhone run, 26 Dec 2026:
+  // a dropped connection said "Something went wrong at our end").
+  describe('WHEN Expo’s fetch could not reach the network, or was stopped at the time limit', () => {
+    it('THEN it counts as no connection', () => {
+      const native = new Error('The Internet connection appears to be offline.');
+      expect(isConnectionError(FetchError.createFromError(native))).toBe(true);
+      expect(isConnectionError(new FetchError('The operation was aborted.'))).toBe(true);
     });
   });
 

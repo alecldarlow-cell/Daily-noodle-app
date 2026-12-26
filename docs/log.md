@@ -2046,3 +2046,13 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests changed with the rule:** the points, "+5", live-ring and Reveal-wording expectations in `prism/tests` (`model`, `finishing`, `PrismScreen`). New ones cover held rings, the praise note, old points kept, and four prisms.
 - **Tests proved:** `node scripts/replay.js --type prism --all` against the site branch: 180/180 runs identical over all 45 boards (2,579 moves). The Prism suites, lint, types and format pass locally; the full suite is this PR's `check`.
 - **Native:** none. JS only; ships by Update production (Alec said deploy).
+
+## 26 Dec 2026 — iPhone: release prep and a full simulator pass (tracker #218)
+
+- **Why:** Alec's Apple Developer membership started today (Team ID `49AYY8C3NP`); he asked for the iPhone app to be created and tested ready for release.
+- **Site half of universal links:** dailynoodle#189 merged and live with the real Team ID.
+- **This PR (#333):** `docs/app-store-listing.md` brought up to date (ten dailies, no count in the copy); `eas.json` submit settings for App Store Connect (Android fingerprint unchanged); store shots take seven scenes, framed by `store/frame-appstore-shots.py`; Tumbler added to the screens pass; a choice of Mac runner (GitHub had none free for the first try); a `shots_run` input that copies a run's screenshots and logs to the throwaway branch `ios-sim-shots` (Alec's OK).
+- **Simulator run 51973517134** (iOS 26.5, main's app code): the nine app checks passed (screens in light, dark, largest text, reduced motion and small screen; Borders round in light and dark; resume; links) and light store shots. Dark store shots failed: today's list didn't load on that launch, though the site was up.
+- **Bug found from it, both platforms:** `isConnectionError` only knew React Native's fetch error (a TypeError). The app runs on Expo's fetch, which throws a plain Error, "fetch failed: …", so a phone with no connection was told "Something went wrong at our end" on Today, the Archive and a puzzle. Fixed in `src/shared/net/http.ts`; the new test uses Expo's own error class and fails on the old code. JavaScript only.
+- **Left:** dark and tinted icons (#235) still wait for the next Android store build, as they move the Android runtime.
+- **Needs Alec:** the first signed build from his PC, a real iPhone through TestFlight, and Apple's EU trader question.
