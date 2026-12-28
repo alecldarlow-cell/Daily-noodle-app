@@ -4,6 +4,8 @@ import { AppState } from 'react-native';
 
 import { createCachedStorage, type CachedStorage } from '@/shared/storage';
 
+import { roundOf } from '@/shared/played/rounds';
+
 import { useDokuGame } from '../doku/hooks/useDokuGame';
 import type { Move as DokuMove } from '../doku/model';
 import { clone as cloneDoku, doku97, file97, openSquares } from '../doku/tests/fixtures';
@@ -290,6 +292,43 @@ describe.each(cases)('GIVEN a $type round', (c) => {
     });
   });
 });
+
+describe.each(cases.filter((c) => c.type !== 'sweep'))(
+  'GIVEN a $type opened with Play and no move made',
+  (c) => {
+    describe('WHEN it is left after 20 seconds and opened again', () => {
+      it('THEN the clock carries on from 20 seconds, with Continue on its card', async () => {
+        const first = await open(c);
+        await act(async () => first.g().play());
+        await wait(20_000);
+        await first.unmount();
+        const id = c.file.data.id;
+        const kept = JSON.parse(store.getItem(roundsKey(c.type))!) as unknown;
+        expect(roundOf(c.type, id, null, null, kept)).toEqual({ time: '0:20' });
+
+        const again = await open(c);
+        expect(again.g().phase).toBe('play');
+        expect(again.g().clock).toMatch(/0:20$/);
+        await wait(2000);
+        expect(again.g().clock).toMatch(/0:22$/);
+        // A round resumed with no moves still plays to its finish, and clears.
+        await playMoves(again.g, c.finish(again.g));
+        expect(again.g().info).toBeTruthy();
+        expect(readRounds(store, c.type)).toEqual({});
+      });
+    });
+
+    describe('WHEN only its start card was opened', () => {
+      it('THEN nothing is kept', async () => {
+        const { g, unmount } = await open(c);
+        await wait(5000);
+        expect(g().phase).toBe('start');
+        await unmount();
+        expect(readRounds(store, c.type)).toEqual({});
+      });
+    });
+  },
+);
 
 describe('GIVEN a kept round read back', () => {
   const isAny = (x: unknown): x is unknown => x !== undefined;

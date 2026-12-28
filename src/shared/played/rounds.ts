@@ -22,7 +22,8 @@ export const progressKey = (type: ProgressType) => `noodle-app-progress-${type}`
 /**
  * `noodle-app-rounds-mini` and so on (22 Nov 2026): every part-played puzzle's round of the
  * type, `{id: round}`, so starting another puzzle never replaces one. The slot above still
- * holds the latest, as before.
+ * holds the latest, as before. A round with no moves yet is a round: Mini, Doku and Path are
+ * kept from Play (28 Dec 2026), so their clock can't be started again by leaving.
  */
 export const roundsKey = (type: ProgressType) => `noodle-app-rounds-${type}`;
 
@@ -61,7 +62,7 @@ export function roundOf(
   if (obj(site) && obj(site.done) && site.done[id]) return null; // finished
   if (isProgressType(type)) {
     const own = obj(rounds) && obj(rounds[id]) ? rounds[id] : slot;
-    if (!obj(own) || own.id !== id || !Array.isArray(own.moves) || !own.moves.length) return null;
+    if (!obj(own) || own.id !== id || !Array.isArray(own.moves)) return null;
     const secs = typeof own.secs === 'number' && Number.isFinite(own.secs) ? own.secs : NaN;
     const time = clock(Math.floor(secs));
     return time ? { time } : {};

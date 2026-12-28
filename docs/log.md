@@ -2080,3 +2080,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **What:** `useMiniGame` starts the clock on Play, with the site's engine (dailynoodle, branch `mini-clock-on-play`). How to play now says "The clock starts when you tap Play." The replay's native side counts from Play. Saves, keys and ids are unchanged.
 - **Tests changed with the rule:** the screen test that expected the clock to wait for the first letter, and the rule line's wording. New: a minute reading the clues counts.
 - **Native:** none. JS only; ships by Update production.
+
+## 28 Dec 2026 — Mini, Doku and Path keep their clock from Play (Alec: "Do it for the app")
+
+- **Why:** a player could tap Play, read the board, leave without a move and come back to a fresh clock.
+- **What:** `useKeepRound` writes the round as soon as it is live, moves or not, and `resumeRound` and `roundOf` accept a round with no moves. It reopens on its board at its time, and its card says Continue. Time away still doesn't count. Same keys and shape; an older build reads a round with no moves as none. Sweep is unchanged: its clock starts with the first dig, which is a move.
+- **Tests:** for each type, left at 20 seconds with no move, it carries on from 20 and plays to its finish; opening only the start card keeps nothing. Changed with the rule: `rounds.test.ts` expected a round with no moves to be no round.
+- **Left:** the website keeps no unfinished round for Mini, Doku, Path or Sweep, so a reload there restarts the clock. Alec chose the app only for now.
+- **Native:** none. JS only; ships by Update production.
