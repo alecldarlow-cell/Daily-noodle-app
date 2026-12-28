@@ -12,9 +12,9 @@ describe('GIVEN a puzzle’s rule line', () => {
   it('THEN each type says what its page says', () => {
     expect(
       ruleFor('mini', { clues: Object.fromEntries('abcdefghij'.split('').map((k) => [k, k])) }),
-    ).toBe('Ten clues, across and down. The clock starts with your first letter.');
+    ).toBe('Ten clues, across and down. The clock starts when you tap Play.');
     expect(ruleFor('mini', {})).toBe(
-      'Ten clues, across and down. The clock starts with your first letter.',
+      'Ten clues, across and down. The clock starts when you tap Play.',
     );
     expect(
       ruleFor('mini', { clues: Object.fromEntries([...Array(20)].map((_, i) => [i, i])) }),
@@ -51,7 +51,7 @@ describe('GIVEN the start card', () => {
       type="mini"
       n={105}
       date="2026-10-24"
-      rule="Ten clues, across and down. The clock starts with your first letter."
+      rule="Ten clues, across and down. The clock starts when you tap Play."
       stats={{ streak, best: 6, played: 12 }}
       onPlay={onPlay}
       onBack={onBack}

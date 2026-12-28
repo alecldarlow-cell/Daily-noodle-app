@@ -56,7 +56,7 @@ export interface MiniState {
   sel: { r: number; c: number; dir: Dir };
   /** The word the clue bar shows: the page repaints it only when the cursor has a word. */
   last: Slot | undefined;
-  /** The clock is running (the engine's `started`): set by the first letter, delete or reveal. */
+  /** Set by the first letter, delete or reveal. The clock itself starts on Play (useMiniGame). */
   started: boolean;
   solved: boolean;
   /** The engine's own counts, for the finish sheet's one line. */

@@ -50,9 +50,8 @@ interface Deps {
 
 /**
  * One Mini being played: the model's state, the clock, the start card, and the finish.
- * The clock ticks once a second from the first letter, delete or reveal, as the page's
- * does (Play only shows the board; the start card says "The clock starts with your
- * first letter"). On the solve the result is saved (first result kept), the streak
+ * The clock starts on Play, as the page's does (28 Dec 2026, Alec: waiting for the first
+ * letter let players read every clue untimed), and ticks once a second. On the solve the result is saved (first result kept), the streak
  * bumped, and the finish announced on the results bus with the tracker's detail. A
  * puzzle already finished opens on its finish sheet with the original time and never
  * announces again. A round left unfinished is kept (progress.ts) and opens again on its
@@ -83,10 +82,11 @@ export function useMiniGame(file: PuzzleFile<MiniData>, deps: Deps = {}) {
   );
   const [phase, setPhase] = useState<Phase>(opened ? 'finished' : resumed ? 'play' : 'start');
   const [info, setInfo] = useState<FinishInfo | null>(opened?.info ?? null);
+  const [begun, setBegun] = useState(!!resumed);
   useHapticDiff(state, miniFeel);
 
   // Ticks once a second while in play; time with the app away never counts.
-  const { secs, read } = usePuzzleClock(state.started && !state.solved, {
+  const { secs, read } = usePuzzleClock(begun && !state.solved, {
     now,
     initial: resumed?.secs,
   });
@@ -96,7 +96,7 @@ export function useMiniGame(file: PuzzleFile<MiniData>, deps: Deps = {}) {
     id,
     moves,
     read,
-    live: !opened && state.started && !state.solved,
+    live: !opened && begun && !state.solved,
     done: !!info,
     state,
   });
@@ -125,6 +125,7 @@ export function useMiniGame(file: PuzzleFile<MiniData>, deps: Deps = {}) {
   const start = usePuzzleVisit(file.path, 'mini', !!opened || !!resumed);
   const play = useCallback(() => {
     start();
+    setBegun(true);
     setPhase('play');
   }, [start]);
 

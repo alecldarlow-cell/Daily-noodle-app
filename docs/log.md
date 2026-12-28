@@ -2073,3 +2073,10 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests changed with the rule:** the screen test that expected the clock to wait for the first tile now expects it to run from Play; the oracle test adds that a minute's study counts.
 - **Left:** a round left before any move isn't kept, so reopening it starts a new clock (the same on Path).
 - **Native:** none. JS only; ships by Update production (Alec asked for the over-the-air update).
+
+## 28 Dec 2026 — Mini: the clock starts on Play too (Alec: "Should start on open then")
+
+- **Why:** every Mini clue could be read before the clock started, the same unfair advantage as Doku's.
+- **What:** `useMiniGame` starts the clock on Play, with the site's engine (dailynoodle, branch `mini-clock-on-play`). How to play now says "The clock starts when you tap Play." The replay's native side counts from Play. Saves, keys and ids are unchanged.
+- **Tests changed with the rule:** the screen test that expected the clock to wait for the first letter, and the rule line's wording. New: a minute reading the clues counts.
+- **Native:** none. JS only; ships by Update production.

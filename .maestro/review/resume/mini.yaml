@@ -13,7 +13,7 @@ appId: ${APP_ID}
     visible:
       id: mini-board
     timeout: 10000
-# The clock starts with the first letter. A second letter ten seconds later keeps the time.
+# The clock starts on Play. A second letter ten seconds later keeps the time.
 - tapOn:
     id: key-A
 - extendedWaitUntil:
