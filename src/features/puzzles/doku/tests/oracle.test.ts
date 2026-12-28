@@ -64,7 +64,8 @@ describe('GIVEN the native half of the replay', () => {
     it('THEN the load rebuilds the streak from the results, and the solve takes it on', () => {
       const date = '2026-10-18';
       const sc = scenario(doku97, 'seed', date);
-      const sim = simulate(doku97, sc, Date.parse(`${date}T08:16:00Z`), date);
+      const t0 = Date.parse(`${date}T08:16:00Z`);
+      const sim = simulate(doku97, sc, t0, t0, date);
       expect(sim.opened).toMatchObject({ last: '2026-10-17', streak: 3, best: 3, seeded: 1 });
       expect(sim.final.streak).toMatchObject({ last: date, streak: 4, best: 4, seeded: 1 });
       expect(sim.final.kick).toBe('Doku 97');
@@ -83,7 +84,8 @@ describe('GIVEN the native half of the replay', () => {
     it('THEN the streak is seeded from today’s own result, as the page does', () => {
       const date = '2026-10-18';
       const sc = scenario(doku97, 'solve', date);
-      const sim = simulate(doku97, sc, Date.parse(`${date}T08:16:00Z`), date);
+      const t0 = Date.parse(`${date}T08:16:00Z`);
+      const sim = simulate(doku97, sc, t0, t0, date);
       expect(sim.opened).toBeNull();
       expect(sim.final.streak).toEqual({
         last: date,
@@ -97,10 +99,18 @@ describe('GIVEN the native half of the replay', () => {
     });
   });
 
+  it('THEN time spent studying the board after Play counts', () => {
+    const date = '2026-10-18';
+    const sc = scenario(doku97, 'solve', date);
+    const t0 = Date.parse(`${date}T08:16:00Z`);
+    const secs = (playAt: number) => simulate(doku97, sc, playAt, t0, date).final.end.secs;
+    expect(secs(t0 - 60_000)).toBe((secs(t0) as number) + 60);
+  });
+
   it('THEN a list that never solves is an error', () => {
     const sc = scenario(doku97, 'solve', '2026-10-18');
-    expect(() => simulate(doku97, { ...sc, steps: sc.steps.slice(0, 2) }, 0, '2026-10-18')).toThrow(
-      /never solved/,
-    );
+    expect(() =>
+      simulate(doku97, { ...sc, steps: sc.steps.slice(0, 2) }, 0, 0, '2026-10-18'),
+    ).toThrow(/never solved/);
   });
 });

@@ -2065,3 +2065,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** `retap.test.tsx` adds a missing last report, a drag after going up, and the throttle; the first and last fail on the old code.
 - **Not proved on a device:** leagues are off in the emulator checks.
 - **Native:** none. JS only; ships by Update production.
+
+## 28 Dec 2026 — Doku: the clock starts on Play (Alec: waiting for the first move is an unfair advantage)
+
+- **Why:** Doku's clock waited for the first tile, so a player could study or solve the board untimed.
+- **What:** `useDokuGame` starts the clock on Play, as Path does and as the site's engine now does (dailynoodle, branch `doku-clock-on-play`; SITE.md › Players). The replay's native side counts from Play too. Saves, keys and ids are unchanged, and a round already part-played resumes at its kept time.
+- **Tests changed with the rule:** the screen test that expected the clock to wait for the first tile now expects it to run from Play; the oracle test adds that a minute's study counts.
+- **Left:** a round left before any move isn't kept, so reopening it starts a new clock (the same on Path).
+- **Native:** none. JS only; ships by Update production (Alec asked for the over-the-air update).

@@ -115,7 +115,7 @@ describe('GIVEN a new Doku', () => {
   });
 
   describe('WHEN a tile is chosen and a square tapped', () => {
-    it('THEN the tile goes down, the clock starts and the cursor moves to the next empty square', () => {
+    it('THEN the tile goes down, the round is under way and the cursor moves to the next empty square', () => {
       let s = play(init(doku97), { t: 'tile', id: 't0' });
       expect(s.selTile).toBe('t0');
       expect(s.started).toBe(false);
@@ -215,7 +215,7 @@ describe('GIVEN a new Doku', () => {
   });
 
   describe('WHEN delete is pressed', () => {
-    it('THEN on an empty square at the start it does nothing but start the clock', () => {
+    it('THEN on an empty square at the start it does nothing but mark the round under way', () => {
       const s = play(init(doku97), { t: 'cell', r: 0, c: 2 }, { t: 'del' });
       expect(s.started).toBe(true);
       expect(bankTiles(s)).toHaveLength(12);

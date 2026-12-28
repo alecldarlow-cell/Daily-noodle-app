@@ -222,7 +222,7 @@ async function tablesMatch(H, browser, pg) {
 async function replayOne(H, drive, browser, pg, variant) {
   const sc = scenario(pg.data, variant, pg.date);
   const t = startAt(sc, pg.date, LOAD_MS + PLAY_MS);
-  const native = simulate(pg.data, sc, t + LOAD_MS + PLAY_MS, pg.date);
+  const native = simulate(pg.data, sc, t + LOAD_MS, t + LOAD_MS + PLAY_MS, pg.date);
   const diffs = [];
   const { ctx, p } = await newPage(H, browser, sc.seed, t);
   try {

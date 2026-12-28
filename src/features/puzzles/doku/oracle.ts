@@ -7,7 +7,7 @@
  * a tap on an empty square), as on a phone.
  *
  * - solve: tile, then square, for every open square in turn (the spec's primary path).
- * - typed: tap a square and type; delete on an empty square (which starts the clock), a
+ * - typed: tap a square and type; delete on an empty square, a
  *   wrong tile typed and deleted back, a letter the bank doesn't hold, the space bar, a
  *   long pause; crosses London midnight.
  * - fullwrong: a full grid with two letters swapped (tools/tests/run.js doku:full-wrong),
