@@ -203,21 +203,25 @@ describe('GIVEN the bank as the keyboard (the phone’s keyboard covered it)', (
     expect(tiles()).toHaveLength(11);
   });
 
-  it('THEN the clock waits for the first tile, then ticks each second', async () => {
+  it('THEN the clock waits on the start card, starts on Play before any tile, and a tile doesn’t restart it', async () => {
     jest.useFakeTimers();
     try {
       await renderWithProviders(<DokuScreen file={file97} />);
+      await act(async () => {
+        jest.advanceTimersByTime(60_000);
+      });
       await play();
-      await fireEvent.press(tileFor('T'));
+      expect(screen.getByText('0:00')).toBeOnTheScreen();
       await act(async () => {
         jest.advanceTimersByTime(5000);
       });
-      expect(screen.getByText('0:00')).toBeOnTheScreen();
+      expect(screen.getByText('0:05')).toBeOnTheScreen();
+      await fireEvent.press(tileFor('T'));
       await press('cell-0-2');
       await act(async () => {
         jest.advanceTimersByTime(3000);
       });
-      expect(screen.getByText('0:03')).toBeOnTheScreen();
+      expect(screen.getByText('0:08')).toBeOnTheScreen();
     } finally {
       jest.useRealTimers();
     }

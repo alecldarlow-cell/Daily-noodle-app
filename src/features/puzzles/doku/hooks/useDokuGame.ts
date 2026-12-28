@@ -48,9 +48,9 @@ interface Deps {
 /**
  * One Doku being played: the model's state, the clock, the start card, and the finish.
  * Opening it seeds Doku's own streak from its results if it has none yet, as the
- * page's load does, so the start card shows the rebuilt run. The clock ticks once a
- * second from the first tile placed or the first delete, as the page's does (Play
- * only shows the board). On the solve the result is saved (first result kept), the
+ * page's load does, so the start card shows the rebuilt run. The clock starts
+ * on Play, as the page's does (28 Dec 2026, Alec: waiting for the first tile let players
+ * solve it untimed), and ticks once a second. On the solve the result is saved (first result kept), the
  * streak bumped, and the finish announced on the results bus with the tracker's
  * detail. A puzzle already finished opens on its finish sheet with the original time
  * and never announces again. A round left unfinished is kept (progress.ts) and opens
@@ -87,10 +87,11 @@ export function useDokuGame(file: PuzzleFile<DokuData>, deps: Deps = {}) {
   );
   const [phase, setPhase] = useState<Phase>(opened ? 'finished' : resumed ? 'play' : 'start');
   const [info, setInfo] = useState<FinishInfo | null>(opened?.info ?? null);
+  const [begun, setBegun] = useState(!!resumed);
   useHapticDiff(state, dokuFeel);
 
   // Ticks once a second while in play; time with the app away never counts.
-  const { secs, read } = usePuzzleClock(state.started && !state.solved, {
+  const { secs, read } = usePuzzleClock(begun && !state.solved, {
     now,
     initial: resumed?.secs,
   });
@@ -100,7 +101,7 @@ export function useDokuGame(file: PuzzleFile<DokuData>, deps: Deps = {}) {
     id,
     moves,
     read,
-    live: !opened && state.started && !state.solved,
+    live: !opened && begun && !state.solved,
     done: !!info,
     state,
   });
@@ -139,6 +140,7 @@ export function useDokuGame(file: PuzzleFile<DokuData>, deps: Deps = {}) {
   const start = usePuzzleVisit(file.path, 'doku', !!opened || !!resumed);
   const play = useCallback(() => {
     start();
+    setBegun(true);
     setPhase('play');
   }, [start]);
   const clock = timerText(opened ? opened.secs : secs);

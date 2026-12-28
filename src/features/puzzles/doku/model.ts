@@ -78,6 +78,7 @@ export interface DokuState {
   sel: Sel;
   /** The cursor as last painted. */
   view: Sel;
+  /** A letter has been placed or deleted. The clock itself starts on Play (useDokuGame). */
   started: boolean;
   solved: boolean;
   /** The Hints switch: green words. On at load. */
@@ -704,7 +705,7 @@ export function status(s: DokuState): DokuStatus {
 /**
  * The finish: the record the web saves, the outcome dn-track.js reports, and the rest
  * of the `dn:puzzle_end` detail. `clockSecs` is the clock as shown (whole seconds since
- * the first tile went down); the tracker reads the time back from the result box, so
+ * Play); the tracker reads the time back from the result box, so
  * `secs` is the same number.
  */
 export function finish(
