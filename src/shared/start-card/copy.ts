@@ -39,7 +39,7 @@ export function ruleFor(type: GridStreakType, data: RuleData): string {
   const mines = (data.mines || []).length;
   switch (type) {
     case 'mini':
-      return `${cap(W[nClues] || String(nClues))} clues, across and down. The clock starts with your first letter.`;
+      return `${cap(W[nClues] || String(nClues))} clues, across and down. The clock starts when you tap Play.`;
     case 'doku':
       return `Place the ${W[tiles] || tiles} letter tiles so every word across and down is real.`;
     case 'sweep':

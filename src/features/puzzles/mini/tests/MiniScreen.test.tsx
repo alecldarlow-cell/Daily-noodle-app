@@ -69,11 +69,11 @@ describe('GIVEN a Mini not yet played', () => {
         ),
       ).toBeOnTheScreen();
       expect(
-        screen.queryByText('Ten clues, across and down. The clock starts with your first letter.'),
+        screen.queryByText('Ten clues, across and down. The clock starts when you tap Play.'),
       ).toBeNull();
       await fireEvent.press(screen.getByText('How to play'));
       expect(
-        screen.getByText('Ten clues, across and down. The clock starts with your first letter.'),
+        screen.getByText('Ten clues, across and down. The clock starts when you tap Play.'),
       ).toBeOnTheScreen();
       await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
       expect(screen.getByTestId('mini-board')).toBeOnTheScreen();
@@ -162,19 +162,19 @@ describe('GIVEN a Mini already finished on this phone', () => {
 describe('GIVEN the board in play', () => {
   afterEach(() => jest.useRealTimers());
 
-  it('THEN the clock waits for the first letter, then ticks each second', async () => {
+  it('THEN the clock starts on Play, before any letter, and a letter doesn’t restart it', async () => {
     jest.useFakeTimers();
     await renderWithProviders(<MiniScreen file={file105} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
     await act(async () => {
       jest.advanceTimersByTime(5000);
     });
-    expect(screen.getByText('0:00')).toBeOnTheScreen();
+    expect(screen.getByText('0:05')).toBeOnTheScreen();
     await press('key-M');
     await act(async () => {
       jest.advanceTimersByTime(3000);
     });
-    expect(screen.getByText('0:03')).toBeOnTheScreen();
+    expect(screen.getByText('0:08')).toBeOnTheScreen();
   });
 
   it('THEN the clue bar, arrows, delete and every Help option work, Help closing after each', async () => {

@@ -2,8 +2,8 @@
  * The native half of the differential replay: plays a scenario's moves through the
  * model on a fake clock, as the screen does on a real one, and reports the board after
  * every move and the finish in the same shape `scripts/replay.js` reads from the web
- * page. The clock follows the page's: a one-second tick from the first letter, delete
- * or reveal, stopped by the solve.
+ * page. The clock follows the page's: a one-second tick from Play, stopped by
+ * the solve.
  */
 import { createSaveStore, dnNum, type KV } from '@noodle/core';
 
@@ -88,14 +88,19 @@ const stats = (f: FinishInfo) => [String(f.streak), String(f.best), String(f.pla
 const line = (n: number) => streakLine([{ value: n, label: 'day streak' }], 'Mini');
 
 /**
- * Play `sc` from instant `t0` (the moment of the first move). `date` is the page's
- * dn:date, which the finish sheet's kicker names.
+ * Play `sc` from instant `t0` (the moment of the first move), Play pressed at `playAt`.
+ * `date` is the page's dn:date, which the finish sheet's kicker names.
  */
-export function simulate(data: MiniData, sc: Scenario, t0: number, date: string): Simulation {
+export function simulate(
+  data: MiniData,
+  sc: Scenario,
+  playAt: number,
+  t0: number,
+  date: string,
+): Simulation {
   const kv = memoryKV(sc.seed);
   let state = init(data);
   let now = t0;
-  let startAt: number | null = null;
   let solveAt: number | null = null;
   let solvedClock = 0;
   const barText = () => {
@@ -106,17 +111,12 @@ export function simulate(data: MiniData, sc: Scenario, t0: number, date: string)
   for (const step of sc.steps) {
     const before = state;
     state = apply(state, step.move);
-    if (state.started && startAt === null) startAt = now;
     if (state.solved && !before.solved) {
       solveAt = now;
-      solvedClock = Math.floor((now - (startAt ?? now)) / 1000);
+      solvedClock = Math.floor((now - playAt) / 1000);
     }
     now += step.ms;
-    const clock = state.solved
-      ? solvedClock
-      : startAt === null
-        ? 0
-        : Math.floor((now - startAt) / 1000);
+    const clock = state.solved ? solvedClock : Math.floor((now - playAt) / 1000);
     snaps.push(snapshot(state, barText(), clock));
   }
   if (solveAt === null) throw new Error(`simulate: ${sc.variant} never solved ${data.id}`);

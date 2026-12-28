@@ -30,9 +30,9 @@ describe('GIVEN the oracle', () => {
 describe('GIVEN a scenario simulated on a fake clock', () => {
   describe('WHEN the puzzle is solved square by square from a fresh save', () => {
     const sc = scenario(mini105, 'solve', '2026-10-24');
-    const sim = simulate(mini105, sc, T0, '2026-10-24');
+    const sim = simulate(mini105, sc, T0, T0, '2026-10-24');
 
-    it('THEN the board matches move by move and the clock ran from the first letter', () => {
+    it('THEN the board matches move by move and the clock ran from Play', () => {
       expect(sim.snaps).toHaveLength(sc.steps.length);
       expect(sim.snaps[0]!.timer).toBe('00:00'); // a tap, no letter yet
       expect(sim.snaps.at(-1)!.win).toBe(true);
@@ -73,7 +73,7 @@ describe('GIVEN a scenario simulated on a fake clock', () => {
       const sc = scenario(mini105, 'words', '2026-10-24');
       const t = startAt(sc, '2026-10-24', 1700);
       expect(new Date(t).toISOString() < '2026-10-24T23:00:00.000Z').toBe(true); // BST: midnight is 23:00Z
-      const sim = simulate(mini105, sc, t + 1700, '2026-10-24');
+      const sim = simulate(mini105, sc, t + 1700, t + 1700, '2026-10-24');
       const save = sim.final.save as { done: Record<string, { d: string }> };
       expect(save.done['DP·MINI·0105']!.d).toBe('2026-10-25');
       expect(Object.keys(save.done)).toHaveLength(2);
@@ -85,7 +85,13 @@ describe('GIVEN a scenario simulated on a fake clock', () => {
 
   describe('WHEN an old streak without the London mark has a day’s gap', () => {
     it('THEN the grace day carries it on', () => {
-      const sim = simulate(mini105, scenario(mini105, 'reveal', '2026-10-24'), T0, '2026-10-24');
+      const sim = simulate(
+        mini105,
+        scenario(mini105, 'reveal', '2026-10-24'),
+        T0,
+        T0,
+        '2026-10-24',
+      );
       expect(sim.final.streak).toMatchObject({ streak: 3, tz: 'L' });
       expect(sim.final.end).toMatchObject({ reveals: 1, checks: 1 });
     });
@@ -93,9 +99,24 @@ describe('GIVEN a scenario simulated on a fake clock', () => {
 
   describe('WHEN the streak had lapsed', () => {
     it('THEN it starts again at one and keeps the best', () => {
-      const sim = simulate(mini105, scenario(mini105, 'checks', '2026-10-24'), T0, '2026-10-24');
+      const sim = simulate(
+        mini105,
+        scenario(mini105, 'checks', '2026-10-24'),
+        T0,
+        T0,
+        '2026-10-24',
+      );
       expect(sim.final.streak).toMatchObject({ streak: 1, best: 9 });
       expect(sim.final.share).not.toMatch(/🔥/);
     });
+  });
+});
+
+describe('GIVEN a player who reads the clues for a minute after Play', () => {
+  it('THEN that minute counts', () => {
+    const sc = scenario(mini105, 'reveal', '2026-10-24');
+    const secs = (playAt: number) =>
+      Number(simulate(mini105, sc, playAt, T0, '2026-10-24').final.end.secs);
+    expect(secs(T0 - 60_000)).toBe(secs(T0) + 60);
   });
 });

@@ -28,7 +28,7 @@ const card = () => (
     type="mini"
     n={105}
     date="2026-10-24"
-    rule="Ten clues, across and down. The clock starts with your first letter."
+    rule="Ten clues, across and down. The clock starts when you tap Play."
     stats={{ streak: 4, best: 6, played: 12 }}
     onPlay={jest.fn()}
     onBack={jest.fn()}
