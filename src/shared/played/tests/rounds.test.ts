@@ -35,10 +35,14 @@ describe('GIVEN a grid type’s progress slot', () => {
       expect(roundOf('sweep', 'A', null, slot('A', 'x'))).toEqual({});
     });
   });
-  describe('WHEN it holds another puzzle, no moves, or nothing', () => {
+  describe('WHEN it holds this puzzle from Play, with no move made yet (28 Dec 2026)', () => {
+    it('THEN the card has a round with its clock', () => {
+      expect(roundOf('mini', 'A', null, slot('A', 5, []))).toEqual({ time: '0:05' });
+    });
+  });
+  describe('WHEN it holds another puzzle, or nothing', () => {
     it('THEN this card has no round', () => {
       expect(roundOf('mini', 'A', null, slot('B'))).toBeNull();
-      expect(roundOf('mini', 'A', null, slot('A', 5, []))).toBeNull();
       expect(roundOf('mini', 'A', null, null)).toBeNull();
       expect(roundOf('mini', 'A', null, '')).toBeNull();
     });

@@ -14,6 +14,9 @@
  * newest ten, each stamped `at`. The old one-per-type slot (`noodle-app-progress-<type>`)
  * still holds the latest round, so an older build resumes it; a puzzle reads its own round
  * first, then the slot if it is that puzzle's. The finish clears the puzzle's round.
+ *
+ * Mini, Doku and Path are kept from Play, before any move (28 Dec 2026, Alec): a player who
+ * read the board and left used to come back to a fresh clock.
  */
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
@@ -135,7 +138,7 @@ export function resumeRound<S, E>(
   isEntry: (x: unknown) => x is E,
 ): { state: S; secs: number; moves: E[] } | null {
   const p = readProgress(store, type, id, isEntry);
-  if (!p || p.moves.length === 0) return null;
+  if (!p) return null;
   try {
     return { state: p.moves.reduce(step, start), secs: p.secs, moves: p.moves };
   } catch {
@@ -170,7 +173,7 @@ interface Keep<E> {
   moves: { current: E[] };
   /** The clock's exact seconds now. */
   read: () => number;
-  /** A round worth keeping is on the board: started, not finished, not a replay. */
+  /** A round worth keeping is on the board: its clock started, not finished, not a replay. */
   live: boolean;
   /** The round is over (a result was saved): the slot is cleared. */
   done: boolean;
@@ -179,7 +182,7 @@ interface Keep<E> {
 }
 
 /**
- * Keeps the round as it is played: after each move, when the app goes to the background
+ * Keeps the round as it is played: when it goes live (Play, or Sweep's first dig), after each move, when the app goes to the background
  * (where Android may close it), and when the screen is left. Clears it at the finish.
  */
 export function useKeepRound<E>({ store, type, id, moves, read, live, done, state }: Keep<E>) {
@@ -191,7 +194,7 @@ export function useKeepRound<E>({ store, type, id, moves, read, live, done, stat
   const write = useRef(() => {});
   useEffect(() => {
     write.current = () => {
-      if (!latest.current.live || moves.current.length === 0) return;
+      if (!latest.current.live) return;
       const p: Progress<E> = { v: 1, id, secs: latest.current.read(), moves: moves.current };
       keepProgress(store, type, p, Date.now());
     };
