@@ -2105,3 +2105,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests proved:** one per board, all failing on the old code; `npm run check` green (2,501 tests). New simulator check `letter-i` (`.maestro/review/letter-i.yaml`), its screenshots read by eye: on the 26 Dec build (run 53182418969) the I's are missing on Doku and Mini; with the fix (run 53192504226) they all show.
 - **Left:** Cryptic is covered by its unit test only, not on a simulator. The branch `check/ios-letter-i-before` was only for the "before" run and can go (Delete branches, "also").
 - **Native:** none. JS only; ships by Update production.
+
+## 1 Jan 2027 — iPhone: swiping across a puzzle no longer leaves it (Alec: players going back by accident, Tangle most)
+
+- **Why:** two TestFlight reports on 27 Dec, and players telling Alec. From iOS 26 a swipe right anywhere on a screen goes back, and the puzzle screens never turned it off.
+- **What:** `NativePlay.tsx` sets `gestureEnabled: false` once a puzzle is in its player, the left edge included (PR https://github.com/alecldarlow-cell/daily-noodle-app/pull/341). Every start card, board and finish sheet has its own way back. The loading, no-connection and web-page screens keep the swipe, as they may have no other way out on an iPhone. Any new player needs its own back on every page.
+- **Tests proved:** the new unit test in `doku/tests/NativePlay.test.tsx` fails on the old code; `npm run check`'s tests pass (2,503). New simulator checks `swipe-tangle`, `swipe-reckon`, `swipe-doku`: on the old app all three land on Today after one swipe (run 53196559977); with the fix all three stay (run 53196562324), and on Tangle and Doku the back arrow then leaves.
+- **Left:** the leftover branch `check/ios-letter-i-before` was used for the "before" run and can go.
+- **Native:** none. JS only; ships by Update production.
