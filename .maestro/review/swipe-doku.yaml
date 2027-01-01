@@ -1,0 +1,46 @@
+# A swipe right on a puzzle never leaves it (1 Jan 2027). From iOS 26 a swipe right anywhere on
+# a screen goes back, so players dragging on a board lost their place. The page's own back
+# arrow still leaves.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: ../welcome-skip.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: today-doku
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: today-doku
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: doku-board
+    timeout: 15000
+# From the middle, then from the very edge.
+- swipe:
+    start: 30%, 30%
+    end: 95%, 30%
+    duration: 250
+- waitForAnimationToEnd
+- assertVisible:
+    id: doku-board
+- swipe:
+    start: 0%, 30%
+    end: 90%, 30%
+    duration: 250
+- waitForAnimationToEnd
+- assertVisible:
+    id: doku-board
+- tapOn: 'Back to Puzzles'
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 10000
