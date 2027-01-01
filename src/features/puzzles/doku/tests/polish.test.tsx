@@ -121,3 +121,25 @@ describe('GIVEN a Doku in play, in the shared control strip (#241)', () => {
     expect(screen.queryByTestId('doku-strip-action')).toBeNull();
   });
 });
+
+// On iPhone an empty <Text> is measured with a stand-in "I" and stored with no width, so a real
+// "I" drew nothing (an iPhone player, 1 Jan 2027; react-native #58798).
+describe('GIVEN an open square on the Doku board', () => {
+  describe('WHEN it is empty, filled, then emptied', () => {
+    it('THEN it holds a text only while it has a letter, never an empty one', async () => {
+      await renderWithProviders(<DokuScreen file={file97} />);
+      await play();
+      const empty = () => screen.queryAllByText('');
+      expect(empty()).toHaveLength(0);
+      const square = screen.getAllByRole('button', { name: /, empty$/ })[0]!;
+      const id = square.props.testID as string;
+      const ch = file97.data.bank[0]!.toUpperCase();
+      await fireEvent.press(tileFor(ch));
+      await fireEvent.press(screen.getByTestId(id));
+      expect(within(screen.getByTestId(id)).getByText(ch)).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId(id));
+      expect(within(screen.getByTestId(id)).queryByText(ch)).toBeNull();
+      expect(empty()).toHaveLength(0);
+    });
+  });
+});

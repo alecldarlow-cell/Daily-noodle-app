@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { AppState } from 'react-native';
 
@@ -189,5 +189,21 @@ describe('GIVEN a Cryptic already solved', () => {
     expect(screen.getByTestId('lab-hero')).toHaveTextContent('1:05');
     expect(screen.getByTestId('lab-note')).toHaveTextContent('No hints.');
     expect(visits.map((v) => v.ev)).toEqual(['open']);
+  });
+});
+
+// On iPhone an empty <Text> is measured with a stand-in "I" and stored with no width, so a real
+// "I" drew nothing (1 Jan 2027; react-native #58798).
+describe('GIVEN the Cryptic’s squares still empty', () => {
+  describe('WHEN an I is typed', () => {
+    it('THEN its square shows the I, and no square holds an empty text', async () => {
+      await renderWithProviders(<CrypticScreen file={file} />);
+      await fireEvent.press(screen.getByText('Play'));
+      const emptyIn = () => within(screen.getByTestId('cryptic-grid')).queryAllByText('');
+      expect(emptyIn()).toHaveLength(0);
+      await press('key-I');
+      expect(within(screen.getByTestId('cryptic-sq-0')).getByText('I')).toBeOnTheScreen();
+      expect(emptyIn()).toHaveLength(0);
+    });
   });
 });
