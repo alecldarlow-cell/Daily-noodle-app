@@ -173,7 +173,12 @@ export function CrypticCard({ state, width, onSelect }: BoardProps) {
                   1
                 </Text>
               ) : null}
-              <Text style={[styles.sqText, { color: fg, fontSize: side * 0.48 }]}>{ch}</Text>
+              {/* Nothing at all while the square is empty: on iPhone an empty Text is measured with a
+                        stand-in "I", and a real "I" then reuses its zero width and never shows
+                        (react-native #58798). */}
+              {ch ? (
+                <Text style={[styles.sqText, { color: fg, fontSize: side * 0.48 }]}>{ch}</Text>
+              ) : null}
             </Pressable>
           );
         })}

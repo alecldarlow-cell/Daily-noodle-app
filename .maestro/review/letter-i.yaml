@@ -1,0 +1,71 @@
+# A typed or placed capital I shows on the board (1 Jan 2027, an iPhone player's Doku). React
+# Native on iPhone measured an empty square's text with a stand-in "I", so a real I got zero
+# width and was never drawn. VoiceOver's label was right all along, so look at the screenshots:
+# the Mini's first open square must show an I and its second an E, and every I in today's Doku
+# must show (a day's Doku may have none).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: ../welcome-skip.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- runScript: ../scripts/doku-today.js
+- scrollUntilVisible:
+    element:
+      id: today-doku
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: today-doku
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: doku-board
+    timeout: 15000
+- repeat:
+    while:
+      true: ${output.i < output.n}
+    commands:
+      - runFlow:
+          when:
+            true: ${output.letters[output.i] == 'i'}
+          commands:
+            - tapOn:
+                text: 'Tile I'
+                index: 0
+            - tapOn:
+                id: ${output.cells[output.i]}
+      - evalScript: ${output.i = output.i + 1}
+- waitForAnimationToEnd
+- takeScreenshot: letter-i-doku
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: today-mini
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: today-mini
+- tapOn: 'Play'
+- extendedWaitUntil:
+    visible:
+      id: key-I
+    timeout: 15000
+- tapOn:
+    id: key-I
+- tapOn:
+    id: key-E
+- waitForAnimationToEnd
+- takeScreenshot: letter-i-mini

@@ -98,17 +98,22 @@ export function MiniBoard({ state, side, onCell, celebrating = false }: MiniBoar
                       {num}
                     </Text>
                   ) : null}
-                  <Text
-                    maxFontSizeMultiplier={1.2}
-                    style={[
-                      styles.ltr,
-                      {
-                        fontSize: cell * 0.46,
-                        color: ink,
-                      },
-                    ]}>
-                    {letter}
-                  </Text>
+                  {/* Nothing at all while the square is empty: on iPhone an empty Text is measured with a
+                        stand-in "I", and a real "I" then reuses its zero width and never shows
+                        (react-native #58798). */}
+                  {letter ? (
+                    <Text
+                      maxFontSizeMultiplier={1.2}
+                      style={[
+                        styles.ltr,
+                        {
+                          fontSize: cell * 0.46,
+                          color: ink,
+                        },
+                      ]}>
+                      {letter}
+                    </Text>
+                  ) : null}
                   {mark === 'bad' ? (
                     <View style={[styles.dot, { backgroundColor: pt.bad }]} />
                   ) : null}

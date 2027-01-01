@@ -120,17 +120,22 @@ export function DokuBoard({ state, side, onCell, celebrating = false }: DokuBoar
                         {num}
                       </Text>
                     ) : null}
-                    <Text
-                      maxFontSizeMultiplier={1.2}
-                      style={[
-                        styles.ltr,
-                        // Given letters are the clues: full ink, heaviest weight, on their
-                        // shaded square, never fainter than a guess (Alec, 8 Nov 2026).
-                        given && !green ? styles.givenLtr : null,
-                        { fontSize: cell * 0.46, color: ink },
-                      ]}>
-                      {letter}
-                    </Text>
+                    {/* Nothing at all while the square is empty: on iPhone an empty Text is measured with a
+                        stand-in "I", and a real "I" then reuses its zero width and never shows
+                        (react-native #58798). */}
+                    {letter ? (
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={[
+                          styles.ltr,
+                          // Given letters are the clues: full ink, heaviest weight, on their
+                          // shaded square, never fainter than a guess (Alec, 8 Nov 2026).
+                          given && !green ? styles.givenLtr : null,
+                          { fontSize: cell * 0.46, color: ink },
+                        ]}>
+                        {letter}
+                      </Text>
+                    ) : null}
                   </Animated.View>
                 </Pressable>
               </WaveScale>

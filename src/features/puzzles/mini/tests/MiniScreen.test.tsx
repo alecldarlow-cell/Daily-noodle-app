@@ -1,5 +1,5 @@
 import { londonDay } from '@noodle/core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import * as Audio from 'expo-audio';
 
 import { onFinish, type PuzzleFinish } from '@/shared/results';
@@ -207,5 +207,23 @@ describe('GIVEN the board in play', () => {
     expect(finishes[0]!.detail).toMatchObject({ checks: 3, reveals: 1 });
     await fireEvent.press(screen.getByTestId('finish-next'));
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+});
+
+// On iPhone an empty <Text> is measured with a stand-in "I" and stored with no width, so a real
+// "I" drew nothing (1 Jan 2027; react-native #58798).
+describe('GIVEN the Mini’s board with squares still empty', () => {
+  describe('WHEN an I is typed', () => {
+    it('THEN its square shows the I, and no square holds an empty text', async () => {
+      await renderWithProviders(<MiniScreen file={file105} />);
+      await fireEvent.press(screen.getByText('Play'));
+      const id = screen.getAllByRole('button', { name: /, empty$/ })[0]!.props.testID as string;
+      const emptyIn = () => within(screen.getByTestId('mini-board')).queryAllByText('');
+      expect(emptyIn()).toHaveLength(0);
+      await press(id);
+      await press('key-I');
+      expect(within(screen.getByTestId(id)).getByText('I')).toBeOnTheScreen();
+      expect(emptyIn()).toHaveLength(0);
+    });
   });
 });
