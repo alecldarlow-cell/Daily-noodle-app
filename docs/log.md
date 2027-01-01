@@ -2096,3 +2096,12 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **App port unchanged:** the app's `resultText` (`played.ts`) covers the ten dailies only, and Prism is a Lab type, so nothing needed porting.
 - **Tests proved:** `vendor-site.js --check` was stale before and passes after; the Reckon units fixture check passes; `npx jest packages/core` 150 of 150; `npm run check` green (2,498 tests, 97.58% lines).
 - **Native:** none. Test-only files; nothing reaches players.
+
+## 1 Jan 2027 — iPhone: a capital I shows in Doku, Mini and Cryptic (a player's report; Alec: fix and send over the air)
+
+- **Why:** an iPhone player placed an I in today's Doku; the tile left the bank and the square stayed blank.
+- **Cause:** iOS React Native measures an empty `Text` with a stand-in "I" and caches it at zero width, so a real "I" in the same style gets no width and is never drawn (react-native #58798; the code is in our 0.88.2). The move was right, and the puzzle could still be finished. Android and the website are not affected.
+- **What:** Doku, Mini and Cryptic squares hold no `Text` while empty (PR https://github.com/alecldarlow-cell/daily-noodle-app/pull/340). Any new board where letters are typed in should do the same.
+- **Tests proved:** one per board, all failing on the old code; `npm run check` green (2,501 tests). New simulator check `letter-i` (`.maestro/review/letter-i.yaml`), its screenshots read by eye: on the 26 Dec build (run 53182418969) the I's are missing on Doku and Mini; with the fix (run 53192504226) they all show.
+- **Left:** Cryptic is covered by its unit test only, not on a simulator. The branch `check/ios-letter-i-before` was only for the "before" run and can go (Delete branches, "also").
+- **Native:** none. JS only; ships by Update production.
