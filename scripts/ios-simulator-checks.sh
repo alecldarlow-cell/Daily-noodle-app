@@ -115,6 +115,9 @@ fi
 flow "$PHONE" borders-round .maestro/review/borders-round.yaml
 flow "$PHONE" resume .maestro/review/resume.yaml
 flow "$PHONE" letter-i .maestro/review/letter-i.yaml
+flow "$PHONE" swipe-tangle .maestro/review/swipe-tangle.yaml
+flow "$PHONE" swipe-reckon .maestro/review/swipe-reckon.yaml
+flow "$PHONE" swipe-doku .maestro/review/swipe-doku.yaml
 flow "$PHONE" screens-normal .maestro/review/screens.yaml SET=normal
 flow "$PHONE" links .maestro/review/links.yaml
 

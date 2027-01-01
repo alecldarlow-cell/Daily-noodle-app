@@ -184,9 +184,13 @@ export function NativePlay({ type, file, fallback }: NativePlayProps) {
     ) : (
       <BordersScreen key={file} file={data as PuzzleFile<BordersData>} />
     );
+  // From iOS 26 a swipe right anywhere on a screen goes back, so dragging across Tangle's
+  // letters or Reckon's slider left the puzzle (TestFlight, 27 Dec 2026; Alec, 1 Jan 2027).
+  // Off for the players only: each has its own way back on every page, which the loading and
+  // no-connection pages here don't.
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
       {screen}
     </>
   );

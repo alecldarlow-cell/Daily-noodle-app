@@ -1,0 +1,33 @@
+# A swipe right on a puzzle never leaves it (1 Jan 2027). From iOS 26 a swipe right anywhere on
+# a screen goes back, so players dragging on a board lost their place. The page's own back
+# arrow still leaves.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: ../welcome-skip.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      id: today-reckon
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: today-reckon
+- tapOn:
+    id: reckon-play-button
+- assertVisible:
+    id: reckon-play
+- swipe:
+    from:
+      id: reckon-slider
+    direction: RIGHT
+    duration: 250
+- assertVisible:
+    id: reckon-play
+- takeScreenshot: swipe-reckon
