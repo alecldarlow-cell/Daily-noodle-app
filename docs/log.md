@@ -2088,3 +2088,11 @@ Alec ran an outside review of the app and asked for its findings to be checked a
 - **Tests:** for each type, left at 20 seconds with no move, it carries on from 20 and plays to its finish; opening only the start card keeps nothing. Changed with the rule: `rounds.test.ts` expected a round with no moves to be no round.
 - **Left:** the website keeps no unfinished round for Mini, Doku, Path or Sweep, so a reload there restarts the clock. Alec chose the app only for now.
 - **Native:** none. JS only; ships by Update production.
+
+## 1 Jan 2027 — Site drift: re-vendor the site's code (#338; Alec: "Update the site nightly tests please")
+
+- **Why:** the nightly Site drift check was red from 23 Dec to 31 Dec. `packages/core/vendor/site.js` was lifted from site commit `912879c` (20 Dec), and the site's `front.js` changed after it (`fe4ade9`, 22 Dec: Prism's result line shows a time).
+- **What:** `node scripts/vendor-site.js --site <fresh dailynoodle clone>` at site `93c082c`. The only code change in `site.js` is Prism's case in `resultText`; `dn-move.js` and `SOURCE.md` change only their source commit. Vendored files are used only by the differential tests and are never imported by the app.
+- **App port unchanged:** the app's `resultText` (`played.ts`) covers the ten dailies only, and Prism is a Lab type, so nothing needed porting.
+- **Tests proved:** `vendor-site.js --check` was stale before and passes after; the Reckon units fixture check passes; `npx jest packages/core` 150 of 150; `npm run check` green (2,498 tests, 97.58% lines).
+- **Native:** none. Test-only files; nothing reaches players.
