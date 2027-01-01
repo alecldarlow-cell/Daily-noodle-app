@@ -1,0 +1,40 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on Review iPhone - iOS 26.5 - BA263F95-2417-47AB-8A6E-681D6F45B34A
+ > Flow letter-i
+Launch app "${APP_ID}" with clear state... COMPLETED
+Run ../welcome-skip.yaml...
+  Assert that id: welcome|today-screen is visible... COMPLETED
+  Run flow when id: welcome is visible...
+    Tap on id: welcome-skip... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when id: welcome is visible... COMPLETED
+Run ../welcome-skip.yaml... COMPLETED
+Assert that id: today-screen is visible... COMPLETED
+Run ../scripts/doku-today.js... COMPLETED
+Scrolling DOWN until id: today-doku is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering enabled... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on id: today-doku... COMPLETED
+Tap on "Play"... COMPLETED
+Assert that id: doku-board is visible... COMPLETED
+Repeat while ${output.i < output.n} is true...
+  Run flow when ${output.letters[output.i] == 'i'} is true...
+  Run flow when false is true... SKIPPED
+  Run ${output.i = output.i + 1}... COMPLETED
+    Tap on "Tile I", Index: 0... COMPLETED
+    Tap on id: ${output.cells[output.i]}... COMPLETED
+Repeat while ${output.i < output.n} is true... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot letter-i-doku... COMPLETED
+Stop ${APP_ID}... COMPLETED
+Launch app "${APP_ID}"... COMPLETED
+Assert that id: today-screen is visible... COMPLETED
+Scrolling DOWN until id: today-mini is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering enabled... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on id: today-mini... COMPLETED
+Tap on "Play"... COMPLETED
+Assert that id: key-I is visible... COMPLETED
+Tap on id: key-I... COMPLETED
+Tap on id: key-E... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot letter-i-mini... COMPLETED
